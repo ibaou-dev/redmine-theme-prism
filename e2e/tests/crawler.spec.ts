@@ -5,7 +5,7 @@ import * as path from 'path';
 
 const BASE_URL = playbook.meta.base_url;
 
-const screenshotBaseDir = path.resolve(__dirname, '../../.screenshots/default');
+const screenshotBaseDir = path.resolve(__dirname, '../../.screenshots', process.env.THEME_NAME || 'default');
 if (!fs.existsSync(screenshotBaseDir)) {
   fs.mkdirSync(screenshotBaseDir, { recursive: true });
 }

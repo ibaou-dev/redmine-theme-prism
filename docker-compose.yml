@@ -10,7 +10,7 @@ services:
       REDMINE_SECRET_KEY_BASE: development_secret_key_base
     volumes:
       - ./plugins:/usr/src/redmine/plugins
-      - ./themes:/usr/src/redmine/public/themes
+      - ./themes:/usr/src/redmine/themes
     depends_on:
       - postgres
     restart: unless-stopped
