@@ -38,3 +38,20 @@ bd sync               # Sync with git
 - NEVER say "ready to push when you are" - YOU must push
 - If push fails, resolve and retry until it succeeds
 
+## Development Log & Notes (RedJira Theme)
+
+**Current Status:**
+- Theme `redjira` is active.
+- Layout structure (Sidebar, Header, Content) is technically implemented but visually poor ("looks like shit").
+- Reference screenshots are in `.screenshots/jira` (real JIRA) and `.screenshots/redjira` (our current state).
+
+**Known Issues & Workflows:**
+1.  **Docker Restart Required:** Any change to `application.css` currently requires `docker compose restart redmine` to take effect due to asset caching/pipeline in the production image.
+    *   *Workaround:* Edit, Restart, Wait ~30s, Run Playwright.
+2.  **Visual Quality:** The sidebar is raw. It needs proper iconography, spacing, and hierarchy to match JIRA.
+3.  **Permissions:** Watch out for file ownership. Docker runs as root/redmine(999), host is ibaou(1000). Use `sudo chown` or `chmod` if edits fail.
+
+**Next Steps:**
+- Visually polish the sidebar (add icons, fix hover states).
+- Fix the header look.
+- Style the "New Issue" button to look like the JIRA "Create" button.
