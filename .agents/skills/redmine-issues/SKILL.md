@@ -1,7 +1,6 @@
 ---
 name: redmine-issues
 description: This skill is used when users mention "create issue", "register bug", "create task", "issue list", "my tasks", "assigned issues", "update issue", "change issue status", "search issues", "ticket", "issue", "bug report", etc. Provides Redmine issue management functionality.
-version: 1.0.0
 ---
 
 # Redmine Issue Management Skill

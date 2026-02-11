@@ -1,0 +1,81 @@
+{
+  "meta": {
+    "project_id": "theme-dev",
+    "base_url": "http://localhost:8080"
+  },
+  "categories": [
+    {
+      "name": "Project Dashboard",
+      "path": "/projects/theme-dev",
+      "scenarios": [
+        { "name": "Overview", "path": "" },
+        { "name": "Activity", "path": "/activity" },
+        { "name": "Roadmap", "path": "/roadmap" },
+        { "name": "Time Entries", "path": "/time_entries" },
+        { "name": "News", "path": "/news" },
+        { "name": "Documents", "path": "/documents" },
+        { "name": "Files", "path": "/files" },
+        { "name": "Project Settings", "path": "/settings" },
+        { 
+          "name": "New Object Dropdown", 
+          "path": "",
+          "interactions": [
+            { "type": "click", "selector": "#new-object" },
+            { "type": "wait", "ms": 500 }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Issue Tracking",
+      "path": "/projects/theme-dev",
+      "scenarios": [
+        { 
+          "name": "Issues List", 
+          "path": "/issues",
+          "interactions": [
+            { "type": "click", "selector": "legend[onclick*='toggleFieldset']" },
+            { "type": "wait", "ms": 500 }
+          ]
+        },
+        { 
+          "name": "New Issue Form", 
+          "path": "/issues/new",
+          "interactions": [
+             { "type": "fill", "selector": "#issue_subject", "value": "Visual Regression Test Issue" },
+             { "type": "fill", "selector": "#issue_description", "value": "Filling all fields for screenshot coverage." },
+             { "type": "select", "selector": "#issue_priority_id", "value": "4" },
+             { "type": "select", "selector": "#issue_status_id", "value": "1" },
+             { "type": "select", "selector": "#issue_done_ratio", "value": "30" },
+             { "type": "fill", "selector": "#issue_estimated_hours", "value": "8" },
+             { "type": "fill", "selector": "#issue_start_date", "value": "2026-02-11" },
+             { "type": "fill", "selector": "#issue_due_date", "value": "2026-02-20" },
+             { "type": "check", "selector": "#issue_is_private" }
+          ]
+        },
+        { "name": "Gantt Chart", "path": "/issues/gantt" },
+        { "name": "Calendar", "path": "/issues/calendar" }
+      ]
+    },
+    {
+      "name": "Wiki",
+      "path": "/projects/theme-dev/wiki",
+      "scenarios": [
+        { "name": "Start Page", "path": "" },
+        { "name": "Index by Title", "path": "/index" },
+        { "name": "Date Index", "path": "/date_index" }
+      ]
+    },
+    {
+      "name": "Administration",
+      "path": "/admin",
+      "scenarios": [
+        { "name": "Information", "path": "/info" },
+        { "name": "Projects", "path": "/projects" },
+        { "name": "Users", "path": "../users" },
+        { "name": "Settings", "path": "../settings" },
+        { "name": "Plugins", "path": "/plugins" }
+      ]
+    }
+  ]
+}

@@ -1,7 +1,6 @@
 ---
 name: redmine-projects
 description: This skill is used when users mention "project list", "project information", "check versions", "milestones", "search projects", "project list", "show projects", "version info", etc. Provides Redmine project management functionality.
-version: 1.0.0
 ---
 
 # Redmine Project Management Skill
