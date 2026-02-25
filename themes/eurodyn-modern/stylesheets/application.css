@@ -1,3 +1,1401 @@
-/* Eurodyn Modern - Simple & High Contrast */
+/* ============================================================
+   EURODYN MODERN — JIRA / ClickUp Inspired Redmine Theme
+   Redmine 6.1.1 | CSS-only overrides on default stylesheet
+   ============================================================ */
 
 @import url(../../../stylesheets/application.css);
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+/* ==========================================================
+   1. DESIGN TOKENS
+   ========================================================== */
+:root {
+    /* — Colors — */
+    --em-primary: #1a1f36;
+    --em-primary-light: #2d3250;
+    --em-primary-hover: #3a3f5c;
+    --em-accent: #4c6ef5;
+    --em-accent-hover: #3b5bdb;
+    --em-accent-light: #edf2ff;
+    --em-surface: #ffffff;
+    --em-bg: #f1f3f5;
+    --em-bg-alt: #f8f9fa;
+    --em-border: #e2e8f0;
+    --em-border-light: #edf0f4;
+    --em-text: #1e293b;
+    --em-text-secondary: #64748b;
+    --em-text-muted: #94a3b8;
+    --em-text-on-dark: #cbd5e1;
+    --em-text-on-dark-h: #f1f5f9;
+
+    /* — Status colors — */
+    --em-success: #12b886;
+    --em-success-bg: #e6fcf5;
+    --em-success-border: #96f2d7;
+    --em-error: #e03131;
+    --em-error-bg: #fff5f5;
+    --em-error-border: #ffc9c9;
+    --em-warning: #f59f00;
+    --em-warning-bg: #fff9db;
+    --em-warning-border: #ffe066;
+
+    /* — Shadows — */
+    --em-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+    --em-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
+    --em-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.04);
+    --em-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+
+    /* — Radii — */
+    --em-radius-xs: 4px;
+    --em-radius-sm: 6px;
+    --em-radius: 8px;
+    --em-radius-lg: 12px;
+    --em-radius-xl: 16px;
+
+    /* — Spacing — */
+    --em-space-xs: 4px;
+    --em-space-sm: 8px;
+    --em-space-md: 16px;
+    --em-space-lg: 24px;
+    --em-space-xl: 32px;
+
+    /* — Font — */
+    --em-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+    /* — Transitions — */
+    --em-transition: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+
+/* ==========================================================
+   2. GLOBAL TYPOGRAPHY & RESETS
+   ========================================================== */
+body {
+    font-family: var(--em-font) !important;
+    font-size: 0.875rem;
+    color: var(--em-text);
+    background-color: var(--em-bg);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    font-family: var(--em-font) !important;
+    color: var(--em-text);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+#content h1,
+#content h2,
+#content h3,
+#content h4,
+#content h5,
+#content h6 {
+    color: var(--em-text);
+}
+
+h1 {
+    font-size: 1.5rem;
+}
+
+h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+h3 {
+    font-size: 1.0625rem;
+    font-weight: 600;
+}
+
+h4 {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    border-bottom-color: var(--em-border);
+}
+
+a,
+a:link,
+a:visited {
+    color: var(--em-accent);
+    text-decoration: none;
+    transition: color var(--em-transition);
+}
+
+a:hover,
+a:active {
+    color: var(--em-accent-hover);
+    text-decoration: none;
+}
+
+pre,
+code {
+    font-family: 'JetBrains Mono', Consolas, Menlo, 'Liberation Mono', monospace;
+}
+
+
+/* ==========================================================
+   3. WRAPPER & PAGE BACKGROUND
+   ========================================================== */
+#wrapper {
+    background: var(--em-bg);
+}
+
+
+/* ==========================================================
+   4. TOP MENU BAR — Dark navigation bar
+   ========================================================== */
+#top-menu {
+    background: var(--em-primary);
+    color: var(--em-text-on-dark);
+    font-size: 0.8125rem;
+    padding: 0 var(--em-space-lg);
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: none;
+    position: relative;
+    z-index: 50;
+}
+
+#top-menu ul {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+}
+
+#top-menu li {
+    float: none;
+    display: flex;
+    align-items: center;
+}
+
+#top-menu a {
+    color: var(--em-text-on-dark);
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: var(--em-radius-xs);
+    transition: all var(--em-transition);
+    margin-right: 0;
+    font-size: 0.8125rem;
+}
+
+#top-menu a:hover {
+    background: var(--em-primary-hover);
+    color: var(--em-text-on-dark-h);
+    text-decoration: none;
+}
+
+#top-menu #loggedas {
+    float: none;
+    color: var(--em-text-muted);
+    font-size: 0.8125rem;
+    margin-right: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--em-space-sm);
+}
+
+#top-menu #loggedas a {
+    color: var(--em-text-on-dark-h);
+    font-weight: 600;
+}
+
+#account {
+    float: none;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+#account ul {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+#account a {
+    padding: 4px 10px;
+    border-radius: var(--em-radius-xs);
+}
+
+
+/* ==========================================================
+   5. HEADER — Project title + Quick search
+   ========================================================== */
+#header {
+    background: var(--em-surface);
+    color: var(--em-text);
+    min-height: auto;
+    padding: var(--em-space-md) var(--em-space-lg);
+    padding-bottom: 0;
+    position: relative;
+    border-bottom: 1px solid var(--em-border);
+    box-shadow: var(--em-shadow-xs);
+}
+
+#header a {
+    color: var(--em-accent);
+}
+
+#header h1 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--em-text);
+    letter-spacing: -0.015em;
+    padding-bottom: var(--em-space-sm);
+}
+
+#header h1 .breadcrumbs {
+    font-size: 0.75rem;
+    color: var(--em-text-secondary);
+    font-weight: 400;
+}
+
+#header h1 .breadcrumbs a {
+    color: var(--em-text-secondary);
+}
+
+#header h1 .breadcrumbs a:hover {
+    color: var(--em-accent);
+}
+
+/* Quick search */
+#quick-search {
+    float: right;
+    margin-top: 2px;
+}
+
+#quick-search #q {
+    height: 32px;
+    width: 200px;
+    padding: 4px 12px;
+    border: 1px solid var(--em-border);
+    border-radius: var(--em-radius);
+    background: var(--em-bg);
+    font-family: var(--em-font);
+    font-size: 0.8125rem;
+    color: var(--em-text);
+    transition: all var(--em-transition);
+}
+
+#quick-search #q:focus {
+    border-color: var(--em-accent);
+    box-shadow: 0 0 0 3px rgba(76, 110, 245, 0.15);
+    background: var(--em-surface);
+    outline: none;
+    width: 260px;
+}
+
+#quick-search form label a {
+    color: var(--em-text-secondary);
+    font-size: 0.8125rem;
+}
+
+
+/* ==========================================================
+   6. MAIN MENU — Horizontal tabs
+   ========================================================== */
+#main-menu {
+    position: relative;
+    bottom: auto;
+    left: auto;
+    margin: 0;
+    width: 100%;
+    padding: 0;
+}
+
+#main-menu ul {
+    display: flex;
+    gap: 0;
+    border-bottom: none;
+    padding: 0;
+    margin: 0;
+}
+
+#main-menu li {
+    margin: 0;
+    display: inline-flex;
+}
+
+#main-menu li a {
+    display: flex;
+    align-items: center;
+    gap: var(--em-space-xs);
+    color: var(--em-text-secondary);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    padding: 10px 14px;
+    border-radius: 0;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all var(--em-transition);
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+}
+
+#main-menu li a:hover {
+    color: var(--em-text);
+    background: transparent;
+    border-bottom-color: var(--em-border);
+}
+
+#main-menu li a.selected,
+#main-menu li a.selected:hover {
+    color: var(--em-accent);
+    background: transparent;
+    font-weight: 600;
+    border-bottom: 2px solid var(--em-accent);
+}
+
+#main-menu li a.new-object {
+    color: var(--em-surface);
+    background: var(--em-accent);
+    border-radius: var(--em-radius-sm);
+    margin: 4px 0 4px 4px;
+    padding: 6px 12px;
+    border-bottom: 2px solid transparent;
+    font-weight: 600;
+}
+
+#main-menu li a.new-object:hover {
+    background: var(--em-accent-hover);
+    border-bottom-color: transparent;
+}
+
+/* Menu children (dropdowns) */
+#main-menu .menu-children {
+    background: var(--em-surface);
+    border: 1px solid var(--em-border);
+    border-radius: var(--em-radius);
+    box-shadow: var(--em-shadow-md);
+    overflow: hidden;
+    margin-top: 1px;
+}
+
+#main-menu .menu-children li a {
+    color: var(--em-text);
+    background: var(--em-surface);
+    font-weight: 400;
+    padding: 8px 14px;
+    border-bottom: none;
+}
+
+#main-menu .menu-children li a:hover {
+    background: var(--em-accent-light);
+    color: var(--em-accent);
+}
+
+#main-menu .tabs-buttons {
+    background-color: var(--em-surface);
+    border-bottom-color: transparent;
+}
+
+
+/* ==========================================================
+   7. MAIN CONTENT AREA
+   ========================================================== */
+#main {
+    background: var(--em-bg);
+    padding: 0;
+}
+
+#content {
+    background: var(--em-surface);
+    margin: var(--em-space-md) var(--em-space-lg);
+    margin-right: var(--em-space-md);
+    padding: var(--em-space-lg);
+    border-radius: var(--em-radius-lg);
+    border: 1px solid var(--em-border-light);
+    box-shadow: var(--em-shadow-sm);
+    min-height: 500px;
+}
+
+#main.nosidebar #content {
+    margin-right: var(--em-space-lg);
+}
+
+
+/* ==========================================================
+   8. SIDEBAR
+   ========================================================== */
+#sidebar {
+    background: var(--em-surface);
+    border-left: 1px solid var(--em-border-light);
+    padding: var(--em-space-lg) var(--em-space-md);
+    margin-top: var(--em-space-md);
+    margin-bottom: var(--em-space-md);
+    margin-right: var(--em-space-lg);
+    border-radius: var(--em-radius-lg);
+    box-shadow: var(--em-shadow-sm);
+    font-size: 0.8125rem;
+    border: 1px solid var(--em-border-light);
+}
+
+#sidebar h3 {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--em-text-secondary);
+    margin-top: var(--em-space-md);
+    padding-bottom: var(--em-space-sm);
+    border-bottom: 1px solid var(--em-border-light);
+}
+
+#sidebar h3:first-child {
+    margin-top: 0;
+}
+
+#sidebar hr {
+    background: var(--em-border-light);
+}
+
+#sidebar a.selected {
+    background-color: var(--em-accent-light);
+    color: var(--em-accent);
+    border-radius: var(--em-radius-xs);
+    padding: 3px 8px;
+}
+
+#sidebar a.selected:hover {
+    background-color: var(--em-accent-light);
+}
+
+#sidebar a.selected svg.icon-svg {
+    stroke: var(--em-accent) !important;
+}
+
+#sidebar-switch-button:hover {
+    background-color: var(--em-bg-alt);
+}
+
+
+/* ==========================================================
+   9. FOOTER
+   ========================================================== */
+#footer {
+    border-top: 1px solid var(--em-border-light);
+    background: var(--em-bg);
+    color: var(--em-text-muted);
+    font-size: 0.75rem;
+    padding: var(--em-space-md);
+}
+
+
+/* ==========================================================
+   10. ISSUE VIEW / DETAIL CARDS — No more yellow!
+   ========================================================== */
+div.issue {
+    background: var(--em-surface);
+    border: 1px solid var(--em-border);
+    border-left: 4px solid var(--em-accent);
+    border-radius: var(--em-radius);
+    box-shadow: var(--em-shadow-sm);
+    padding: var(--em-space-md) var(--em-space-lg);
+}
+
+div.issue .attributes .attribute .label {
+    color: var(--em-text-secondary);
+    font-weight: 600;
+    font-size: 0.8125rem;
+}
+
+div.issue span.private,
+div.journal span.private {
+    font-size: 0.6875rem;
+    background: var(--em-error);
+    color: white;
+    padding: 1px 6px;
+    border-radius: var(--em-radius-xs);
+}
+
+div.issue p.author {
+    color: var(--em-text-secondary);
+    font-size: 0.8125rem;
+}
+
+/* Sticky issue header */
+div#sticky-issue-header {
+    background-color: var(--em-surface);
+    border-bottom: 1px solid var(--em-border);
+    box-shadow: var(--em-shadow-md);
+}
+
+
+/* ==========================================================
+   11. TABLES & LISTS
+   ========================================================== */
+table.list,
+.table-list {
+    border: 1px solid var(--em-border);
+    border-radius: var(--em-radius);
+    overflow: hidden;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+table.list th,
+.table-list-header {
+    background-color: var(--em-bg-alt);
+    color: var(--em-text-secondary);
+    font-weight: 600;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 10px 12px;
+    border-bottom: 2px solid var(--em-border);
+}
+
+table.list td {
+    padding: 8px 12px;
+    border-top: 1px solid var(--em-border-light);
+    color: var(--em-text);
+    font-size: 0.8125rem;
+}
+
+/* Alternating rows */
+table.list:not(.odd-even) tbody tr:nth-child(odd),
+.odd {
+    background-color: var(--em-surface);
+}
+
+table.list:not(.odd-even) tbody tr:nth-child(even),
+.even {
+    background-color: var(--em-bg-alt);
+}
+
+/* Hover — soft blue instead of ugly yellow */
+table.list:not(.odd-even) tbody tr:nth-child(odd):hover,
+table.list:not(.odd-even) tbody tr:nth-child(even):hover,
+.odd:hover,
+.even:hover {
+    background-color: var(--em-accent-light) !important;
+}
+
+/* Group rows */
+tr.group td {
+    background-color: var(--em-surface);
+    border-bottom: 2px solid var(--em-border);
+    padding: 10px 8px 8px;
+}
+
+tr.group span.name {
+    font-weight: 700;
+    color: var(--em-text);
+}
+
+tr.group span.totals {
+    color: var(--em-text-muted);
+}
+
+
+/* ==========================================================
+   12. FORMS & INPUTS
+   ========================================================== */
+input,
+select,
+textarea,
+button {
+    font-family: var(--em-font);
+    color: var(--em-text);
+    border: 1px solid var(--em-border);
+    border-radius: var(--em-radius-sm);
+    background: var(--em-surface);
+    transition: all var(--em-transition);
+}
+
+input,
+select,
+button {
+    height: 34px;
+    padding: 0 10px;
+}
+
+textarea {
+    padding: 8px 10px;
+}
+
+input[type="text"]:focus,
+input[type="text"]:active,
+input[type="password"]:focus,
+input[type="password"]:active,
+input[type="date"]:focus,
+input[type="date"]:active,
+input[type="number"]:focus,
+input[type="number"]:active,
+select:focus,
+select:active,
+textarea:focus,
+textarea:active {
+    border-color: var(--em-accent);
+    box-shadow: 0 0 0 3px rgba(76, 110, 245, 0.12);
+    outline: none;
+}
+
+/* Submit buttons */
+input[type="submit"],
+button[type="submit"] {
+    background: var(--em-accent);
+    color: white;
+    border: 1px solid var(--em-accent);
+    font-weight: 600;
+    height: 36px;
+    padding: 0 20px;
+    border-radius: var(--em-radius-sm);
+    cursor: pointer;
+    transition: all var(--em-transition);
+}
+
+input[type="submit"]:hover,
+button[type="submit"]:hover {
+    background: var(--em-accent-hover);
+    border-color: var(--em-accent-hover);
+    box-shadow: var(--em-shadow-sm);
+}
+
+/* Select dropdown arrow */
+select {
+    background-image: url(/chevron-down.svg);
+    background-repeat: no-repeat;
+    background-position: calc(100% - 6px) 50%;
+    padding-right: 24px;
+}
+
+fieldset {
+    border: 1px solid var(--em-border);
+    border-radius: var(--em-radius-sm);
+}
+
+
+/* ==========================================================
+   13. BOX (generic card component)
+   ========================================================== */
+.box {
+    background: var(--em-bg-alt);
+    border: 1px solid var(--em-border);
+    border-radius: var(--em-radius);
+    box-shadow: var(--em-shadow-xs);
+    color: var(--em-text);
+    padding: var(--em-space-md);
+}
+
+
+/* ==========================================================
+   14. FLASH MESSAGES
+   ========================================================== */
+#errorExplanation,
+div.flash,
+.nodata,
+.warning,
+.conflict {
+    border-radius: var(--em-radius);
+    font-size: 0.875rem;
+    padding: 12px 16px 12px 40px;
+    border-width: 1px;
+    border-style: solid;
+}
+
+div.flash.error,
+#errorExplanation {
+    background-color: var(--em-error-bg);
+    border-color: var(--em-error-border);
+    color: var(--em-error);
+    border-left: 4px solid var(--em-error);
+}
+
+div.flash.notice {
+    background-color: var(--em-success-bg);
+    border-color: var(--em-success-border);
+    color: #087f5b;
+    border-left: 4px solid var(--em-success);
+}
+
+div.flash.warning,
+.conflict {
+    background-color: var(--em-warning-bg);
+    border-color: var(--em-warning-border);
+    color: #e67700;
+    border-left: 4px solid var(--em-warning);
+}
+
+.nodata,
+.warning {
+    background-color: var(--em-warning-bg);
+    border-color: var(--em-warning-border);
+    color: #e67700;
+}
+
+
+/* ==========================================================
+   15. LOGIN FORM — Modern card, no yellow
+   ========================================================== */
+#login-form {
+    background: var(--em-surface);
+    border: 1px solid var(--em-border);
+    border-radius: var(--em-radius-lg);
+    box-shadow: var(--em-shadow-lg);
+    padding: var(--em-space-xl) var(--em-space-lg);
+    width: 380px;
+    margin: 6em auto 2em auto;
+}
+
+#login-form h3 {
+    color: var(--em-text);
+    font-weight: 700;
+    font-size: 1.25rem;
+    margin-bottom: var(--em-space-lg);
+}
+
+#login-form label {
+    color: var(--em-text-secondary);
+    font-weight: 600;
+    font-size: 0.8125rem;
+}
+
+#login-form input[type=text],
+#login-form input[type=password] {
+    height: 40px;
+    border-radius: var(--em-radius-sm);
+    font-size: 0.875rem;
+}
+
+#login-form input[type=submit] {
+    height: 42px;
+    font-size: 0.9375rem;
+    border-radius: var(--em-radius-sm);
+    margin-top: var(--em-space-sm);
+}
+
+
+/* ==========================================================
+   16. JOURNALS / ACTIVITY — Clean timeline
+   ========================================================== */
+.journals h4.journal-header {
+    background-color: var(--em-bg-alt);
+    border-bottom: none;
+    border-radius: var(--em-radius-sm);
+    padding: 10px 12px;
+    font-size: 0.8125rem;
+}
+
+.journals div:target h4.journal-header {
+    background-color: var(--em-accent-light);
+}
+
+.journals .journal-content {
+    padding-left: 12px;
+    border-left: 2px solid var(--em-border-light);
+    margin-left: 12px;
+}
+
+.journals .journal-details,
+ul.revision-info {
+    color: var(--em-text-muted);
+    font-size: 0.8125rem;
+}
+
+.journals .journal-details a,
+ul.revision-info a {
+    color: var(--em-accent);
+}
+
+
+/* ==========================================================
+   17. BADGES
+   ========================================================== */
+.badge {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    border-radius: var(--em-radius-xs);
+    letter-spacing: 0.03em;
+}
+
+.badge-private {
+    background: var(--em-error);
+    border-color: var(--em-error);
+}
+
+.badge-count {
+    background: var(--em-accent);
+    color: white;
+}
+
+.badge-status-open {
+    color: var(--em-accent);
+    border-color: var(--em-accent);
+}
+
+.badge-status-closed {
+    color: var(--em-success);
+    border-color: var(--em-success);
+}
+
+.badge-status-locked {
+    color: var(--em-text-muted);
+    border-color: var(--em-text-muted);
+}
+
+
+/* ==========================================================
+   18. PAGINATION
+   ========================================================== */
+span.pagination {
+    color: var(--em-text-secondary);
+}
+
+.pagination ul.pages li {
+    border: 1px solid var(--em-border);
+    border-radius: 0;
+}
+
+.pagination ul.pages li:first-child {
+    border-top-left-radius: var(--em-radius-sm);
+    border-bottom-left-radius: var(--em-radius-sm);
+}
+
+.pagination ul.pages li:last-child {
+    border-top-right-radius: var(--em-radius-sm);
+    border-bottom-right-radius: var(--em-radius-sm);
+}
+
+.pagination ul.pages li.current {
+    background-color: var(--em-accent);
+    border-color: var(--em-accent);
+    color: white;
+}
+
+.pagination ul.pages li.page:hover {
+    background-color: var(--em-accent-light);
+}
+
+
+/* ==========================================================
+   19. TABS (content tabs)
+   ========================================================== */
+#content .tabs ul {
+    border-bottom: 1px solid var(--em-border);
+}
+
+#content .tabs ul li a {
+    border: 1px solid transparent;
+    border-bottom: 2px solid transparent;
+    color: var(--em-text-secondary);
+    font-weight: 500;
+    border-radius: 0;
+    border-top-left-radius: var(--em-radius-xs);
+    border-top-right-radius: var(--em-radius-xs);
+    transition: all var(--em-transition);
+}
+
+#content .tabs ul li a:hover {
+    color: var(--em-text);
+    border-bottom-color: var(--em-border);
+}
+
+#content .tabs ul li a.selected {
+    color: var(--em-accent);
+    background-color: var(--em-surface);
+    border: 1px solid var(--em-border);
+    border-bottom: 2px solid var(--em-accent);
+    font-weight: 600;
+}
+
+#content .tabs ul li a.selected:hover {
+    background-color: var(--em-surface);
+}
+
+
+/* ==========================================================
+   20. DROPDOWNS
+   ========================================================== */
+.drdn-content {
+    background-color: var(--em-surface);
+    border: 1px solid var(--em-border);
+    border-radius: var(--em-radius);
+    box-shadow: var(--em-shadow-md);
+    overflow: hidden;
+}
+
+.drdn-items>a:hover {
+    text-decoration: none;
+}
+
+.drdn-items>*:focus {
+    border-color: var(--em-accent-light);
+}
+
+.drdn-items>span {
+    color: var(--em-text-muted);
+}
+
+.contextual .drdn-items>a:hover,
+.journal-actions .drdn-items>a:hover {
+    color: var(--em-accent);
+    border-color: var(--em-accent-light);
+    background-color: var(--em-accent-light);
+    border-radius: var(--em-radius-xs);
+}
+
+#project-jump .drdn-trigger {
+    border: 1px solid var(--em-border);
+    border-radius: var(--em-radius-sm);
+    color: var(--em-text);
+}
+
+#project-jump .drdn-items>a:hover {
+    background-color: var(--em-accent);
+    color: white !important;
+}
+
+
+/* ==========================================================
+   21. PROGRESS BAR
+   ========================================================== */
+table.progress td.closed {
+    background: var(--em-success);
+}
+
+table.progress td.done {
+    background: #b2f2bb;
+}
+
+table.progress td.todo {
+    background: var(--em-bg);
+}
+
+p.progress-info {
+    color: var(--em-text-secondary);
+}
+
+
+/* ==========================================================
+   22. TOOLTIPS
+   ========================================================== */
+div.tooltip:hover span.tip {
+    background-color: var(--em-surface);
+    border: 1px solid var(--em-border);
+    border-radius: var(--em-radius);
+    box-shadow: var(--em-shadow-md);
+    color: var(--em-text);
+}
+
+.ui-tooltip {
+    background: var(--em-primary);
+    border-radius: var(--em-radius-sm);
+}
+
+
+/* ==========================================================
+   23. WIKI CONTENT
+   ========================================================== */
+div.wiki ul.toc {
+    background-color: var(--em-bg-alt);
+    border: 1px solid var(--em-border);
+    border-radius: var(--em-radius);
+    padding: var(--em-space-md);
+}
+
+div.wiki pre {
+    background-color: var(--em-bg-alt);
+    border: 1px solid var(--em-border);
+    border-radius: var(--em-radius-sm);
+}
+
+div.wiki *:not(pre)>code,
+div.wiki>code {
+    background: rgba(76, 110, 245, 0.08);
+    border-radius: var(--em-radius-xs);
+    padding: 1px 5px;
+}
+
+
+/* ==========================================================
+   24. MY PAGE BLOCKS
+   ========================================================== */
+.mypage-box {
+    border: 1px solid var(--em-border);
+    border-radius: var(--em-radius);
+    box-shadow: var(--em-shadow-sm);
+    padding: var(--em-space-md);
+}
+
+
+/* ==========================================================
+   25. PROJECTS INDEX
+   ========================================================== */
+#projects-index ul.projects li.root {
+    border: 1px solid var(--em-border);
+    border-radius: var(--em-radius);
+    box-shadow: var(--em-shadow-sm);
+    padding: var(--em-space-lg);
+    transition: box-shadow var(--em-transition);
+}
+
+#projects-index ul.projects li.root:hover {
+    box-shadow: var(--em-shadow-md);
+}
+
+#projects-index ul.projects div.root a.project {
+    font-family: var(--em-font);
+    color: var(--em-text);
+    font-weight: 700;
+}
+
+
+/* ==========================================================
+   26. CONTEXTUAL ACTIONS
+   ========================================================== */
+.contextual {
+    font-size: 0.8125rem;
+}
+
+
+/* ==========================================================
+   27. AVATAR
+   ========================================================== */
+.avatar {
+    border-radius: 50%;
+}
+
+
+/* ==========================================================
+   28. SVG ICONS — Match accent color
+   ========================================================== */
+a.icon .icon-svg,
+a.icon-only .icon-svg,
+span.icon-actions .icon-svg {
+    stroke: var(--em-accent);
+}
+
+a.icon:hover .icon-svg,
+a.icon-only:hover .icon-svg,
+span.icon-actions:hover .icon-svg {
+    stroke: var(--em-accent-hover);
+}
+
+svg.icon-svg {
+    stroke: var(--em-text-secondary);
+}
+
+/* Sidebar switch */
+#sidebar-switch-button svg {
+    stroke: var(--em-text-secondary);
+}
+
+
+/* ==========================================================
+   29. AUTOCOMPLETE & JQUERY UI
+   ========================================================== */
+.ui-autocomplete,
+.ui-menu {
+    border: 1px solid var(--em-border);
+    border-radius: var(--em-radius-sm);
+    box-shadow: var(--em-shadow-md);
+}
+
+.ui-state-active,
+.ui-widget-content .ui-state-active,
+.ui-widget-header .ui-state-active {
+    border-color: var(--em-accent);
+    background: var(--em-accent);
+}
+
+.tribute-container ul {
+    background-color: var(--em-surface);
+    border: 1px solid var(--em-border);
+    border-radius: var(--em-radius-sm);
+    box-shadow: var(--em-shadow-md);
+}
+
+.tribute-container li.highlight {
+    background-color: var(--em-accent);
+    color: white;
+}
+
+
+/* ==========================================================
+   30. GANTT CHART
+   ========================================================== */
+.gantt_subjects div.issue-subject:hover {
+    background-color: var(--em-accent-light);
+}
+
+
+/* ==========================================================
+   31. CALENDAR
+   ========================================================== */
+ul.cal {
+    border: 1px solid var(--em-border);
+    border-radius: var(--em-radius);
+    box-shadow: var(--em-shadow-sm);
+}
+
+.cal .calhead {
+    background-color: var(--em-bg-alt);
+}
+
+.cal .week-number {
+    background-color: var(--em-bg-alt);
+}
+
+.cal .calbody.this-month {
+    background-color: var(--em-surface);
+}
+
+.cal .calbody.other-month {
+    background-color: var(--em-bg-alt);
+}
+
+.cal .calbody.today {
+    background: var(--em-accent-light);
+}
+
+.cal .calbody.nwday:not(.other-month) {
+    background-color: var(--em-bg);
+}
+
+
+/* ==========================================================
+   32. DIFF
+   ========================================================== */
+.text-diff {
+    background-color: var(--em-bg-alt);
+    border: 1px solid var(--em-border);
+    color: var(--em-text);
+    border-radius: var(--em-radius-sm);
+}
+
+
+/* ==========================================================
+   33. MODAL
+   ========================================================== */
+div.modal {
+    border-radius: var(--em-radius-lg);
+    box-shadow: var(--em-shadow-lg);
+}
+
+
+/* ==========================================================
+   34. HIGHLIGHT COLORS (search results)
+   ========================================================== */
+.highlight {
+    background-color: #fef3c7;
+}
+
+
+/* ==========================================================
+   35. USER MENTIONS
+   ========================================================== */
+a.user.user-mention {
+    background-color: var(--em-accent-light);
+    color: var(--em-accent);
+    padding: 1px 4px;
+    border-radius: var(--em-radius-xs);
+}
+
+
+/* ==========================================================
+   36. ISSUE DESCRIPTION & FORM — Remove yellow from everywhere
+   ========================================================== */
+#issue-changesets div.changeset {
+    border-bottom: 1px solid var(--em-border-light);
+}
+
+/* Query form */
+#query_form_content {
+    font-size: 0.8125rem;
+}
+
+/* Tabular forms — better spacing */
+.tabular label {
+    color: var(--em-text-secondary);
+    font-weight: 600;
+    font-size: 0.8125rem;
+}
+
+
+/* ==========================================================
+   37. THUMBNAILS
+   ========================================================== */
+div.thumbnail {
+    border: 1px solid var(--em-border);
+    border-radius: var(--em-radius-sm);
+    overflow: hidden;
+}
+
+
+/* ==========================================================
+   38. REACTIONS
+   ========================================================== */
+.reaction-button.has-reactions .icon-svg {
+    stroke: var(--em-accent);
+}
+
+
+/* ==========================================================
+   39. FILECONTENT
+   ========================================================== */
+.filecontent.wiki {
+    border: 1px solid var(--em-border);
+    border-radius: var(--em-radius);
+    box-shadow: var(--em-shadow-sm);
+}
+
+
+/* ==========================================================
+   40. ACCOUNT AVATAR DROPDOWN (theme.js driven)
+   ========================================================== */
+.em-account-dropdown {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+.em-account-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--em-text-on-dark);
+    cursor: pointer;
+    padding: 4px 10px;
+    border-radius: var(--em-radius-sm);
+    font-family: var(--em-font);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    height: auto;
+    transition: all var(--em-transition);
+}
+
+.em-account-trigger:hover {
+    background: var(--em-primary-hover);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+.em-avatar-circle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--em-accent);
+    color: white;
+    font-weight: 700;
+    font-size: 0.75rem;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+.em-account-name {
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.em-account-trigger svg {
+    opacity: 0.6;
+    flex-shrink: 0;
+    transition: transform var(--em-transition);
+}
+
+.em-account-trigger:hover svg,
+.em-account-trigger[aria-expanded="true"] svg {
+    opacity: 1;
+}
+
+.em-account-trigger[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+}
+
+.em-account-panel {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    min-width: 180px;
+    background: var(--em-surface);
+    border: 1px solid var(--em-border);
+    border-radius: var(--em-radius);
+    box-shadow: var(--em-shadow-lg);
+    z-index: 999;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-4px);
+    transition: opacity var(--em-transition), transform var(--em-transition), visibility var(--em-transition);
+}
+
+.em-account-panel.em-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.em-account-panel ul {
+    list-style: none;
+    margin: 0;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.em-account-panel li {
+    float: none;
+    margin: 0;
+    padding: 0;
+    display: block;
+}
+
+.em-account-panel li a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    color: var(--em-text) !important;
+    font-weight: 500;
+    font-size: 0.8125rem;
+    border-radius: var(--em-radius-xs);
+    transition: all var(--em-transition);
+    margin: 0;
+    white-space: nowrap;
+}
+
+.em-account-panel li a:hover {
+    background: var(--em-accent-light);
+    color: var(--em-accent) !important;
+    text-decoration: none;
+}
+
+.em-account-panel li a svg.icon-svg {
+    stroke: var(--em-text-secondary);
+}
+
+.em-account-panel li a:hover svg.icon-svg {
+    stroke: var(--em-accent);
+}
+
+
+/* ==========================================================
+   41. PRINT OVERRIDES — Keep existing behavior
+   ========================================================== */
+@media print {
+    #content {
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+}
