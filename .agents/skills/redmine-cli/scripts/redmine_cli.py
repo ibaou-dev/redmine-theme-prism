@@ -291,14 +291,14 @@ def _parse_global_config(data: object) -> Result[GlobalConfig, RedmineError]:
         return Err(
             RedmineError(
                 kind="ConfigError",
-                message="Missing 'server' in ~/.red/config.json.",
+                message="Missing 'server' in config file.",
             )
         )
     if not api_key or not api_key.strip():
         return Err(
             RedmineError(
                 kind="ConfigError",
-                message="Missing 'api-key' in ~/.red/config.json.",
+                message="Missing 'api-key' in config file.",
             )
         )
 
@@ -307,7 +307,7 @@ def _parse_global_config(data: object) -> Result[GlobalConfig, RedmineError]:
         return Err(
             RedmineError(
                 kind="ConfigError",
-                message="Invalid 'server' URL in ~/.red/config.json. Expected http(s):// URL.",
+                message="Invalid 'server' URL in config file. Expected http(s):// URL.",
                 details=server,
             )
         )
@@ -462,11 +462,18 @@ def _config_paths(config_path: Optional[str]) -> tuple[Path, Path]:
 def _runtime_from_args(parsed: argparse.Namespace) -> Result[Runtime, RedmineError]:
     global_path, local_path = _config_paths(getattr(parsed, "config", None))
 
-    raw_global = _read_json_file(global_path)
-    if isinstance(raw_global, Err):
-        return raw_global
+    # Prioritize local config if it exists, otherwise use global
+    if local_path.exists():
+        if getattr(parsed, "debug", False):
+            sys.stderr.write(f"[DEBUG] Using local config: {local_path}\n")
+        raw_config = _read_json_file(local_path)
+    else:
+        raw_config = _read_json_file(global_path)
 
-    global_cfg = _parse_global_config(raw_global.value)
+    if isinstance(raw_config, Err):
+        return raw_config
+
+    global_cfg = _parse_global_config(raw_config.value)
     if isinstance(global_cfg, Err):
         return global_cfg
 
@@ -474,6 +481,7 @@ def _runtime_from_args(parsed: argparse.Namespace) -> Result[Runtime, RedmineErr
     if isinstance(selected, Err):
         return selected
 
+    # Even if we used local as base, we still apply local override for consistency
     override = _read_local_override(local_path, debug=bool(getattr(parsed, "debug", False)))
     if isinstance(override, Err):
         return override

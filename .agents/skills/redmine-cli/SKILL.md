@@ -1,11 +1,11 @@
 ---
 name: redmine-cli
-description: "Manage Redmine issues/tickets from the command line via the Redmine REST API using a `red-cli`-style interface. Uses `~/.red/config.json` for auth (server + api-key) with optional local overrides in `./.red/config.json`. Use when you need to create issues (defaults to Task tracker), list issues/projects, view issues (with journals), add journal notes/comments (public or private), edit issue fields (subject, description, status, priority, tracker, parent, assigned-to), manage issue relations (relates, blocks, duplicates, precedes, follows), update/remove existing comments (journals) by journal id, filter/sort/paginate lists, or troubleshoot Redmine CLI configuration (project-id/user-id, multi-instance `--rid`). Triggers on Redmine, red-cli, issue create/list/view/note/edit/relate/comment, subtask, parent, relation, `--rid`, `.red/config.json`, `api-key`, `project-id`, `user-id`, or requests to automate Redmine from a CLI."
+description: "Manage Redmine issues/tickets from the command line via the Redmine REST API using a `red-cli`-style interface. Prioritizes local config in `./.red/config.json`, falling back to `~/.red/config.json` for auth (server + api-key). Use when you need to create issues (defaults to Task tracker), list issues/projects, view issues (with journals), add journal notes/comments (public or private), edit issue fields (subject, description, status, priority, tracker, parent, assigned-to), manage issue relations (relates, blocks, duplicates, precedes, follows), update/remove existing comments (journals) by journal id, filter/sort/paginate lists, or troubleshoot Redmine CLI configuration (project-id/user-id, multi-instance `--rid`). Triggers on Redmine, red-cli, issue create/list/view/note/edit/relate/comment, subtask, parent, relation, `--rid`, `.red/config.json`, `api-key`, `project-id`, `user-id`, or requests to automate Redmine from a CLI."
 ---
 
 # Redmine CLI
 
-Use the bundled `scripts/redmine_cli.py` (no external dependencies) to interact with Redmine from the terminal. It reads auth/config from `~/.red/config.json` (and optionally `./.red/config.json` as an override).
+Use the bundled `scripts/redmine_cli.py` (no external dependencies) to interact with Redmine from the terminal. It prioritizes the local config in `./.red/config.json` and falls back to `~/.red/config.json`.
 
 ## Quick start
 
@@ -143,7 +143,7 @@ python scripts/redmine_cli.py user me
 
 - `HTTP 401/403`: API key missing/invalid, REST API disabled, or insufficient permissions.
 - `HTTP 404`: wrong base URL (ensure it is the Redmine root, not a sub-path like `/projects`).
-- Config not found: ensure `~/.red/config.json` exists and is valid JSON.
+- Config not found: ensure either `./.red/config.json` or `~/.red/config.json` exists and is valid JSON.
 
 ## References
 
