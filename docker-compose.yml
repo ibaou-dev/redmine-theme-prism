@@ -15,10 +15,25 @@ services:
     volumes:
       - ./plugins:/usr/src/redmine/plugins
       - ./themes:/usr/src/redmine/themes
+      - ./config/additional_environment.rb:/usr/src/redmine/config/additional_environment.rb
       - redmine-repos:/usr/src/redmine/repos
     depends_on:
       - postgres
     restart: unless-stopped
+    networks:
+      devlocal-net:
+      proxy:
+    labels:
+      # --- Base Traefik setup ---
+      - "traefik.enable=true"
+      - "traefik.docker.network=proxy"
+      # --- Gitea ---
+      - "traefik.http.services.redmine.loadbalancer.server.port=3000"
+      - "traefik.http.routers.redmine.service=redmine"
+      - "traefik.http.routers.redmine.rule=Host(`redmine.int.sumsol.gr`)"
+      - "traefik.http.routers.redmine.entrypoints=websecure"
+      - "traefik.http.routers.redmine.tls=true"
+      - "traefik.http.routers.redmine.tls.certresolver=cloudflare"
 
   repo-sync:
     image: alpine:latest
@@ -34,6 +49,8 @@ services:
     depends_on:
       - redmine
     restart: unless-stopped
+    networks:
+      devlocal-net:    
 
   postgres:
     image: postgres:14
@@ -44,7 +61,15 @@ services:
     volumes:
       - postgres-data:/var/lib/postgresql/data
     restart: unless-stopped
+    networks:
+      devlocal-net:    
 
 volumes:
   postgres-data:
   redmine-repos:
+
+networks:
+  devlocal-net:
+    external: true
+  proxy:
+    external: true  
