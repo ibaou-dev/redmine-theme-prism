@@ -8,9 +8,74 @@
 
     document.addEventListener('DOMContentLoaded', function () {
 
+        // ─── Search Widget Refinement ───
+        var quickSearch = document.getElementById('quick-search');
+        if (quickSearch) {
+            var searchInput = document.getElementById('q');
+            if (searchInput) {
+                // Add placeholder
+                searchInput.setAttribute('placeholder', 'Search...');
+
+                // Find and hide labels and ":" text
+                var label = quickSearch.querySelector('label');
+                if (label) {
+                    label.style.display = 'none';
+                }
+
+                // Remove text nodes like "Search:" if they exist outside labels
+                Array.from(quickSearch.childNodes).forEach(function (node) {
+                    if (node.nodeType === 3 && node.textContent.includes('Search')) {
+                        node.textContent = '';
+                    }
+                });
+
+                // Inject search icon
+                var searchIcon = document.createElement('span');
+                searchIcon.className = 'em-search-icon';
+                searchIcon.innerHTML = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="4.5"/><path d="M10 10l3 3"/></svg>';
+                searchInput.parentNode.insertBefore(searchIcon, searchInput);
+            }
+        }
+
+        // ─── Header Layout Unification (Title & Widgets on same level) ───
+        var header = document.getElementById('header');
+        if (header) {
+            var title = header.querySelector('h1');
+            var projectJump = document.getElementById('project-jump');
+
+            if (title || quickSearch || projectJump) {
+                // Create top bar container
+                var headerTop = document.createElement('div');
+                headerTop.className = 'em-header-top';
+
+                // Create widgets container
+                var headerWidgets = document.createElement('div');
+                headerWidgets.className = 'em-header-widgets';
+
+                // Move widgets into their container
+                if (quickSearch) headerWidgets.appendChild(quickSearch);
+                if (projectJump) headerWidgets.appendChild(projectJump);
+
+                // Insert containers into header
+                if (title) headerTop.appendChild(title);
+                headerTop.appendChild(headerWidgets);
+
+                // Prepend to header (before main menu tabs)
+                header.insertBefore(headerTop, header.firstChild);
+            }
+        }
+
         // ─── Avatar Hover Dropdown for Account Menu ───
         var account = document.getElementById('account');
         if (!account) return;
+
+        // Check if we are logged in (presence of "Sign in" link usually means not logged in)
+        var loginLink = account.querySelector('a.login');
+        if (loginLink) {
+            // Not logged in - just add a class for styling plain links
+            account.classList.add('em-not-logged-in');
+            return;
+        }
 
         var accountLinks = account.querySelectorAll('li');
         if (accountLinks.length === 0) return;

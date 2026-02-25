@@ -159,16 +159,24 @@ code {
     height: 40px;
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
+    /* All items right-shifted */
     border: none;
     position: relative;
     z-index: 50;
 }
 
+#top-menu>ul:first-child {
+    display: flex;
+    align-items: center;
+    margin-left: auto;
+    /* Push navigation link group to the right */
+}
+
 #top-menu ul {
     display: flex;
     align-items: center;
-    gap: 2px;
+    gap: 4px;
     margin: 0;
     padding: 0;
 }
@@ -211,10 +219,10 @@ code {
 }
 
 #account {
-    float: none;
     display: flex;
     align-items: center;
-    gap: 2px;
+    order: 10;
+    /* Force to far right */
 }
 
 #account ul {
@@ -228,6 +236,26 @@ code {
     border-radius: var(--em-radius-xs);
 }
 
+/* Style plain links when not logged in */
+#account.em-not-logged-in ul {
+    display: flex;
+    gap: var(--em-space-md);
+}
+
+#account.em-not-logged-in a {
+    color: var(--em-text-on-dark);
+    font-weight: 600;
+    font-size: 0.8125rem;
+    padding: 4px 8px;
+    border-radius: var(--em-radius-xs);
+    transition: all var(--em-transition);
+}
+
+#account.em-not-logged-in a:hover {
+    background: var(--em-primary-hover);
+    color: #fff;
+}
+
 
 /* ==========================================================
    5. HEADER — Project title + Quick search
@@ -235,12 +263,23 @@ code {
 #header {
     background: var(--em-surface);
     color: var(--em-text);
-    min-height: auto;
-    padding: var(--em-space-md) var(--em-space-lg);
-    padding-bottom: 0;
+    padding: 12px var(--em-space-lg) 0;
+    /* Reduced top gap */
     position: relative;
     border-bottom: 1px solid var(--em-border);
     box-shadow: var(--em-shadow-xs);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.em-header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    margin-bottom: var(--em-space-sm);
+    gap: var(--em-space-md);
 }
 
 #header a {
@@ -248,11 +287,36 @@ code {
 }
 
 #header h1 {
-    font-size: 1.25rem;
+    font-size: 1.5rem;
     font-weight: 700;
     color: var(--em-text);
     letter-spacing: -0.015em;
-    padding-bottom: var(--em-space-sm);
+    padding: 0;
+    margin: 0;
+    line-height: 1.2;
+    flex-shrink: 0;
+}
+
+#header h1 .current-project {
+    display: block;
+}
+
+/* Quick search & Jump — contained by flexbox */
+.em-header-widgets {
+    display: flex;
+    align-items: center;
+    gap: var(--em-space-md);
+    margin-left: auto;
+}
+
+#quick-search {
+    display: flex;
+    align-items: center;
+    margin: 0;
+}
+
+#project-jump {
+    margin: 0;
 }
 
 #header h1 .breadcrumbs {
@@ -271,14 +335,34 @@ code {
 
 /* Quick search */
 #quick-search {
-    float: right;
-    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    gap: var(--em-space-sm);
+}
+
+#quick-search form {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 200px;
+    /* Fixed anchor width */
+    justify-content: flex-end;
+}
+
+#quick-search .em-search-icon {
+    position: absolute;
+    left: 10px;
+    z-index: 5;
+    color: var(--em-text-muted);
+    pointer-events: none;
+    display: flex;
+    align-items: center;
 }
 
 #quick-search #q {
-    height: 32px;
+    height: 34px;
     width: 200px;
-    padding: 4px 12px;
+    padding: 4px 12px 4px 34px;
     border: 1px solid var(--em-border);
     border-radius: var(--em-radius);
     background: var(--em-bg);
@@ -290,15 +374,9 @@ code {
 
 #quick-search #q:focus {
     border-color: var(--em-accent);
-    box-shadow: 0 0 0 3px rgba(76, 110, 245, 0.15);
+    box-shadow: 0 4px 12px rgba(76, 110, 245, 0.15);
     background: var(--em-surface);
     outline: none;
-    width: 260px;
-}
-
-#quick-search form label a {
-    color: var(--em-text-secondary);
-    font-size: 0.8125rem;
 }
 
 
@@ -372,7 +450,7 @@ code {
     border-bottom-color: transparent;
 }
 
-/* Menu children (dropdowns) */
+/* Menu children (dropdowns) — Adjust for full width hover */
 #main-menu .menu-children {
     background: var(--em-surface);
     border: 1px solid var(--em-border);
@@ -380,18 +458,27 @@ code {
     box-shadow: var(--em-shadow-md);
     overflow: hidden;
     margin-top: 1px;
+    padding: 4px 0;
+}
+
+#main-menu .menu-children li {
+    display: block;
+    width: 100%;
 }
 
 #main-menu .menu-children li a {
+    display: block;
     color: var(--em-text);
     background: var(--em-surface);
-    font-weight: 400;
-    padding: 8px 14px;
+    font-weight: 500;
+    padding: 8px 16px;
     border-bottom: none;
+    width: 100%;
+    box-sizing: border-box;
 }
 
 #main-menu .menu-children li a:hover {
-    background: var(--em-accent-light);
+    background: var(--em-bg-alt);
     color: var(--em-accent);
 }
 
@@ -430,15 +517,18 @@ code {
    ========================================================== */
 #sidebar {
     background: var(--em-surface);
-    border-left: 1px solid var(--em-border-light);
+    border: 1px solid var(--em-border-light);
     padding: var(--em-space-lg) var(--em-space-md);
-    margin-top: var(--em-space-md);
-    margin-bottom: var(--em-space-md);
-    margin-right: var(--em-space-lg);
+    margin: var(--em-space-md) var(--em-space-lg) var(--em-space-md) 0;
+    width: 300px;
+    /* Force fixed width for toggle alignment */
+    flex-shrink: 0;
     border-radius: var(--em-radius-lg);
     box-shadow: var(--em-shadow-sm);
     font-size: 0.8125rem;
-    border: 1px solid var(--em-border-light);
+    box-sizing: border-box;
+    position: relative;
+    /* For the sidebar toggle child */
 }
 
 #sidebar h3 {
@@ -475,9 +565,7 @@ code {
     stroke: var(--em-accent) !important;
 }
 
-#sidebar-switch-button:hover {
-    background-color: var(--em-bg-alt);
-}
+/* Sidebar toggle reverted to defaults */
 
 
 /* ==========================================================
@@ -922,39 +1010,61 @@ span.pagination {
     background-color: var(--em-surface);
     border: 1px solid var(--em-border);
     border-radius: var(--em-radius);
-    box-shadow: var(--em-shadow-md);
+    box-shadow: var(--em-shadow-lg);
     overflow: hidden;
+    padding: 4px 0;
+}
+
+.drdn-items>a,
+.drdn-items>span {
+    display: block;
+    padding: 8px 16px;
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 0.8125rem;
 }
 
 .drdn-items>a:hover {
     text-decoration: none;
+    background-color: var(--em-bg-alt);
+    color: var(--em-accent) !important;
 }
 
 .drdn-items>*:focus {
-    border-color: var(--em-accent-light);
+    outline: none;
+    background-color: var(--em-bg-alt);
 }
 
 .drdn-items>span {
     color: var(--em-text-muted);
-}
-
-.contextual .drdn-items>a:hover,
-.journal-actions .drdn-items>a:hover {
-    color: var(--em-accent);
-    border-color: var(--em-accent-light);
-    background-color: var(--em-accent-light);
-    border-radius: var(--em-radius-xs);
+    font-weight: 600;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding-top: 12px;
 }
 
 #project-jump .drdn-trigger {
     border: 1px solid var(--em-border);
-    border-radius: var(--em-radius-sm);
+    border-radius: var(--em-radius);
     color: var(--em-text);
+    height: 34px;
+    padding: 0 12px;
+    background: var(--em-bg);
+    font-weight: 500;
+    transition: all var(--em-transition);
+    display: flex;
+    align-items: center;
+}
+
+#project-jump .drdn-trigger:hover {
+    border-color: var(--em-accent);
+    background: var(--em-surface);
 }
 
 #project-jump .drdn-items>a:hover {
-    background-color: var(--em-accent);
-    color: white !important;
+    background-color: var(--em-bg-alt);
+    color: var(--em-accent) !important;
 }
 
 
@@ -1324,7 +1434,7 @@ div.thumbnail {
     position: absolute;
     top: calc(100% + 6px);
     right: 0;
-    min-width: 180px;
+    min-width: 200px;
     background: var(--em-surface);
     border: 1px solid var(--em-border);
     border-radius: var(--em-radius);
@@ -1334,6 +1444,7 @@ div.thumbnail {
     visibility: hidden;
     transform: translateY(-4px);
     transition: opacity var(--em-transition), transform var(--em-transition), visibility var(--em-transition);
+    padding: 4px 0;
 }
 
 .em-account-panel.em-visible {
@@ -1345,10 +1456,10 @@ div.thumbnail {
 .em-account-panel ul {
     list-style: none;
     margin: 0;
-    padding: 6px;
+    padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 0;
 }
 
 .em-account-panel li {
@@ -1356,24 +1467,27 @@ div.thumbnail {
     margin: 0;
     padding: 0;
     display: block;
+    width: 100%;
 }
 
 .em-account-panel li a {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 8px 12px;
+    gap: 12px;
+    padding: 10px 20px;
     color: var(--em-text) !important;
     font-weight: 500;
     font-size: 0.8125rem;
-    border-radius: var(--em-radius-xs);
+    border-radius: 0;
     transition: all var(--em-transition);
     margin: 0;
     white-space: nowrap;
+    width: 100%;
+    box-sizing: border-box;
 }
 
 .em-account-panel li a:hover {
-    background: var(--em-accent-light);
+    background: var(--em-bg-alt) !important;
     color: var(--em-accent) !important;
     text-decoration: none;
 }
