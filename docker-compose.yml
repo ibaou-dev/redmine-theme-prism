@@ -1,13 +1,17 @@
 services:
   redmine:
-    image: redmine:latest
+    build: .
+    # Note: 'image' name here acts as a tag for your custom build
+    image: redmine-dev:6.1.1 
     ports:
-      - "8080:3000"
+      - "4000:3000"
     environment:
-      REDMINE_DB_POSTGRES: postgres
-      REDMINE_DB_USERNAME: redmine
-      REDMINE_DB_PASSWORD: password
-      REDMINE_SECRET_KEY_BASE: development_secret_key_base
+      - RAILS_ENV=development
+      - RAILS_ASSETS_DEBUG=true
+      - REDMINE_DB_POSTGRES=postgres
+      - REDMINE_DB_USERNAME=redmine
+      - REDMINE_DB_PASSWORD=password
+      - REDMINE_SECRET_KEY_BASE=development_secret_key_base
     volumes:
       - ./plugins:/usr/src/redmine/plugins
       - ./themes:/usr/src/redmine/themes
