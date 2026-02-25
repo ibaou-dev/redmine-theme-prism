@@ -15,8 +15,24 @@ services:
     volumes:
       - ./plugins:/usr/src/redmine/plugins
       - ./themes:/usr/src/redmine/themes
+      - redmine-repos:/usr/src/redmine/repos
     depends_on:
       - postgres
+    restart: unless-stopped
+
+  repo-sync:
+    image: alpine:latest
+    volumes:
+      - redmine-repos:/repos
+      - ./scripts:/scripts:ro
+    entrypoint: >
+      /bin/sh -c "
+      apk add --no-cache git curl &&
+      cp /scripts/crontab /etc/crontabs/root &&
+      crond -f -l 2
+      "
+    depends_on:
+      - redmine
     restart: unless-stopped
 
   postgres:
@@ -31,3 +47,4 @@ services:
 
 volumes:
   postgres-data:
+  redmine-repos:
