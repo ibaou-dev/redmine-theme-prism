@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "skills": {
+    "redmine-cli": {
+      "source": "diskd-ai/redmine-cli",
+      "sourceType": "github",
+      "computedHash": "b57e9078eea7cfb3e1c410df8e1776812389eb032701b4f0946bf096923f18c8"
+    },
+    "ui-ux-pro-max": {
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github",
+      "computedHash": "e688fcd4c5693e14ebd00d48e982dbd2be060fbea89f5f60531e79c704a1bc28"
+    }
+  }
+}
