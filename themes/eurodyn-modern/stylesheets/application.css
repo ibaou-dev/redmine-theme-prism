@@ -1500,6 +1500,9 @@ div.thumbnail {
     stroke: var(--em-accent);
 }
 
+.tooltip span.tip a {
+    color: var(--em-accent) !important;
+}
 
 /* ==========================================================
    41. PRINT OVERRIDES — Keep existing behavior
