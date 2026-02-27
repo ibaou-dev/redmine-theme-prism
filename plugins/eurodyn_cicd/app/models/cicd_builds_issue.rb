@@ -1,0 +1,2 @@
+class CicdBuildsIssue < ApplicationRecord
+end

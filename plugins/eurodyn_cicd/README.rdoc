@@ -1,0 +1,13 @@
+```rdoc
+= eurodyn_cicd
+
+This plugin provides CI/CD integration for Redmine, allowing users to manage and monitor their continuous integration and deployment pipelines directly from the project interface.
+
+== Features
+
+* Automated build triggering on code commits.
+* Real-time visibility of pipeline status and logs.
+* Integration with popular CI tools.
+* Deployment tracking and history.
+* Notification alerts for build status changes.
+```

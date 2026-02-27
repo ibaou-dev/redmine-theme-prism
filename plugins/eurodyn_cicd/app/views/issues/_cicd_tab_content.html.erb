@@ -1,0 +1,65 @@
+<% if @issue.present? && @issue.project.module_enabled?(:eurodyn_cicd) %>
+  <% builds = CicdBuild.joins(:issues).where(issues: { id: @issue.id }).order('cicd_builds.created_at DESC') %>
+
+  <% if builds.any? %>
+    <hr />
+    <div id="eurodyn-cicd-panel">
+      <div class="contextual">
+        <span class="icon icon-server">CI/CD Integration</span>
+      </div>
+      <p><strong>Recent Builds & Deployments</strong></p>
+      
+      <table class="list issues">
+        <thead>
+          <tr>
+            <th>Build #</th>
+            <th>Status</th>
+            <th>Branch</th>
+            <th>Commit</th>
+            <th>Deployments</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% builds.each do |build| %>
+            <tr class="issue">
+              <td class="id">
+                <%= link_to "\##{build.build_number}", build.build_url, target: "_blank", title: "View Build" %>
+              </td>
+              <td class="status">
+                <span class="badge badge-status-<%= build.status.downcase %>"><%= build.status %></span>
+              </td>
+              <td class="subject"><%= build.branch %></td>
+              <td><%= build.git_hash[0..7] if build.git_hash %></td>
+              <td>
+                <% if build.deployments.any? %>
+                  <ul style="margin: 0; padding-left: 15px;">
+                    <% build.deployments.each do |dep| %>
+                      <li>
+                        <strong><%= dep.environment_name %>:</strong> 
+                        <%= link_to dep.status, dep.job_url.present? ? dep.job_url : "#", target: "_blank" %>
+                      </li>
+                    <% end %>
+                  </ul>
+                <% else %>
+                  <em>None</em>
+                <% end %>
+              </td>
+              <td class="updated_on"><%= format_time(build.created_at) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+
+    <style>
+      #eurodyn-cicd-panel {
+        margin-top: 15px;
+        margin-bottom: 15px;
+      }
+      .badge-status-success { color: green; font-weight: bold; }
+      .badge-status-failed { color: red; font-weight: bold; }
+      .badge-status-running { color: orange; font-weight: bold; }
+    </style>
+  <% end %>
+<% end %>

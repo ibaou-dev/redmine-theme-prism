@@ -11,3 +11,4 @@ e2e/.env
 .env
 db-data/
 postgres-data/
+tmp/
