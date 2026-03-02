@@ -1,3 +1,5 @@
-# English strings go here for Rails i18n
 en:
+  # Translation strings for Eurodyn CICD Plugin
+  label_cicd_builds: Builds
+  label_cicd_deployments: Deployments
   # my_label: "My label"

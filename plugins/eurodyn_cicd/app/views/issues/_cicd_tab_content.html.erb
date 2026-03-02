@@ -1,65 +1,81 @@
 <% if @issue.present? && @issue.project.module_enabled?(:eurodyn_cicd) %>
   <% builds = CicdBuild.joins(:issues).where(issues: { id: @issue.id }).order('cicd_builds.created_at DESC') %>
+  <% deployments = CicdDeployment.where(build_id: builds.select(:id)).order('cicd_deployments.created_at DESC') %>
 
   <% if builds.any? %>
     <hr />
-    <div id="eurodyn-cicd-panel">
-      <div class="contextual">
-        <span class="icon icon-server">CI/CD Integration</span>
-      </div>
-      <p><strong>Recent Builds & Deployments</strong></p>
+    <div class="cicd-badges" style="display: flex; gap: 15px; margin-top: 10px;">
       
-      <table class="list issues">
-        <thead>
-          <tr>
-            <th>Build #</th>
-            <th>Status</th>
-            <th>Branch</th>
-            <th>Commit</th>
-            <th>Deployments</th>
-            <th>Date</th>
-          </tr>
-        </thead>
-        <tbody>
-          <% builds.each do |build| %>
-            <tr class="issue">
-              <td class="id">
-                <%= link_to "\##{build.build_number}", build.build_url, target: "_blank", title: "View Build" %>
-              </td>
-              <td class="status">
-                <span class="badge badge-status-<%= build.status.downcase %>"><%= build.status %></span>
-              </td>
-              <td class="subject"><%= build.branch %></td>
-              <td><%= build.git_hash[0..7] if build.git_hash %></td>
-              <td>
-                <% if build.deployments.any? %>
-                  <ul style="margin: 0; padding-left: 15px;">
-                    <% build.deployments.each do |dep| %>
-                      <li>
-                        <strong><%= dep.environment_name %>:</strong> 
-                        <%= link_to dep.status, dep.job_url.present? ? dep.job_url : "#", target: "_blank" %>
-                      </li>
-                    <% end %>
-                  </ul>
-                <% else %>
-                  <em>None</em>
-                <% end %>
-              </td>
-              <td class="updated_on"><%= format_time(build.created_at) %></td>
-            </tr>
-          <% end %>
-        </tbody>
-      </table>
+      <!-- Builds Badge -->
+      <% latest_build = builds.first %>
+      <% build_color = case latest_build.status.downcase 
+                 when 'success', 'passed' then 'green'
+                 when 'failed', 'error' then 'red'
+                 when 'running', 'in_progress' then 'orange'
+                 else 'gray' end %>
+      
+      <div class="cicd-badge builds-badge" style="display: inline-flex; align-items: center; border: 1px solid #ccc; padding: 4px 8px; border-radius: 4px; cursor: pointer;" onclick="activateCicdTab('cicd_builds');">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 5px; color: #555;"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+        <span style="font-weight: bold; margin-right: 5px;"><%= builds.count %> Builds</span>
+        <span style="background-color: <%= build_color %>; color: white; border-radius: 10px; padding: 2px 6px; font-size: 0.8em; font-weight: bold;">
+          <%= latest_build.status.upcase %>
+        </span>
+      </div>
+
+      <!-- Deployment Badges (Grouped by Environment) -->
+      <% if deployments.any? %>
+        <% deployments_by_env = deployments.group_by(&:environment_name) %>
+        <% deployments_by_env.each do |env, env_deployments| %>
+          <% latest_env_deployment = env_deployments.first %>
+          <% env_color = case latest_env_deployment.status.downcase 
+                     when 'success', 'passed', 'deployed', 'done' then 'green'
+                     when 'failed', 'error' then 'red'
+                     when 'running', 'in_progress' then 'orange'
+                     else 'gray' end %>
+          
+          <div class="cicd-badge env-badge" style="display: inline-flex; align-items: center; border: 1px solid #ccc; padding: 4px 8px; border-radius: 4px; cursor: pointer;" onclick="activateCicdTab('cicd_deployments');">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 5px; color: #007bff;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            <span style="font-weight: bold; margin-right: 5px; color: #333;"><%= env.upcase %></span>
+            <span style="background-color: <%= env_color %>; color: white; border-radius: 10px; padding: 2px 6px; font-size: 0.8em; font-weight: bold;">
+              <%= latest_env_deployment.status.upcase %>
+            </span>
+          </div>
+        <% end %>
+      <% end %>
+
     </div>
 
-    <style>
-      #eurodyn-cicd-panel {
-        margin-top: 15px;
-        margin-bottom: 15px;
+    <script>
+      // Function to programmatically scroll to the active tab
+      function activateCicdTab(tabName) {
+        var $tabLink = $('#tab-' + tabName);
+        if ($tabLink.length) {
+          $tabLink.click();
+          $('html, body').animate({scrollTop: $('#history').offset().top}, 500);
+        }
       }
-      .badge-status-success { color: green; font-weight: bold; }
-      .badge-status-failed { color: red; font-weight: bold; }
-      .badge-status-running { color: orange; font-weight: bold; }
-    </style>
+
+      // Inject the history tabs dynamically using JS
+      $(function() {
+        var tabsUl = $('#history .tabs ul');
+        
+        // Only inject if the tabs container exists (history is visible)
+        if (tabsUl.length > 0) {
+          // Builds Tab
+          if ($('#tab-cicd_builds').length === 0) {
+            tabsUl.append('<li><a href="<%= issue_path(@issue, tab: 'cicd_builds') %>" id="tab-cicd_builds" onclick="getRemoteTab(\'cicd_builds\', \'<%= plugin_eurodyn_cicd_builds_tab_path(@issue) %>\', \'<%= issue_path(@issue, tab: 'cicd_builds') %>\'); return false;"><%= l(:label_cicd_builds) %></a></li>');
+            $('#history').append('<div id="tab-content-cicd_builds" class="tab-content" style="display:none"></div>');
+          }
+          
+          <% if deployments.any? %>
+            // Deployments Tab
+            if ($('#tab-cicd_deployments').length === 0) {
+              tabsUl.append('<li><a href="<%= issue_path(@issue, tab: 'cicd_deployments') %>" id="tab-cicd_deployments" onclick="getRemoteTab(\'cicd_deployments\', \'<%= plugin_eurodyn_cicd_deployments_tab_path(@issue) %>\', \'<%= issue_path(@issue, tab: 'cicd_deployments') %>\'); return false;"><%= l(:label_cicd_deployments) %></a></li>');
+              $('#history').append('<div id="tab-content-cicd_deployments" class="tab-content" style="display:none"></div>');
+            }
+          <% end %>
+        }
+      });
+    </script>
   <% end %>
 <% end %>

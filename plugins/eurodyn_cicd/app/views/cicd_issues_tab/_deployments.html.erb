@@ -1,0 +1,44 @@
+<% if @deployments.any? %>
+  <div class="autoscroll">
+    <table class="list issues">
+      <thead>
+        <tr>
+          <th>Environment</th>
+          <th>Status</th>
+          <th>Build #</th>
+          <th>Date</th>
+          <th>Job URL</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @deployments.each do |deployment| %>
+          <tr class="<%= cycle('odd', 'even') %>">
+            <td><strong><%= deployment.environment_name.upcase %></strong></td>
+            <td>
+              <% color = case deployment.status.downcase 
+                         when 'success', 'passed', 'deployed' then 'green'
+                         when 'failed', 'error' then 'red'
+                         when 'running', 'in_progress' then 'orange'
+                         else 'gray' end %>
+              <span class="badge" style="background-color: <%= color %>; color: white;">
+                <%= deployment.status.upcase %>
+              </span>
+            </td>
+            <td>
+              <%= link_to "\##{deployment.build.build_number}", deployment.build.build_url, target: '_blank', title: 'Open Build' %>
+            </td>
+            <td><%= format_time(deployment.updated_at) %></td>
+            <td>
+              <% if deployment.job_url.present? %>
+                <%= link_to "View Job", deployment.job_url, target: '_blank' %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <span class="pagination"><%= pagination_links_full @deployments_pages, @deployments_count %></span>
+<% else %>
+  <p class="nodata"><%= l(:label_no_data) %></p>
+<% end %>

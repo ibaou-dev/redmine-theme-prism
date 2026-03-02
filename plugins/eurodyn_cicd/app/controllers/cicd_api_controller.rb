@@ -30,14 +30,15 @@ class CicdApiController < ::ApplicationController
 
     build = CicdBuild.find_or_initialize_by(
       project_id: project.id,
-      git_hash: params[:git_hash],
       build_number: params[:build_number]
     )
     
-    build.branch = params[:branch]
-    build.status = params[:status]
-    build.build_url = params[:build_url]
+    build.git_hash = params[:git_hash] if params[:git_hash].present?
+    build.branch = params[:branch] if params[:branch].present?
+    build.status = params[:status] if params[:status].present?
+    build.build_url = params[:build_url] if params[:build_url].present?
     build.changeset = changeset if changeset
+    build.touch if !build.new_record? # Force updated_at to refresh
 
     if build.save
       link_issues(build, params[:issue_ids])
@@ -67,8 +68,9 @@ class CicdApiController < ::ApplicationController
       build: build,
       environment_name: params[:environment_name]
     )
-    deployment.status = params[:status]
-    deployment.job_url = params[:job_url]
+    deployment.status = params[:status] if params[:status].present?
+    deployment.job_url = params[:job_url] if params[:job_url].present?
+    deployment.touch if !deployment.new_record? # Force updated_at refresh
 
     if deployment.save
       render json: { id: deployment.id, status: 'success' }, status: :ok

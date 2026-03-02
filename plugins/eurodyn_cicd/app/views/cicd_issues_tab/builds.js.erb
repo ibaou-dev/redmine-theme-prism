@@ -1,0 +1,1 @@
+$('#history').html('<%= escape_javascript(render(partial: 'cicd_issues_tab/builds', locals: { issue: @issue, builds: @builds })) %>');
