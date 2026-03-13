@@ -1,4 +1,5 @@
 class CicdIssuesTabController < ApplicationController
+  helper :repositories
   before_action :find_issue, :authorize
 
   def builds

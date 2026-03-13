@@ -29,7 +29,7 @@
             <td><%= build.branch %></td>
             <td>
               <% if build.changeset %>
-                <%= link_to build.git_hash.truncate(8), repository_revision_path(build.changeset.repository, build.changeset.identifier) %>
+                <%= link_to_revision(build.changeset, build.changeset.repository, text: build.git_hash.truncate(8)) %>
               <% else %>
                 <%= build.git_hash.truncate(8) %>
               <% end %>
