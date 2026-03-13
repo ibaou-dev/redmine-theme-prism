@@ -50,7 +50,7 @@ services:
       - redmine
     restart: unless-stopped
     networks:
-      devlocal-net:    
+      devlocal-net:
 
   postgres:
     image: postgres:14
@@ -62,7 +62,7 @@ services:
       - postgres-data:/var/lib/postgresql/data
     restart: unless-stopped
     networks:
-      devlocal-net:    
+      devlocal-net:
 
 volumes:
   postgres-data:
@@ -72,4 +72,4 @@ networks:
   devlocal-net:
     external: true
   proxy:
-    external: true  
+    external: true 
