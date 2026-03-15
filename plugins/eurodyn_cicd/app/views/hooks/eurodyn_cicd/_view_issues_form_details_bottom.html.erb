@@ -1,0 +1,51 @@
+<%
+  # Check if the current project has a topology linked
+  link = @project.cicd_project_topology_link
+  topology = link&.tenant_topology
+  
+  # Check if the tracker is among deployment trackers
+  deployment_trackers = Setting.plugin_eurodyn_cicd['deployment_tracker_ids'] || []
+  is_deployment = deployment_trackers.include?(@issue.tracker_id.to_s)
+%>
+
+<% if topology && is_deployment %>
+  <div id="eurodyn_cicd_registry_fields">
+    <hr />
+    <p>
+      <label><%= l(:label_tenant_environment) %></label>
+      <%= select_tag 'issue[cicd_tenant_environment_id]',
+                     options_from_collection_for_select(topology.tenant_environments, :id, :specific_name, @issue.id ? nil : nil), # We might need to store this on issue later
+                     include_blank: true %>
+    </p>
+
+    <p>
+      <label><%= l(:label_tenant_component) %></label>
+      <div style="margin-left: 180px;">
+        <% 
+           # If sub-project with specific components, pre-select them.
+           # If parent project, show all topology components.
+           project_components = @project.cicd_tenant_components.to_a
+           available_components = project_components.any? ? project_components : topology.tenant_components.to_a
+        %>
+        
+        <% available_components.each do |component| %>
+        <p>
+          <label style="display: block;">
+            <%= check_box_tag 'issue[cicd_tenant_component_ids][]', component.id, project_components.include?(component) %>
+            <%= component.name %>
+            <span class="badge"><%= component.component_type.name %></span>
+          </label>
+          </p>
+        <% end %>
+      </div>
+    </p>
+  </div>
+
+  <script type="text/javascript">
+    // Handle tracker change dynamically
+    $(document).ready(function() {
+      // Redmine refreshes the first part of the form when tracker changes.
+      // We might need to observer tracker changes to hide/show these fields.
+    });
+  </script>
+<% end %>

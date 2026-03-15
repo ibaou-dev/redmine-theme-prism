@@ -1,0 +1,79 @@
+<%
+  # For Redmine settings tab, we might need to fetch data here if not provided by controller
+  @topology_link ||= CicdProjectTopologyLink.find_or_initialize_by(project_id: @project.id)
+  
+  def find_inherited_topology(project)
+    return nil unless project.parent
+    link = CicdProjectTopologyLink.find_by(project_id: project.parent_id)
+    return link.tenant_topology if link&.tenant_topology
+    find_inherited_topology(project.parent)
+  end
+
+  parent_topology = find_inherited_topology(@project)
+  if parent_topology
+    @inherited_topology = parent_topology
+    @topology_link.tenant_topology = @inherited_topology
+    @inherited = true
+  else
+    @inherited = false
+  end
+
+  @topologies ||= CicdTenantTopology.order(:name)
+  @selected_components ||= CicdProjectComponent.where(project_id: @project.id).pluck(:cicd_tenant_component_id)
+  
+  if @topology_link.tenant_topology
+    @available_components ||= @topology_link.tenant_topology.tenant_components.order(:name)
+  else
+    @available_components ||= []
+  end
+%>
+
+<%= form_tag({ controller: 'cicd_project_settings', action: 'update', project_id: @project.id }, method: :post, id: 'cicd-link-form') do %>
+  <div class="box tabular">
+    <p>
+      <label><%= l(:label_tenant_topology) %></label>
+      <% if @inherited %>
+        <strong><%= @inherited_topology.name %></strong>
+        <br />
+        <em class="info" style="margin-left: 180px;"><%= l(:text_inherited_from_parent_project) %></em>
+      <% else %>
+        <%= select_tag 'cicd_tenant_topology_id', 
+                       options_from_collection_for_select(@topologies, :id, :name, @topology_link.cicd_tenant_topology_id),
+                       include_blank: true,
+                       onchange: "$('#cicd-link-form').attr('action', '" + url_for(controller: 'cicd_project_settings', action: 'show', project_id: @project.id) + "'); $('#cicd-link-form').attr('method', 'get'); $('#cicd-link-form').submit();" %>
+      <% end %>
+    </p>
+
+    <% if @topology_link.tenant_topology %>
+      <div style="margin-top: 20px;">
+        <h3><%= l(:label_tenant_component) %> Selection</h3>
+        <p><em class="info">Select which components this project is responsible for.</em></p>
+        
+        <div class="autoscroll">
+          <table class="list">
+            <thead>
+              <tr>
+                <th width="30"></th>
+                <th><%= l(:label_tenant_component) %></th>
+                <th><%= l(:label_component_type) %></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @available_components.each do |component| %>
+                <tr class="<%= cycle('odd', 'even') %>">
+                  <td><%= check_box_tag 'cicd_tenant_component_ids[]', component.id, @selected_components.include?(component.id) %></td>
+                  <td><strong><%= component.name %></strong></td>
+                  <td><%= component.component_type&.name %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <div style="margin-top: 10px;">
+    <%= submit_tag l(:button_save), class: 'button-positive' %>
+  </div>
+<% end %>

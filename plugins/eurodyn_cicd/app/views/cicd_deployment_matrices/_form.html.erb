@@ -1,0 +1,29 @@
+<%= labelled_form_for @record, url: @record.new_record? ? cicd_deployment_matrices_path : cicd_deployment_matrix_path(@record) do |f| %>
+  <%= error_messages_for @record %>
+  <div class="box tabular">
+    <% if @record.cicd_tenant_environment_id.present? %>
+      <p>
+        <label>Environment</label>
+        <strong><%= CicdTenantEnvironment.find(@record.cicd_tenant_environment_id).specific_name %></strong>
+        <%= f.hidden_field :cicd_tenant_environment_id %>
+      </p>
+    <% else %>
+      <p><%= f.select :cicd_tenant_environment_id, CicdTenantEnvironment.all.map {|c| [c.specific_name, c.id]} %></p>
+    <% end %>
+    
+    <% if @record.cicd_tenant_component_id.present? %>
+      <p>
+        <label>Component</label>
+        <strong><%= CicdTenantComponent.find(@record.cicd_tenant_component_id).name %></strong>
+        <%= f.hidden_field :cicd_tenant_component_id %>
+      </p>
+    <% else %>
+      <p><%= f.select :cicd_tenant_component_id, CicdTenantComponent.all.map {|c| [c.name, c.id]} %></p>
+    <% end %>
+
+    <p><%= f.text_field :target_branch, size: 40 %></p>
+    <p><%= f.text_field :target_version, size: 40 %></p>
+    <p><%= f.text_field :pipeline_name, size: 60 %></p>
+  </div>
+  <%= submit_tag l(:button_save) %>
+<% end %>

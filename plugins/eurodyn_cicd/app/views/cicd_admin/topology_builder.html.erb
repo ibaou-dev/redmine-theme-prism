@@ -1,0 +1,90 @@
+<div class="contextual">
+  <%= link_to "New Tenant Topology", new_cicd_tenant_topology_path, class: 'icon icon-add' %>
+</div>
+
+<h2><%= l(:label_cicd_registry) %></h2>
+
+<div class="tabs">
+  <ul>
+    <li><%= link_to 'Master Definitions', { action: 'master_definitions' }, class: (action_name == 'master_definitions' ? 'selected' : nil) %></li>
+    <li><%= link_to 'Topology Builder', { action: 'topology_builder' }, class: (action_name == 'topology_builder' ? 'selected' : nil) %></li>
+  </ul>
+</div>
+
+<h3>Tenant Topologies</h3>
+<% if @topologies.any? %>
+  <% @topologies.each do |topology| %>
+    <div class="box">
+      <div class="contextual">
+        <%= link_to "Add Component", new_cicd_tenant_component_path(cicd_tenant_topology_id: topology.id), class: 'icon icon-add' %>
+        |
+        <%= link_to "Add Environment", new_cicd_tenant_environment_path(cicd_tenant_topology_id: topology.id), class: 'icon icon-add' %>
+        |
+        <%= link_to "Edit Topology", edit_cicd_tenant_topology_path(topology), class: 'icon icon-edit' %>
+        <%= link_to "Delete", confirm_destroy_cicd_tenant_topology_path(topology), class: 'icon icon-del' %>
+      </div>
+      <h4><%= topology.name %></h4>
+      
+      <div class="autoscroll">
+        <table class="list cicd-matrix">
+          <thead>
+            <tr>
+              <th width="30%">Component</th>
+              <% topology.tenant_environments.each do |env| %>
+                <th style="text-align: center;">
+                  <%= env.specific_name %> <br/> <small>(<%= env.environment_type&.name %>)</small>
+                  <div style="font-weight:normal; margin-top:4px;">
+                    <%= link_to "Edit", edit_cicd_tenant_environment_path(env), class: 'icon icon-edit' %> |
+                    <%= link_to "Del", confirm_destroy_cicd_tenant_environment_path(env), class: 'icon icon-del' %>
+                  </div>
+                </th>
+              <% end %>
+            </tr>
+          </thead>
+          <tbody>
+            <% topology.tenant_components.each do |comp| %>
+              <tr class="<%= cycle('odd', 'even') %>">
+                <td>
+                  <strong><%= comp.name %></strong> <br/>
+                  <small><%= comp.component_type&.name %></small>
+                  <div style="margin-top:4px;">
+                    <%= link_to "Edit", edit_cicd_tenant_component_path(comp), class: 'icon icon-edit' %> | 
+                    <%= link_to "Delete", confirm_destroy_cicd_tenant_component_path(comp), class: 'icon icon-del' %>
+                  </div>
+                </td>
+                <% topology.tenant_environments.each do |env| %>
+                  <td style="text-align: center; vertical-align: middle;">
+                    <% matrix = comp.deployment_matrices.find_by(cicd_tenant_environment_id: env.id) %>
+                    <% if matrix %>
+                      <div class="matrix-cell mapped" title="Pipeline: <%= matrix.pipeline_name %>">
+                        <span class="badge badge-success">Mapped</span>
+                        <div style="margin-top:2px;">
+                          <%= link_to "Edit", edit_cicd_deployment_matrix_path(matrix), class: 'icon icon-edit' %> |
+                          <%= link_to "Del", confirm_destroy_cicd_deployment_matrix_path(matrix), class: 'icon icon-del' %>
+                        </div>
+                        <% if matrix.pipeline_name.present? %>
+                          <div style="font-size: 0.8em; margin-top: 4px; color: #666;"><%= matrix.pipeline_name %></div>
+                        <% end %>
+                      </div>
+                    <% else %>
+                      <span class="badge" style="background-color: #f1f1f1; color: #666;">N/A</span>
+                      <div style="margin-top:4px;">
+                        <%= link_to "+ Config", new_cicd_deployment_matrix_path(env_id: env.id, comp_id: comp.id), style: 'font-size:0.9em; font-weight:normal;' %>
+                      </div>
+                    <% end %>
+                  </td>
+                <% end %>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  <% end %>
+<% else %>
+  <p class="nodata"><%= l(:label_no_data) %></p>
+<% end %>
+
+<% content_for :sidebar do %>
+  <%= render partial: 'cicd_admin/sidebar' %>
+<% end %>

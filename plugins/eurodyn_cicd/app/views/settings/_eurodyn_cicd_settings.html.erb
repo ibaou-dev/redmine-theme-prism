@@ -1,0 +1,11 @@
+<p>
+  <label><%= l(:label_deployment_trackers) %></label>
+  <br />
+  <% Tracker.sorted.each do |tracker| %>
+    <label style="display: block; margin-left: 20px;">
+      <%= check_box_tag 'settings[deployment_tracker_ids][]', tracker.id, (settings['deployment_tracker_ids'] || []).include?(tracker.id.to_s) %>
+      <%= tracker.name %>
+    </label>
+  <% end %>
+  <%= hidden_field_tag 'settings[deployment_tracker_ids][]', '' %>
+</p>

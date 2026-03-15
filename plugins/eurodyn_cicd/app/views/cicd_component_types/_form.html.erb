@@ -1,0 +1,6 @@
+<%= labelled_form_for @record, url: @record.new_record? ? cicd_component_types_path : cicd_component_type_path(@record) do |f| %>
+  <%= error_messages_for @record %>
+  <div class="box tabular">
+  <p><%= f.text_field :name, required: true %></p>  <p><%= f.select :cicd_product_type_id, CicdProductType.order(:name).map {|c| [c.name, c.id]} %></p>  </div>
+  <%= submit_tag l(:button_save) %>
+<% end %>

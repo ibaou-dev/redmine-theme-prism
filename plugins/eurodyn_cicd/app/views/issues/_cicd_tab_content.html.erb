@@ -2,6 +2,27 @@
   <% builds = CicdBuild.joins(:issues).where(issues: { id: @issue.id }).order('cicd_builds.created_at DESC') %>
   <% deployments = CicdDeployment.where(build_id: builds.select(:id)).order('cicd_deployments.created_at DESC') %>
 
+  <hr />
+  <div class="cicd-registry-context" style="margin-bottom: 10px;">
+    <% if @issue.cicd_tenant_environment_id.present? %>
+      <span class="label"><%= l(:label_tenant_environment) %>:</span>
+      <span class="badge badge-env" style="background-color: #f0f0f0; border: 1px solid #ccc; padding: 2px 8px; border-radius: 12px; font-weight: bold;">
+        <%= CicdTenantEnvironment.find_by(id: @issue.cicd_tenant_environment_id)&.specific_name %>
+      </span>
+    <% end %>
+
+    <% if @issue.cicd_tenant_component_id.present? %>
+      <span class="label" style="margin-left: 15px;"><%= l(:label_tenant_component) %>:</span>
+      <% component = CicdTenantComponent.find_by(id: @issue.cicd_tenant_component_id) %>
+      <span class="badge badge-comp" style="background-color: #e3f2fd; border: 1px solid #2196f3; color: #1976d2; padding: 2px 8px; border-radius: 12px; font-weight: bold;">
+        <%= component&.name %>
+        <% if component&.component_type %>
+          <small style="opacity: 0.7;">(<%= component.component_type.name %>)</small>
+        <% end %>
+      </span>
+    <% end %>
+  </div>
+
   <% if builds.any? %>
     <hr />
     <div class="cicd-badges" style="display: flex; gap: 15px; margin-top: 10px;">

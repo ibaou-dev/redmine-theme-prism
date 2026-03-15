@@ -1,0 +1,21 @@
+<h2>Confirm Deletion</h2>
+<div class="warning" style="background-color: #ffeaea; border: 1px solid #c00; padding: 10px; margin-bottom: 20px;">
+  <p><strong>Warning!</strong> You are about to permanently delete this CicdProductType.</p>
+  <% if @dependent_counts && @dependent_counts.values.sum > 0 %>
+    <p>This will also permanently delete the following associated records:</p>
+    <ul>
+      <% @dependent_counts.each do |relation_name, count| %>
+        <% if count > 0 %>
+          <li><strong><%= count %></strong> <%= relation_name.to_s.gsub('_', ' ') %></li>
+        <% end %>
+      <% end %>
+    </ul>
+  <% else %>
+    <p>No dependent records found. It is safe to delete.</p>
+  <% end %>
+</div>
+
+<%= form_tag({controller: 'cicd_product_types', action: 'destroy', id: @record.id}, method: :delete) do %>
+  <%= submit_tag "Confirm Deletion", class: 'button', style: 'background-color: #d11; color: white; border: none; padding: 4px 12px; cursor: pointer;' %>
+  <a href="javascript:history.back()" class="button">Cancel</a>
+<% end %>

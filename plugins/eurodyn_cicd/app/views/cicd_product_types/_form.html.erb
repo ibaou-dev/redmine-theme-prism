@@ -1,0 +1,6 @@
+<%= labelled_form_for @record, url: @record.new_record? ? cicd_product_types_path : cicd_product_type_path(@record) do |f| %>
+  <%= error_messages_for @record %>
+  <div class="box tabular">
+  <p><%= f.text_field :name, required: true %></p>  </div>
+  <%= submit_tag l(:button_save) %>
+<% end %>
