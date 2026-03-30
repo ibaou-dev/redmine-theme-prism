@@ -1,3 +1,4 @@
+# Canonical Redmine source reference (local-only). Initialize with: make references
 .references/
 vendor/bundle/
 .bundle/
@@ -11,4 +12,5 @@ e2e/.env
 .env
 db-data/
 postgres-data/
+# All tmp/ content is local-only. tmp/redmine-source is superseded by .references/redmine
 tmp/

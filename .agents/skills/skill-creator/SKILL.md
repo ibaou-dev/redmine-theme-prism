@@ -68,6 +68,24 @@ Based on the user interview, fill in these components:
 - **compatibility**: Required tools, dependencies (optional, rarely needed)
 - **the rest of the skill :)**
 
+## Target System
+
+When creating or updating a skill in this repository, identify the target system first:
+
+- **Claude Code skill** (default in this repo): A `SKILL.md` file at
+  `.agents/skills/<name>/SKILL.md`. Loaded via the skills system (`~/.claude/settings.json`
+  plugins list or project-local `.agents/skills/`). Read
+  `references/system-formats.md` for the full format spec and examples.
+
+- **OpenCode agent**: A Markdown file at `.opencode/agents/<name>.md` (workspace-level)
+  or `~/.config/opencode/agents/<name>.md` (global). Uses YAML frontmatter with
+  `description`, `model`, `mode`, `tools`, `permission`, etc. Read
+  `references/system-formats.md` for the full format spec and examples.
+
+The `--agent` flag (or when a user says "make this an agent for opencode" or "make this
+a claude code skill") targets ONLY these two systems. Do not generate LangChain, AutoGPT,
+CrewAI, or other formats unless explicitly requested.
+
 ### Skill Writing Guide
 
 #### Anatomy of a Skill

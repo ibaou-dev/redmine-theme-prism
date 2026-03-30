@@ -51,3 +51,128 @@ Redmine automatically loads `javascripts/theme.js` if it exists. Use it for:
 ## 6. Reference Paths
 - **Core Stylesheets:** `.references/redmine/app/assets/stylesheets/application.css`
 - **Component Styling:** Use `.references/redmine/app/assets/themes/` to see how official alternate themes are structured.
+
+---
+
+## Detailed Reference Paths
+
+### Base styles to examine before overriding:
+- `.references/redmine/app/assets/stylesheets/application.css` — main entry point, defines all base classes
+- `.references/redmine/app/assets/stylesheets/responsive.css` — responsive breakpoints (don't break these)
+- `.references/redmine/app/assets/stylesheets/print.css` — print styles (don't break)
+- `.references/redmine/app/assets/themes/alternate/stylesheets/application.css` — official alternate theme (good override reference)
+- `.references/redmine/app/assets/themes/classic/stylesheets/application.css` — classic theme (shows full override approach)
+
+### Propshaft Asset Pipeline (Redmine 6.x — NOT Sprockets)
+
+Redmine 6.x uses Propshaft, not Sprockets. Key differences:
+- **No compilation step** — CSS is served directly from `public/themes/<theme-name>/stylesheets/`
+- **No `@import` preprocessing** — use native CSS `@import url(...)` syntax only
+- **Correct base import** (count the `../` levels: `themes/<name>/stylesheets/` → `themes/<name>/` → `themes/` → `public/` → `stylesheets/`):
+  ```css
+  @import url(../../../stylesheets/application.css);
+  ```
+- **No asset fingerprinting** for theme files (they're served from `public/themes/` directly)
+- **Plugin assets** are auto-copied to `public/plugin_assets/<plugin_name>/` on Redmine startup
+
+### CSS Custom Property Conventions
+
+Define all design tokens in `:root` at the top of `application.css`. Use these names for consistency:
+
+```css
+:root {
+  /* Brand colors */
+  --primary-color: #1a1f36;
+  --primary-dark: #12162a;
+  --accent-color: #4c6ef5;
+  --accent-hover: #3b5bdb;
+
+  /* Surfaces */
+  --bg-color: #f1f3f5;
+  --bg-secondary: #ffffff;
+  --surface-color: #ffffff;
+
+  /* Text */
+  --text-color: #212529;
+  --text-muted: #6c757d;
+  --text-inverse: #ffffff;
+
+  /* Borders */
+  --border-color: #dee2e6;
+  --border-radius: 6px;
+
+  /* Elevation */
+  --shadow-xs: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow-sm: 0 1px 4px rgba(0,0,0,0.08);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.10);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,0.12);
+
+  /* Typography */
+  --font-family-base: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-size-base: 14px;
+
+  /* Status */
+  --color-success: #12b886;
+  --color-error: #e03131;
+  --color-warning: #f59f00;
+  --color-info: #4c6ef5;
+
+  /* Navigation */
+  --top-nav-bg: var(--primary-color);
+  --top-nav-text: var(--text-inverse);
+
+  /* Sidebar */
+  --sidebar-bg: #ffffff;
+  --sidebar-width: 220px;
+}
+```
+
+### theme.js Patterns
+
+Redmine auto-loads `javascripts/theme.js` from the theme directory. Key patterns:
+
+```javascript
+// Always wait for DOM
+document.addEventListener('DOMContentLoaded', function () {
+
+  // Guard ALL queries — elements may not exist on every page
+  const topMenu = document.querySelector('#top-menu ul');
+  if (!topMenu) return;
+
+  // Key Redmine DOM selectors (Redmine 6.x):
+  // #top-menu ul        — top navigation items
+  // #quick-search       — search form wrapper
+  // #main-menu          — project tab navigation
+  // .sidebar            — sidebar container
+  // #content            — main content area
+  // .flash.notice       — success flash message
+  // .flash.error        — error flash message
+  // .flash.warning      — warning flash message
+  // .icon-add           — add/new action icons
+  // .icon-edit          — edit action icons
+  // #account            — account/login area in header
+  // #header             — full page header
+
+  // Hover dropdown pattern:
+  const trigger = document.querySelector('#account');
+  const dropdown = document.querySelector('#account-dropdown');
+  if (trigger && dropdown) {
+    trigger.addEventListener('mouseenter', () => dropdown.classList.add('visible'));
+    document.addEventListener('click', (e) => {
+      if (!trigger.contains(e.target)) dropdown.classList.remove('visible');
+    });
+  }
+});
+```
+
+### Common Override Targets
+
+When overriding Redmine's default styles, check `.references/redmine/app/assets/stylesheets/application.css` for the actual selectors. Key areas:
+
+- **Flash messages**: `.flash`, `.flash.notice`, `.flash.error`, `.flash.warning`
+- **Issue status badges**: `.issue-status-*` (generated class names)
+- **Priority icons**: `.icon-priority-*`
+- **Tables**: `table.list`, `table.list td`, `table.list th`
+- **Forms**: `#content form`, `p.buttons`, `div.box`
+- **Sidebar boxes**: `div#sidebar div.box`
+- **Contextual buttons**: `a.icon`, `a.icon-add`, `a.icon-edit`, `a.icon-del`

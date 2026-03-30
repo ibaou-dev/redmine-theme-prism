@@ -1,0 +1,82 @@
+// .devcontainer/devcontainer.json
+// DevContainer specification for Redmine plugin/theme development.
+// Uses the ephemeral test compose (no Traefik, tmpfs postgres).
+// Redmine is available at http://localhost:4001 inside the container.
+{
+  "name": "Redmine Development",
+
+  // Use the standalone test compose — no Traefik, no external networks required.
+  "dockerComposeFile": ["../docker-compose.test.yml"],
+  "service": "redmine",
+
+  // Mount the project source into the container so editors see the same files.
+  "workspaceFolder": "/workspace",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind,consistency=cached",
+
+  // Forward Redmine and PostgreSQL ports to the host.
+  "forwardPorts": [4001, 5432],
+  "portsAttributes": {
+    "4001": {
+      "label": "Redmine",
+      "onAutoForward": "notify"
+    },
+    "5432": {
+      "label": "PostgreSQL",
+      "onAutoForward": "silent"
+    }
+  },
+
+  // Run migrations and seed data after the container is created.
+  "postCreateCommand": "bash /workspace/scripts/devcontainer-init.sh",
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        // Ruby language support
+        "Shopify.ruby-lsp",
+        "castwide.solargraph",
+        "rebornix.Ruby",
+        "kaiwood.endwise",
+        // Docker
+        "ms-azuretools.vscode-docker",
+        "ms-vscode-remote.remote-containers",
+        // Testing
+        "ms-playwright.playwright",
+        // Frontend
+        "esbenp.prettier-vscode",
+        "dbaeumer.vscode-eslint",
+        // Utilities
+        "eamodio.gitlens",
+        "EditorConfig.EditorConfig"
+      ],
+      "settings": {
+        // Ruby LSP configuration
+        "ruby.useLanguageServer": true,
+        "[ruby]": {
+          "editor.formatOnSave": true,
+          "editor.defaultFormatter": "Shopify.ruby-lsp",
+          "editor.tabSize": 2,
+          "editor.insertSpaces": true
+        },
+        // General editor settings
+        "editor.rulers": [120],
+        "editor.renderWhitespace": "boundary",
+        "files.trimTrailingWhitespace": true,
+        "files.insertFinalNewline": true,
+        // Exclude heavy directories from file watcher to avoid performance issues
+        "files.watcherExclude": {
+          "**/.references/**": true,
+          "**/tmp/**": true,
+          "**/e2e/node_modules/**": true,
+          "**/e2e/test-results/**": true,
+          "**/e2e/playwright-report/**": true
+        },
+        // Exclude from search by default (still accessible via .vscode/settings.json override)
+        "search.exclude": {
+          "**/.references/**": true,
+          "**/e2e/node_modules/**": true
+        }
+      }
+    }
+  }
+}
