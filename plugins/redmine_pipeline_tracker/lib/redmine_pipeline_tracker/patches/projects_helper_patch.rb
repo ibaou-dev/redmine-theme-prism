@@ -1,4 +1,4 @@
-module EurodynCicd
+module RedminePipelineTracker
   module Patches
     module ProjectsHelperPatch
       def self.included(base)
@@ -12,7 +12,7 @@ module EurodynCicd
       module InstanceMethods
         def project_settings_tabs_with_cicd
           tabs = project_settings_tabs_without_cicd
-          if @project.module_enabled?(:eurodyn_cicd) && User.current.allowed_to?(:manage_cicd_link, @project)
+          if @project.module_enabled?(:redmine_pipeline_tracker) && User.current.allowed_to?(:manage_cicd_link, @project)
             tabs << {
               name: 'cicd_link',
               controller: 'cicd_project_settings',

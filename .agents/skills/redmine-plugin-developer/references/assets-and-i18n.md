@@ -171,7 +171,7 @@ The settings partial (for Administration > Plugins > Settings) lives at:
 `app/views/settings/_plugin_name_settings.html.erb`
 
 ```erb
-<%# app/views/settings/_eurodyn_cicd_settings.html.erb pattern %>
+<%# app/views/settings/_redmine_pipeline_tracker_settings.html.erb pattern %>
 <p>
   <label><%= l(:setting_plugin_thing_api_enabled) %></label>
   <%= check_box_tag 'settings[api_enabled]', '1', settings['api_enabled'].to_s == '1' %>

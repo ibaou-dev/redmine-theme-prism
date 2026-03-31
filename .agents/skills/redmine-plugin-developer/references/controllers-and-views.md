@@ -65,7 +65,7 @@ end
 
 ## API Controller Pattern
 
-Real example from `plugins/eurodyn_cicd/app/controllers/cicd_api_controller.rb`:
+Real example from `plugins/redmine_pipeline_tracker/app/controllers/cicd_api_controller.rb`:
 
 ```ruby
 class CicdApiController < ::ApplicationController
@@ -109,7 +109,7 @@ allows re-POSTing the same data safely (CI/CD pipelines often retry).
 
 ## Admin Controllers
 
-Real example: `plugins/eurodyn_cicd/app/controllers/cicd_admin_controller.rb` pattern:
+Real example: `plugins/redmine_pipeline_tracker/app/controllers/cicd_admin_controller.rb` pattern:
 
 ```ruby
 class PluginNameAdminController < ApplicationController
@@ -132,7 +132,7 @@ end
 
 ## Project Settings Controller
 
-Real example from `plugins/eurodyn_cicd/app/controllers/cicd_project_settings_controller.rb`:
+Real example from `plugins/redmine_pipeline_tracker/app/controllers/cicd_project_settings_controller.rb`:
 
 ```ruby
 class CicdProjectSettingsController < ApplicationController
@@ -164,7 +164,7 @@ The `tab:` parameter matches the tab name registered via `ProjectsHelper` patch.
 
 ## Issues Tab Controller
 
-Pattern for adding custom tabs to issues (eurodyn_cicd uses JS tabs, loaded via AJAX):
+Pattern for adding custom tabs to issues (redmine_pipeline_tracker uses JS tabs, loaded via AJAX):
 
 ```ruby
 class CicdIssuesTabController < ApplicationController
@@ -187,7 +187,7 @@ end
 
 ## CRUD Controllers (Admin Registry)
 
-Pattern used by eurodyn_cicd for admin registry entities:
+Pattern used by redmine_pipeline_tracker for admin registry entities:
 
 ```ruby
 class CicdProductTypesController < ApplicationController
@@ -287,12 +287,12 @@ end
 
 ## Routes
 
-Real example from `plugins/eurodyn_cicd/config/routes.rb`:
+Real example from `plugins/redmine_pipeline_tracker/config/routes.rb`:
 
 ```ruby
 # config/routes.rb
 RedmineApp::Application.routes.draw do
-  # Note: eurodyn_cicd routes are NOT nested inside a scope —
+  # Note: redmine_pipeline_tracker routes are NOT nested inside a scope —
   # they are flat at the application root level.
 
   # API endpoints (POST only, no project scoping in URL)

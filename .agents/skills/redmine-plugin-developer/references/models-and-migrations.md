@@ -25,7 +25,7 @@ class CreatePluginNameThings < ActiveRecord::Migration[7.2]
 end
 ```
 
-### Using t.references (from eurodyn_cicd pattern)
+### Using t.references (from redmine_pipeline_tracker pattern)
 
 ```ruby
 create_table :cicd_component_types do |t|
@@ -45,7 +45,7 @@ end
 - Renaming columns: `RenameFieldInPluginNameThings`
 - Use `ActiveRecord::Migration[7.2]` (matches Redmine 6.x / Rails 7)
 
-### Real Migration Examples from eurodyn_cicd
+### Real Migration Examples from redmine_pipeline_tracker
 
 ```ruby
 # 20260227115754_create_cicd_builds.rb
@@ -112,7 +112,7 @@ class PluginNameThing < ActiveRecord::Base
 end
 ```
 
-## Many-to-Many with Issues (from eurodyn_cicd)
+## Many-to-Many with Issues (from redmine_pipeline_tracker)
 
 ```ruby
 # Model:
@@ -194,7 +194,7 @@ acts_as_customizable
 
 ## Adding Custom Columns to Issues
 
-eurodyn_cicd adds columns directly to the issues table:
+redmine_pipeline_tracker adds columns directly to the issues table:
 
 ```ruby
 # db/migrate/20260314221144_add_cicd_fields_to_issues.rb

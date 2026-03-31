@@ -9,7 +9,7 @@ models = [
   { name: 'CicdTenantEnvironment', fields: [:name, :cicd_tenant_topology_id, :cicd_environment_type_id] }
 ]
 
-base_dir = '/usr/src/redmine/plugins/eurodyn_cicd'
+base_dir = '/usr/src/redmine/plugins/redmine_pipeline_tracker'
 
 models.each do |model|
   class_name = model[:name]

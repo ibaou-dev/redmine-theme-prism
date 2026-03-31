@@ -1,4 +1,4 @@
-<% if @issue.present? && @issue.project.module_enabled?(:eurodyn_cicd) %>
+<% if @issue.present? && @issue.project.module_enabled?(:redmine_pipeline_tracker) %>
   <% builds = CicdBuild.joins(:issues).where(issues: { id: @issue.id }).order('cicd_builds.created_at DESC') %>
   <% deployments = CicdDeployment.where(build_id: builds.select(:id)).order('cicd_deployments.created_at DESC') %>
 
@@ -84,14 +84,14 @@
         if (tabsUl.length > 0) {
           // Builds Tab
           if ($('#tab-cicd_builds').length === 0) {
-            tabsUl.append('<li><a href="<%= issue_path(@issue, tab: 'cicd_builds') %>" id="tab-cicd_builds" onclick="getRemoteTab(\'cicd_builds\', \'<%= plugin_eurodyn_cicd_builds_tab_path(@issue) %>\', \'<%= issue_path(@issue, tab: 'cicd_builds') %>\'); return false;"><%= l(:label_cicd_builds) %></a></li>');
+            tabsUl.append('<li><a href="<%= issue_path(@issue, tab: 'cicd_builds') %>" id="tab-cicd_builds" onclick="getRemoteTab(\'cicd_builds\', \'<%= plugin_redmine_pipeline_tracker_builds_tab_path(@issue) %>\', \'<%= issue_path(@issue, tab: 'cicd_builds') %>\'); return false;"><%= l(:label_cicd_builds) %></a></li>');
             $('#history').append('<div id="tab-content-cicd_builds" class="tab-content" style="display:none"></div>');
           }
           
           <% if deployments.any? %>
             // Deployments Tab
             if ($('#tab-cicd_deployments').length === 0) {
-              tabsUl.append('<li><a href="<%= issue_path(@issue, tab: 'cicd_deployments') %>" id="tab-cicd_deployments" onclick="getRemoteTab(\'cicd_deployments\', \'<%= plugin_eurodyn_cicd_deployments_tab_path(@issue) %>\', \'<%= issue_path(@issue, tab: 'cicd_deployments') %>\'); return false;"><%= l(:label_cicd_deployments) %></a></li>');
+              tabsUl.append('<li><a href="<%= issue_path(@issue, tab: 'cicd_deployments') %>" id="tab-cicd_deployments" onclick="getRemoteTab(\'cicd_deployments\', \'<%= plugin_redmine_pipeline_tracker_deployments_tab_path(@issue) %>\', \'<%= issue_path(@issue, tab: 'cicd_deployments') %>\'); return false;"><%= l(:label_cicd_deployments) %></a></li>');
               $('#history').append('<div id="tab-content-cicd_deployments" class="tab-content" style="display:none"></div>');
             }
           <% end %>

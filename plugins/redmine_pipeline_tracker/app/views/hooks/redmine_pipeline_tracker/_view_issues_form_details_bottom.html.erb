@@ -4,12 +4,12 @@
   topology = link&.tenant_topology
   
   # Check if the tracker is among deployment trackers
-  deployment_trackers = Setting.plugin_eurodyn_cicd['deployment_tracker_ids'] || []
+  deployment_trackers = Setting.plugin_redmine_pipeline_tracker['deployment_tracker_ids'] || []
   is_deployment = deployment_trackers.include?(@issue.tracker_id.to_s)
 %>
 
 <% if topology && is_deployment %>
-  <div id="eurodyn_cicd_registry_fields">
+  <div id="pipeline_tracker_registry_fields">
     <hr />
     <p>
       <label><%= l(:label_tenant_environment) %></label>

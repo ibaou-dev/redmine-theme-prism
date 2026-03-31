@@ -9,12 +9,12 @@ Redmine's hook system has two base classes:
 | `Redmine::Hook::ViewListener` | Render HTML at view hook points | `render_on` |
 | `Redmine::Hook::ViewListener` | Execute code at hook points (controller hooks) | Method named after hook |
 
-> Note: In eurodyn_cicd, **both** view and controller hooks use `Redmine::Hook::ViewListener`.
+> Note: In redmine_pipeline_tracker, **both** view and controller hooks use `Redmine::Hook::ViewListener`.
 > The controller hooks simply define instance methods named after the hook.
 
 ## ViewListener Pattern
 
-Each hook is placed in its own file named after the hook — the eurodyn_cicd convention:
+Each hook is placed in its own file named after the hook — the redmine_pipeline_tracker convention:
 
 ```ruby
 # lib/plugin_name/hooks/view_issues_show_details_bottom_hook.rb
@@ -48,7 +48,7 @@ Controller hooks also use `Redmine::Hook::ViewListener`. Define methods named af
 
 ```ruby
 # lib/plugin_name/hooks/controller_issues_hook.rb
-# (Real example from plugins/eurodyn_cicd/lib/eurodyn_cicd/hooks/controller_issues_hook.rb)
+# (Real example from plugins/redmine_pipeline_tracker/lib/redmine_pipeline_tracker/hooks/controller_issues_hook.rb)
 module PluginName
   module Hooks
     class ControllerIssuesHook < Redmine::Hook::ViewListener
@@ -69,7 +69,7 @@ module PluginName
 end
 ```
 
-Note: eurodyn_cicd uses `_after_save` variants (not `_before_save`). Use `_before_save`
+Note: redmine_pipeline_tracker uses `_after_save` variants (not `_before_save`). Use `_before_save`
 when you need to modify the issue before it is persisted.
 
 ## Hook Registration in init.rb
@@ -167,7 +167,7 @@ require_relative 'lib/plugin_name/hooks/controller_issues_hook'
 
 ## Monkey Patching with Module Mixins
 
-Standard Redmine pattern (from `plugins/eurodyn_cicd/lib/eurodyn_cicd/patches/project_patch.rb`):
+Standard Redmine pattern (from `plugins/redmine_pipeline_tracker/lib/redmine_pipeline_tracker/patches/project_patch.rb`):
 
 ```ruby
 # lib/plugin_name/patches/project_patch.rb
@@ -201,7 +201,7 @@ end
 
 ## Why Both Top-Level AND to_prepare?
 
-eurodyn_cicd applies patches in **both** places:
+redmine_pipeline_tracker applies patches in **both** places:
 
 ```ruby
 # Top-level (runs once at boot — needed for production and test)
