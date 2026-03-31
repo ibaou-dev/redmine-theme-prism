@@ -1,12 +1,18 @@
 // .devcontainer/devcontainer.json
 // DevContainer specification for Redmine plugin/theme development.
-// Uses the ephemeral test compose (no Traefik, tmpfs postgres).
+//
+// Stack: docker-compose.test.yml (ephemeral postgres, no Traefik) + devcontainer overlay.
 // Redmine is available at http://localhost:4001 after postCreateCommand runs.
+//
+// Ephemeral postgres (tmpfs) is intentional — each worktree/agent gets a clean slate.
+// Base Redmine migrations run via the entrypoint on first container start.
+// postCreateCommand waits for Redmine readiness, then runs plugin migrations + seed only.
 {
   "name": "Redmine Development",
 
-  // Compose files: base test environment + workspace overlay.
-  // docker-compose.devcontainer.yml adds the /workspace bind-mount.
+  // Test compose gives us ephemeral tmpfs postgres (no named volumes) and no Traefik
+  // dependency — correct for worktree/agentic-team use where each instance is isolated.
+  // devcontainer overlay builds from Dockerfile.devcontainer and mounts /workspace.
   "dockerComposeFile": [
     "../docker-compose.test.yml",
     "../docker-compose.devcontainer.yml"
@@ -16,7 +22,7 @@
   // /workspace is mounted by docker-compose.devcontainer.yml
   "workspaceFolder": "/workspace",
 
-  // Forward Redmine and PostgreSQL ports to the host.
+  // Forward Redmine (TEST_REDMINE_PORT=4001) and PostgreSQL ports to the host.
   "forwardPorts": [4001, 5432],
   "portsAttributes": {
     "4001": {
@@ -29,7 +35,8 @@
     }
   },
 
-  // Run migrations and seed data after the container is created.
+  // Waits for Redmine HTTP readiness (entrypoint runs ~60 base migrations on fresh tmpfs
+  // postgres), then runs plugin migrations + seed. Avoids concurrent rake OOM.
   "postCreateCommand": "bash /workspace/scripts/devcontainer-init.sh",
 
   "customizations": {
@@ -57,12 +64,10 @@
           "editor.tabSize": 2,
           "editor.insertSpaces": true
         },
-        // General editor settings
         "editor.rulers": [120],
         "editor.renderWhitespace": "boundary",
         "files.trimTrailingWhitespace": true,
         "files.insertFinalNewline": true,
-        // Exclude heavy directories from file watcher to avoid performance issues
         "files.watcherExclude": {
           "**/.references/**": true,
           "**/tmp/**": true,
@@ -70,7 +75,6 @@
           "**/e2e/test-results/**": true,
           "**/e2e/playwright-report/**": true
         },
-        // Exclude from search by default
         "search.exclude": {
           "**/.references/**": true,
           "**/e2e/node_modules/**": true
