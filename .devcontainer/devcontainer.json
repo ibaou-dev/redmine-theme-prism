@@ -2,7 +2,8 @@
 // DevContainer specification for Redmine plugin/theme development.
 //
 // Stack: docker-compose.test.yml (ephemeral postgres, no Traefik) + devcontainer overlay.
-// Redmine is available at http://localhost:4001 after postCreateCommand runs.
+// Redmine is available at http://localhost:${TEST_REDMINE_PORT} after postCreateCommand runs.
+// Default TEST_REDMINE_PORT=4001 (main workspace), worktrees use their own port from .env.
 //
 // Ephemeral postgres (tmpfs) is intentional — each worktree/agent gets a clean slate.
 // Base Redmine migrations run via the entrypoint on first container start.
@@ -22,10 +23,13 @@
   // /workspace is mounted by docker-compose.devcontainer.yml
   "workspaceFolder": "/workspace",
 
-  // Forward Redmine (TEST_REDMINE_PORT=4001) and PostgreSQL ports to the host.
-  "forwardPorts": [4001, 5432],
+  // Forward Redmine (container port 3000) and PostgreSQL (5432) to the host.
+  // Using the container port (3000) rather than a fixed host port means this works
+  // correctly across worktrees — each worktree's compose binds a different host port
+  // (TEST_REDMINE_PORT=4001/4011/etc), and VS Code auto-labels via portsAttributes.
+  "forwardPorts": [3000, 5432],
   "portsAttributes": {
-    "4001": {
+    "3000": {
       "label": "Redmine",
       "onAutoForward": "notify"
     },
