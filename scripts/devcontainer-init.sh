@@ -42,5 +42,5 @@ cd /workspace
 
 echo ""
 echo "=== DevContainer ready ==="
-echo "  Redmine: http://localhost:4001"
+echo "  Redmine: see VS Code Ports panel for the forwarded port (3000 in container)"
 echo "  Credentials: see .agents/notes/login_credentials.md"
