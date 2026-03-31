@@ -1,17 +1,20 @@
 // .devcontainer/devcontainer.json
 // DevContainer specification for Redmine plugin/theme development.
 // Uses the ephemeral test compose (no Traefik, tmpfs postgres).
-// Redmine is available at http://localhost:4001 inside the container.
+// Redmine is available at http://localhost:4001 after postCreateCommand runs.
 {
   "name": "Redmine Development",
 
-  // Use the standalone test compose — no Traefik, no external networks required.
-  "dockerComposeFile": ["../docker-compose.test.yml"],
+  // Compose files: base test environment + workspace overlay.
+  // docker-compose.devcontainer.yml adds the /workspace bind-mount.
+  "dockerComposeFile": [
+    "../docker-compose.test.yml",
+    "../docker-compose.devcontainer.yml"
+  ],
   "service": "redmine",
 
-  // Mount the project source into the container so editors see the same files.
+  // /workspace is mounted by docker-compose.devcontainer.yml
   "workspaceFolder": "/workspace",
-  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind,consistency=cached",
 
   // Forward Redmine and PostgreSQL ports to the host.
   "forwardPorts": [4001, 5432],
@@ -32,14 +35,11 @@
   "customizations": {
     "vscode": {
       "extensions": [
-        // Ruby language support
+        // Ruby — Shopify Ruby LSP is the current standard; Solargraph for hover docs
         "Shopify.ruby-lsp",
         "castwide.solargraph",
-        "rebornix.Ruby",
-        "kaiwood.endwise",
         // Docker
         "ms-azuretools.vscode-docker",
-        "ms-vscode-remote.remote-containers",
         // Testing
         "ms-playwright.playwright",
         // Frontend
@@ -50,8 +50,7 @@
         "EditorConfig.EditorConfig"
       ],
       "settings": {
-        // Ruby LSP configuration
-        "ruby.useLanguageServer": true,
+        // Ruby LSP handles formatting, linting, go-to-definition
         "[ruby]": {
           "editor.formatOnSave": true,
           "editor.defaultFormatter": "Shopify.ruby-lsp",
@@ -71,7 +70,7 @@
           "**/e2e/test-results/**": true,
           "**/e2e/playwright-report/**": true
         },
-        // Exclude from search by default (still accessible via .vscode/settings.json override)
+        // Exclude from search by default
         "search.exclude": {
           "**/.references/**": true,
           "**/e2e/node_modules/**": true

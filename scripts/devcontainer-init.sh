@@ -6,18 +6,21 @@ set -euo pipefail
 
 echo "=== DevContainer post-create init ==="
 
-# Install Playwright browsers (e2e tests)
-if [ -d /workspace/e2e ]; then
+# Install Playwright browsers (only if npm is available — not in the base Redmine image)
+if [ -d /workspace/e2e ] && command -v npm &>/dev/null; then
   echo "Installing Playwright browsers..."
   cd /workspace/e2e
   npm install
   npx playwright install --with-deps chromium
   cd /workspace
+else
+  echo "Skipping Playwright install (npm not available in this image — run e2e tests from the host)."
 fi
 
-# Wait for postgres to be healthy (sibling container)
+# Wait for postgres to be healthy (sibling container).
+# pg_isready is not in the redmine image; use a TCP check via bash instead.
 echo "Waiting for PostgreSQL..."
-until pg_isready -h postgres -U redmine -d redmine 2>/dev/null; do
+until bash -c 'echo > /dev/tcp/postgres/5432' 2>/dev/null; do
   sleep 2
 done
 echo "  PostgreSQL is ready."

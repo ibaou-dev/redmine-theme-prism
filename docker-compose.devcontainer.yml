@@ -1,0 +1,12 @@
+# docker-compose.devcontainer.yml
+# DevContainer workspace overlay.
+# Used only by .devcontainer/devcontainer.json — not for standalone use.
+#
+# Adds the project workspace bind-mount and sets the working directory
+# to /workspace, which is required for the devcontainer postCreateCommand
+# and for VS Code to open files correctly inside the container.
+
+services:
+  redmine:
+    volumes:
+      - .:/workspace:cached
