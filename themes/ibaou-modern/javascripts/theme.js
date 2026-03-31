@@ -1,6 +1,7 @@
 /* ============================================================
-   EURODYN MODERN — Theme JavaScript
+   IBAOU MODERN — Theme JavaScript
    Avatar hover dropdown & smooth UX enhancements
+   Author:  ibaou-dev <ibaou@sumsol.gr> | Version: 0.0.1
    ============================================================ */
 
 (function () {
