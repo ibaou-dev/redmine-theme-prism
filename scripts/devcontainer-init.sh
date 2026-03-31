@@ -6,16 +6,8 @@ set -euo pipefail
 
 echo "=== DevContainer post-create init ==="
 
-# Install Playwright browsers (only if npm is available — not in the base Redmine image)
-if [ -d /workspace/e2e ] && command -v npm &>/dev/null; then
-  echo "Installing Playwright browsers..."
-  cd /workspace/e2e
-  npm install
-  npx playwright install --with-deps chromium
-  cd /workspace
-else
-  echo "Skipping Playwright install (npm not available in this image — run e2e tests from the host)."
-fi
+# Note: solargraph and rubocop are pre-installed as system gems in the devcontainer image.
+# Note: Playwright e2e tests run from the HOST via `make test` — not inside the container.
 
 # Wait for postgres to be healthy (sibling container).
 # pg_isready is not in the redmine image; use a TCP check via bash instead.

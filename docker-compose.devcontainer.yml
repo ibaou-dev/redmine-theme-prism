@@ -1,12 +1,17 @@
 # docker-compose.devcontainer.yml
-# DevContainer workspace overlay.
-# Used only by .devcontainer/devcontainer.json — not for standalone use.
+# DevContainer overlay — used only by .devcontainer/devcontainer.json.
+# Combined with docker-compose.test.yml:
+#   docker compose -f docker-compose.test.yml -f docker-compose.devcontainer.yml
 #
-# Adds the project workspace bind-mount and sets the working directory
-# to /workspace, which is required for the devcontainer postCreateCommand
-# and for VS Code to open files correctly inside the container.
+# Overrides the redmine service to:
+#   - Build from Dockerfile.devcontainer (adds nvm/node/pnpm + solargraph/rubocop)
+#   - Mount the project root at /workspace
 
 services:
   redmine:
+    build:
+      context: .
+      dockerfile: Dockerfile.devcontainer
+    image: redmine-dev:devcontainer
     volumes:
       - .:/workspace:cached
