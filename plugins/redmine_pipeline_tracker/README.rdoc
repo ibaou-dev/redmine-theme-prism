@@ -1,0 +1,16 @@
+```rdoc
+= redmine_pipeline_tracker
+
+A Redmine plugin that connects CI/CD builds and deployments with Redmine issues
+via a deployment topology registry.
+
+== Features
+
+* Deployment topology registry: define products, component types, environment types,
+  and instantiate deployment topologies with matrices.
+* Link Redmine projects to deployment topologies and map project ownership to components.
+* Automatic subtask generation per component when creating deployment tracker issues.
+* External API for CI/CD systems to push build and deployment events.
+* Real-time build and deployment status badges on Redmine issues.
+* Build and deployment history tabs on issue detail pages.
+```

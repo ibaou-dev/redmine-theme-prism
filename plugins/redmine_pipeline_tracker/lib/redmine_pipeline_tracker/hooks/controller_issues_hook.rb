@@ -1,10 +1,10 @@
-module EurodynCicd
+module RedminePipelineTracker
   module Hooks
     class ControllerIssuesHook < Redmine::Hook::ViewListener
       def controller_issues_new_after_save(context={})
         issue = context[:issue]
         params = context[:params]
-        
+
         return unless deployment_tracker?(issue)
         return unless params[:issue]
 
@@ -24,7 +24,7 @@ module EurodynCicd
       def controller_issues_edit_after_save(context={})
         issue = context[:issue]
         params = context[:params]
-        
+
         return unless deployment_tracker?(issue)
         return unless params[:issue]
 
@@ -36,7 +36,7 @@ module EurodynCicd
       private
 
       def deployment_tracker?(issue)
-        deployment_trackers = Setting.plugin_eurodyn_cicd['deployment_tracker_ids'] || []
+        deployment_trackers = Setting.plugin_redmine_pipeline_tracker['deployment_tracker_ids'] || []
         deployment_trackers.include?(issue.tracker_id.to_s)
       end
 
@@ -55,11 +55,11 @@ module EurodynCicd
         subtask.author_id = parent_issue.author_id
         subtask.parent_issue_id = parent_issue.id
         subtask.description = "Automated subtask for component: #{component.name}"
-        
+
         # Set CI/CD context
         subtask.cicd_tenant_component_id = component.id
         subtask.cicd_tenant_environment_id = environment_id
-        
+
         subtask.save!
       end
 

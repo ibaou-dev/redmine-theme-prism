@@ -19,7 +19,7 @@ description: >
 # Redmine Plugin Developer
 
 Reference code: `.references/redmine` (full Redmine 6.1.1 source, local-only).
-Active plugin: `plugins/eurodyn_cicd/` (use as a living example).
+Active plugin: `plugins/redmine_pipeline_tracker/` (use as a living example).
 
 ---
 
@@ -62,7 +62,7 @@ plugins/<plugin_name>/
 
 Every plugin starts here. Two parts are always required.
 
-Note from `plugins/eurodyn_cicd/init.rb`: hooks are loaded via `require_relative` at the
+Note from `plugins/redmine_pipeline_tracker/init.rb`: hooks are loaded via `require_relative` at the
 top level (outside `to_prepare`). Patches are applied both at top-level AND inside
 `to_prepare` to handle both boot and development-mode reloading.
 
@@ -127,7 +127,7 @@ end
 
 Two types: **ViewListener** (renders partials) and **Listener** (executes code).
 
-Each hook is typically in its own file named after the hook (as seen in eurodyn_cicd):
+Each hook is typically in its own file named after the hook (as seen in redmine_pipeline_tracker):
 
 ```ruby
 # lib/my_plugin/hooks/view_issues_show_details_bottom_hook.rb
@@ -146,7 +146,7 @@ Hook partial for `view_issues_form_details_bottom` goes in:
 `app/views/hooks/my_plugin/_view_issues_form_details_bottom.html.erb`
 
 Controller hooks use `Redmine::Hook::ViewListener` as well (despite the name) — see
-`plugins/eurodyn_cicd/lib/eurodyn_cicd/hooks/controller_issues_hook.rb` for a real example
+`plugins/redmine_pipeline_tracker/lib/redmine_pipeline_tracker/hooks/controller_issues_hook.rb` for a real example
 of `controller_issues_new_after_save` and `controller_issues_edit_after_save`:
 
 ```ruby
@@ -230,7 +230,7 @@ end
 - File: `YYYYMMDDHHMMSS_verb_noun.rb`
 - Class name must be **globally unique** across ALL plugins and Redmine core
 - Prefix class names with your plugin: `CreateMyPluginThings`, not `CreateThings`
-- Use `ActiveRecord::Migration[7.2]` (not 6.1) — matches what eurodyn_cicd uses
+- Use `ActiveRecord::Migration[7.2]` (not 6.1) — matches what redmine_pipeline_tracker uses
 
 ---
 

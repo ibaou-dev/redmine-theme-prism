@@ -1,15 +1,15 @@
 en:
-  # Translation strings for Eurodyn CICD Plugin
+  # Translation strings for Redmine Pipeline Tracker
   label_cicd_builds: Builds
   label_cicd_deployments: Deployments
-  label_cicd_registry: CI/CD Registry
+  label_cicd_registry: Pipeline Registry
   label_deployment_trackers: Trackers for Deployment Requests
   label_product_type: Product Type
   label_component_type: Component Type
   label_environment_type: Environment Type
-  label_tenant_topology: Tenant Topology
-  label_tenant_component: Tenant Component
-  label_tenant_environment: Tenant Environment
+  label_tenant_topology: Deployment Topology
+  label_tenant_component: Topology Component
+  label_tenant_environment: Topology Environment
   label_deployment_matrix: Deployment Matrix
   text_inherited_from_parent_project: Inherited from parent project
-  label_cicd_link: CI/CD Link
+  label_cicd_link: Pipeline Registry

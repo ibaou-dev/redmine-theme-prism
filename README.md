@@ -49,9 +49,9 @@ Redmine is then available at **http://localhost:4000** (or `REDMINE_PORT` from `
 ```
 redmine-development/
 ├── plugins/                    # Redmine plugins (bind-mounted into container)
-│   └── eurodyn_cicd/           # Example: CI/CD integration plugin
+│   └── redmine_pipeline_tracker/           # Example: CI/CD integration plugin
 ├── themes/                     # Redmine themes (bind-mounted into container)
-│   └── eurodyn-modern/         # Example: modern JIRA-inspired theme
+│   └── ibaou-modern/         # Example: modern JIRA-inspired theme
 ├── config/
 │   └── additional_environment.rb  # Rails host allowlist
 ├── e2e/                        # Playwright end-to-end tests

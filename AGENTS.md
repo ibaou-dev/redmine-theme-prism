@@ -53,7 +53,7 @@ For specialized development tasks, use these local skills (in `.agents/skills/`)
 ## Reference Paths
 
 ### Plugin Development
-- **Plugin examples:** `plugins/eurodyn_cicd/` — real in-progress CI/CD plugin
+- **Plugin examples:** `plugins/redmine_pipeline_tracker/` — real in-progress CI/CD plugin
 - **Core extension points:** `.references/redmine/lib/redmine/` — plugin, hook, acts_as modules
 - **Available view hooks:** Search `.references/redmine/app/views/` for `call_hook`
 - **Test fixtures:** `.references/redmine/test/fixtures/`
@@ -62,7 +62,7 @@ For specialized development tasks, use these local skills (in `.agents/skills/`)
 - **Core Stylesheets:** `.references/redmine/app/assets/stylesheets/application.css`
 - **Responsive:** `.references/redmine/app/assets/stylesheets/responsive.css`
 - **Official themes:** `.references/redmine/app/assets/themes/`
-- **Theme example:** `themes/eurodyn-modern/` — modern JIRA-inspired theme
+- **Theme example:** `themes/ibaou-modern/` — modern JIRA-inspired theme
 
 ## Implementation Workflow
 

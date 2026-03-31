@@ -1,4 +1,4 @@
-module EurodynCicd
+module RedminePipelineTracker
   module Hooks
     class ViewIssuesShowDetailsBottomHook < Redmine::Hook::ViewListener
       # Renders the partial _cicd_tab_content.html.erb at the bottom of issue details

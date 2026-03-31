@@ -2,39 +2,39 @@
 
 Full reference for `init.rb` — the entry point for every Redmine plugin.
 
-## Real Example: eurodyn_cicd
+## Real Example: redmine_pipeline_tracker
 
 ```ruby
-# plugins/eurodyn_cicd/init.rb
+# plugins/redmine_pipeline_tracker/init.rb
 require 'redmine'
 
-Redmine::Plugin.register :eurodyn_cicd do
-  name 'Eurodyn CI/CD Plugin'
+Redmine::Plugin.register :redmine_pipeline_tracker do
+  name 'Redmine Pipeline Tracker'
   author 'Ioannis Baourdos'
   description 'Connects CI/CD builds and deployments with Redmine issues'
   version '0.0.1'
   url 'http://example.com/path/to/plugin'
   author_url 'http://example.com/about'
 
-  project_module :eurodyn_cicd do
+  project_module :redmine_pipeline_tracker do
     permission :view_cicd_builds,       { :cicd_issues_tab => [:builds] },       :read => true
     permission :view_cicd_deployments,  { :cicd_issues_tab => [:deployments] },  :read => true
     permission :manage_cicd_link,       { :cicd_project_settings => [:show, :update] }, :require => :member
   end
 
-  menu :admin_menu, :eurodyn_cicd,
+  menu :admin_menu, :redmine_pipeline_tracker,
     { controller: 'cicd_admin', action: 'index' },
     caption: 'CI/CD Registry',
     html: { class: 'icon icon-server' }
 
   settings default: { 'deployment_tracker_ids' => [] },
-           partial: 'settings/eurodyn_cicd_settings'
+           partial: 'settings/redmine_pipeline_tracker_settings'
 end
 
-require_relative 'lib/eurodyn_cicd/hooks/view_issues_show_details_bottom_hook'
-require_relative 'lib/eurodyn_cicd/hooks/controller_issues_hook'
+require_relative 'lib/redmine_pipeline_tracker/hooks/view_issues_show_details_bottom_hook'
+require_relative 'lib/redmine_pipeline_tracker/hooks/controller_issues_hook'
 
-require_relative 'lib/eurodyn_cicd/patches/project_patch'
+require_relative 'lib/redmine_pipeline_tracker/patches/project_patch'
 Project.send(:include, EurodynCicd::Patches::ProjectPatch)
 
 Rails.application.config.to_prepare do
@@ -132,8 +132,8 @@ In models: `project.allows_to?(:manage_things)`.
 # Read a setting
 value = Setting.plugin_plugin_name['api_token']
 
-# Example from eurodyn_cicd — reading an array setting:
-deployment_trackers = Setting.plugin_eurodyn_cicd['deployment_tracker_ids'] || []
+# Example from redmine_pipeline_tracker — reading an array setting:
+deployment_trackers = Setting.plugin_redmine_pipeline_tracker['deployment_tracker_ids'] || []
 
 # Write a setting (in admin controller)
 Setting.plugin_plugin_name = params[:settings].to_unsafe_h
@@ -154,7 +154,7 @@ require_relative 'lib/plugin_name/hooks/controller_issues_hook'
 ## Patch Application Pattern
 
 Patches are applied both at top level (for initial boot) and inside `to_prepare`
-(for development-mode reloading). This is the pattern used by eurodyn_cicd:
+(for development-mode reloading). This is the pattern used by redmine_pipeline_tracker:
 
 ```ruby
 require_relative 'lib/plugin_name/patches/my_model_patch'

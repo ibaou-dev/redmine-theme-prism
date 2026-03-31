@@ -29,8 +29,8 @@ collaboration smooth, please follow the guidelines below.
 **Examples:**
 
 ```
-plugin/eurodyn-cicd-pipeline-view
-theme/eurodyn-modern-dark-mode
+plugin/redmine-pipeline-tracker-pipeline-view
+theme/ibaou-modern-dark-mode
 feat/worktree-port-autodetect
 fix/migrate-broken-on-fresh-db
 ```
