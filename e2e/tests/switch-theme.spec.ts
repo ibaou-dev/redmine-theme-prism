@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import playbook from '../playbook.json';
 
 const BASE_URL = playbook.meta.base_url;
-const THEME_NAME = process.env.THEME_TO_SET || 'eurodyn-modern';
+const THEME_NAME = process.env.THEME_TO_SET || 'ibaou-modern';
 
 test('Switch Redmine Theme', async ({ page }) => {
   // Login

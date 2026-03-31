@@ -32,7 +32,7 @@ themes/
 - **CSS Variables:** Define tokens for colors, shadows, radii, and spacing to ensure consistency.
 
 ## 4. Modern UI Implementation (Modern Theme Patterns)
-Refer to `themes/eurodyn-modern` for these patterns:
+Refer to `themes/ibaou-modern` for these patterns:
 - **Typography:** Use modern fonts like 'Inter' via Google Fonts.
 - **Top Menu:** Convert the legacy top-menu into a sleek, dark navigation bar.
 - **Header Layout:** Use JavaScript in `theme.js` to unify the Header (Project title + widgets) into a flex container for better spacing.
