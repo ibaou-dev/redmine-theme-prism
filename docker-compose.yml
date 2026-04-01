@@ -4,7 +4,7 @@ services:
     # Note: 'image' name here acts as a tag for your custom build
     image: redmine-dev:6.1.1 
     ports:
-      - "4000:3000"
+      - "${REDMINE_PORT:-4000}:3000"
     environment:
       - RAILS_ENV=development
       - RAILS_ASSETS_DEBUG=true
