@@ -1,51 +1,141 @@
 <%
-  # Check if the current project has a topology linked
   link = @project.cicd_project_topology_link
   topology = link&.tenant_topology
-  
-  # Check if the tracker is among deployment trackers
   deployment_trackers = Setting.plugin_redmine_pipeline_tracker['deployment_tracker_ids'] || []
   is_deployment = deployment_trackers.include?(@issue.tracker_id.to_s)
 %>
 
 <% if topology && is_deployment %>
+  <%
+    project_components = @project.cicd_tenant_components.to_a
+    available_components = project_components.any? ? project_components : topology.tenant_components.to_a
+
+    # Build matrix map: component_id => [env_id, ...] for client-side filtering
+    matrix_pairs = CicdDeploymentMatrix
+                     .where(cicd_tenant_component_id: available_components.map(&:id))
+                     .pluck(:cicd_tenant_component_id, :cicd_tenant_environment_id)
+    matrix_by_comp = matrix_pairs.group_by(&:first)
+                                  .transform_values { |pairs| pairs.map(&:last) }
+  %>
+
   <div id="pipeline_tracker_registry_fields">
     <hr />
     <p>
-      <label><%= l(:label_tenant_environment) %></label>
+      <label>
+        <%= l(:label_tenant_environment) %>
+        <span style="color: red;" title="Required">*</span>
+      </label>
       <%= select_tag 'issue[cicd_tenant_environment_id]',
-                     options_from_collection_for_select(topology.tenant_environments, :id, :specific_name, @issue.id ? nil : nil), # We might need to store this on issue later
-                     include_blank: true %>
+                     options_from_collection_for_select(topology.tenant_environments, :id, :specific_name,
+                                                        @issue.cicd_tenant_environment_id),
+                     prompt: '— select target environment —',
+                     id: 'cicd_pipeline_env_select' %>
     </p>
 
     <p>
-      <label><%= l(:label_tenant_component) %></label>
+      <label>
+        <%= l(:label_tenant_component) %>
+        <span style="color: red;" title="Required">*</span>
+      </label>
       <div style="margin-left: 180px;">
-        <% 
-           # If sub-project with specific components, pre-select them.
-           # If parent project, show all topology components.
-           project_components = @project.cicd_tenant_components.to_a
-           available_components = project_components.any? ? project_components : topology.tenant_components.to_a
-        %>
-        
-        <% available_components.each do |component| %>
-        <p>
-          <label style="display: block;">
-            <%= check_box_tag 'issue[cicd_tenant_component_ids][]', component.id, project_components.include?(component) %>
-            <%= component.name %>
-            <span class="badge"><%= component.component_type.name %></span>
-          </label>
-          </p>
-        <% end %>
+        <div id="cicd_pipeline_components">
+          <% available_components.each do |component| %>
+            <p class="cicd-component-row" data-component-id="<%= component.id %>">
+              <label style="display: block;">
+                <%= check_box_tag 'issue[cicd_tenant_component_ids][]',
+                                  component.id,
+                                  false,
+                                  class: 'cicd-component-checkbox' %>
+                <%= component.name %>
+                <span class="badge"><%= component.component_type.name %></span>
+              </label>
+            </p>
+          <% end %>
+        </div>
+        <div id="cicd_no_components_hint" style="display: none; color: #888; font-style: italic; padding: 4px 0;">
+          No components available for the selected environment.
+          Configure deployment matrices in Admin &rarr; Pipeline Registry.
+        </div>
       </div>
     </p>
   </div>
 
   <script type="text/javascript">
-    // Handle tracker change dynamically
-    $(document).ready(function() {
-      // Redmine refreshes the first part of the form when tracker changes.
-      // We might need to observer tracker changes to hide/show these fields.
-    });
+    (function() {
+      var matrixByComp = <%= raw matrix_by_comp.to_json %>;
+
+      function filterComponents(envId) {
+        envId = parseInt(envId, 10) || 0;
+        var rows = document.querySelectorAll('#cicd_pipeline_components .cicd-component-row');
+        var hint = document.getElementById('cicd_no_components_hint');
+        var visibleCount = 0;
+
+        rows.forEach(function(row) {
+          var compId  = parseInt(row.dataset.componentId, 10);
+          var cb      = row.querySelector('input[type=checkbox]');
+          var visible;
+
+          if (!envId) {
+            // No environment chosen: show all, nothing checked
+            visible = true;
+          } else {
+            // Show only components that have a matrix entry for this environment
+            var envList = matrixByComp[compId];
+            visible = !!(envList && envList.indexOf(envId) !== -1);
+          }
+
+          row.style.display = visible ? '' : 'none';
+          if (!visible && cb) cb.checked = false;
+          if (visible) visibleCount++;
+        });
+
+        if (hint) {
+          hint.style.display = (envId && visibleCount === 0) ? '' : 'none';
+        }
+      }
+
+      function validateDeploymentFields() {
+        var sel = document.getElementById('cicd_pipeline_env_select');
+        if (sel && !sel.value) {
+          alert('Target Environment is required before saving a deployment issue.');
+          sel.focus();
+          return false;
+        }
+
+        var hasChecked = false;
+        document.querySelectorAll('#cicd_pipeline_components .cicd-component-row').forEach(function(row) {
+          if (row.style.display !== 'none') {
+            var cb = row.querySelector('.cicd-component-checkbox');
+            if (cb && cb.checked) hasChecked = true;
+          }
+        });
+        if (!hasChecked) {
+          alert('At least one component must be selected before saving a deployment issue.');
+          return false;
+        }
+
+        return true;
+      }
+
+      // Run immediately — the form elements above this script are already in the DOM.
+      // This also handles AJAX re-renders (tracker change), which don't re-fire DOMContentLoaded.
+      var sel = document.getElementById('cicd_pipeline_env_select');
+      if (sel) {
+        filterComponents(sel.value);
+        sel.addEventListener('change', function() { filterComponents(this.value); });
+      }
+
+      // Bind submit validation once; guard against duplicate binds on AJAX re-renders.
+      var form = document.getElementById('issue-form');
+      if (form && !form.dataset.cicdValidationBound) {
+        form.dataset.cicdValidationBound = '1';
+        form.addEventListener('submit', function(e) {
+          if (!validateDeploymentFields()) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+          }
+        }, true); // capture phase — runs before Redmine's own submit handlers
+      }
+    })();
   </script>
 <% end %>

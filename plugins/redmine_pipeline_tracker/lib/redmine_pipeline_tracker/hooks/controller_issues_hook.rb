@@ -8,15 +8,21 @@ module RedminePipelineTracker
         return unless deployment_tracker?(issue)
         return unless params[:issue]
 
-        # Save environment to the parent issue
-        if params[:issue][:cicd_tenant_environment_id].present?
-          issue.update_column(:cicd_tenant_environment_id, params[:issue][:cicd_tenant_environment_id])
-        end
+        environment_id = params[:issue][:cicd_tenant_environment_id].presence
 
-        # Generate subtasks for each component
-        if params[:issue][:cicd_tenant_component_ids].present?
-          params[:issue][:cicd_tenant_component_ids].each do |component_id|
-            create_deployment_subtask(issue, component_id, params[:issue][:cicd_tenant_environment_id])
+        # Save environment to the issue (always)
+        issue.update_column(:cicd_tenant_environment_id, environment_id) if environment_id
+
+        component_ids = Array(params[:issue][:cicd_tenant_component_ids])
+                          .map(&:presence).compact
+
+        if component_ids.size == 1
+          # Single component: write directly on this issue — no subtask needed
+          issue.update_column(:cicd_tenant_component_id, component_ids.first)
+        elsif component_ids.size > 1
+          # Multiple components: one subtask per component
+          component_ids.each do |component_id|
+            create_deployment_subtask(issue, component_id, environment_id)
           end
         end
       end

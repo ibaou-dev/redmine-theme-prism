@@ -9,7 +9,7 @@ en:
   label_environment_type: Environment Type
   label_tenant_topology: Deployment Topology
   label_tenant_component: Topology Component
-  label_tenant_environment: Topology Environment
+  label_tenant_environment: Target Environment
   label_deployment_matrix: Deployment Matrix
   text_inherited_from_parent_project: Inherited from parent project
   label_cicd_link: Pipeline Registry
