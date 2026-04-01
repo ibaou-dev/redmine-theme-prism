@@ -16,7 +16,7 @@ COMPOSE_TRAEFIK := docker compose -f docker-compose.yml
 
 .PHONY: help setup start start-local stop stop-local restart logs shell \
         migrate seed test start-test stop-test start-traefik stop-traefik \
-        references worktree build lint
+        references worktree worktree-remove build lint
 
 help: ## Show available commands
 	@printf '\nRedmine Development Environment\n\n'
@@ -89,6 +89,12 @@ references: ## Initialize .references/redmine from GitHub (one-time, uses REDMIN
 worktree: ## Create a git worktree with isolated compose: make worktree BRANCH=feature/foo PORT=4010
 	@test -n "$(BRANCH)" || (echo "Usage: make worktree BRANCH=<branch-name> [PORT=<port>]" && exit 1)
 	@bash scripts/new-worktree.sh "$(BRANCH)" "$(PORT)"
+
+worktree-remove: ## Remove a git worktree and delete its branch: make worktree-remove BRANCH=feature/foo
+	@test -n "$(BRANCH)" || (echo "Usage: make worktree-remove BRANCH=<branch-name>" && exit 1)
+	$(eval SLUG := $(shell echo "$(BRANCH)" | tr '/' '-' | tr '_' '-' | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9-]//g'))
+	$(eval DIR  := $(shell pwd)/../redmine-$(SLUG))
+	@git worktree remove "$(DIR)" && git branch -d "$(BRANCH)" && echo "Removed worktree $(DIR) and branch $(BRANCH)."
 
 lint: ## Run RuboCop on plugin code
 	bundle exec rubocop plugins/

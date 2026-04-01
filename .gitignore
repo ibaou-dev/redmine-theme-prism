@@ -14,3 +14,5 @@ db-data/
 postgres-data/
 # All tmp/ content is local-only. tmp/redmine-source is superseded by .references/redmine
 tmp/
+# Git worktrees placed inside the repo dir (non-standard; standard is sibling dirs)
+worktrees/

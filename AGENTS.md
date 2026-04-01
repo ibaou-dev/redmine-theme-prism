@@ -76,15 +76,50 @@ When working on new features or changes:
 
 ## Git Worktrees
 
-To work on multiple branches simultaneously with isolated Docker stacks:
+Worktrees allow simultaneous work on multiple branches, each with an isolated Docker stack.
 
-```bash
-make worktree BRANCH=feature/my-feature PORT=4010
-cd ../redmine-feature-my-feature
-make start   # Isolated on port 4010
+**Standard location: sibling directories next to the main repo.**
+
+```
+/home/ibaou/workspace/
+├── redmine-development/        ← main repo
+├── redmine-feature-foo/        ← worktree
+└── redmine-fix-bar/            ← worktree
 ```
 
-Each worktree gets a unique `COMPOSE_PROJECT_NAME` in its `.env`, ensuring Docker containers, networks, and volumes never conflict between branches.
+### Create
+```bash
+# From the main repo:
+make worktree BRANCH=feature/my-feature PORT=4010
+cd ../redmine-feature-my-feature
+make start        # Starts on port 4010, isolated from all other stacks
+make migrate      # After adding new migrations
+```
+
+`PORT` is optional (default 4010). Each worktree gets its own `COMPOSE_PROJECT_NAME`, `REDMINE_PORT`, and `TEST_REDMINE_PORT` in its `.env` — Docker prefixes all container, network, and volume names with it so nothing conflicts.
+
+### Work
+```bash
+make restart      # After Ruby/config changes
+make test         # e2e tests on isolated TEST_REDMINE_PORT
+```
+
+### Commit, push, merge
+```bash
+# Commit and push from within the worktree as normal:
+git add ... && git commit -m "feat(...): ..."
+git push -u origin feature/my-feature
+
+# Merge back from the main repo:
+cd ../redmine-development
+git merge feature/my-feature --no-ff
+```
+
+### Remove
+```bash
+# From the main repo:
+make worktree-remove BRANCH=feature/my-feature
+```
 
 ## Docker Compose Modes
 

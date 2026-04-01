@@ -33,6 +33,33 @@ Refer to the project's `CONTRIBUTING.md` for specific branching rules:
 - **Hotfixes**: Typically `hotfix/`.
 - **PR Targets**: Always target the appropriate base branch as defined in the policy.
 
+## Git Worktrees
+
+Use worktrees to work on multiple branches simultaneously, each with its own isolated Docker stack.
+
+**Standard: worktrees live as sibling directories** next to the main repo (e.g., `../redmine-feature-foo/`). Never create worktrees inside the repo directory.
+
+### Lifecycle
+
+```bash
+# Create (from main repo)
+make worktree BRANCH=feature/my-feature PORT=4010
+cd ../redmine-feature-my-feature && make start && make migrate
+
+# Work — commit and push normally from within the worktree
+git add ... && git commit -m "feat(scope): description"
+git push -u origin feature/my-feature
+
+# Merge (from main repo)
+cd ../redmine-development
+git merge feature/my-feature --no-ff
+
+# Remove (from main repo)
+make worktree-remove BRANCH=feature/my-feature
+```
+
+Each worktree gets a unique `COMPOSE_PROJECT_NAME` in its `.env` so Docker containers, networks, and volumes never conflict between branches.
+
 ## References
 - [Conventional Commits Specification](references/conventional-commits.md)
 - [Generic Template](templates/generic-contributing.md)
