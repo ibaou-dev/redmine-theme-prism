@@ -94,47 +94,12 @@
         }
       }
 
-      function validateDeploymentFields() {
-        var sel = document.getElementById('cicd_pipeline_env_select');
-        if (sel && !sel.value) {
-          alert('Target Environment is required before saving a deployment issue.');
-          sel.focus();
-          return false;
-        }
-
-        var hasChecked = false;
-        document.querySelectorAll('#cicd_pipeline_components .cicd-component-row').forEach(function(row) {
-          if (row.style.display !== 'none') {
-            var cb = row.querySelector('.cicd-component-checkbox');
-            if (cb && cb.checked) hasChecked = true;
-          }
-        });
-        if (!hasChecked) {
-          alert('At least one component must be selected before saving a deployment issue.');
-          return false;
-        }
-
-        return true;
-      }
-
-      // Run immediately — the form elements above this script are already in the DOM.
-      // This also handles AJAX re-renders (tracker change), which don't re-fire DOMContentLoaded.
+      // Run immediately — elements above this script are already in the DOM.
+      // Also handles AJAX re-renders on tracker change (DOMContentLoaded won't re-fire).
       var sel = document.getElementById('cicd_pipeline_env_select');
       if (sel) {
         filterComponents(sel.value);
         sel.addEventListener('change', function() { filterComponents(this.value); });
-      }
-
-      // Bind submit validation once; guard against duplicate binds on AJAX re-renders.
-      var form = document.getElementById('issue-form');
-      if (form && !form.dataset.cicdValidationBound) {
-        form.dataset.cicdValidationBound = '1';
-        form.addEventListener('submit', function(e) {
-          if (!validateDeploymentFields()) {
-            e.preventDefault();
-            e.stopImmediatePropagation();
-          }
-        }, true); // capture phase — runs before Redmine's own submit handlers
       }
     })();
   </script>

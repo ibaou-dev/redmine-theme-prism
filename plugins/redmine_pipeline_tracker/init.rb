@@ -24,12 +24,10 @@ require_relative 'lib/redmine_pipeline_tracker/hooks/view_issues_form_details_bo
 require_relative 'lib/redmine_pipeline_tracker/hooks/controller_issues_hook'
 require_relative 'lib/redmine_pipeline_tracker/patches/projects_helper_patch'
 require_relative 'lib/redmine_pipeline_tracker/patches/project_patch'
-
-# Apply patches
-ProjectsHelper.send(:include, RedminePipelineTracker::Patches::ProjectsHelperPatch)
-Project.send(:include, RedminePipelineTracker::Patches::ProjectPatch)
+require_relative 'lib/redmine_pipeline_tracker/patches/issue_patch'
 
 Rails.application.config.to_prepare do
   ProjectsHelper.send(:include, RedminePipelineTracker::Patches::ProjectsHelperPatch)
   Project.send(:include, RedminePipelineTracker::Patches::ProjectPatch)
+  Issue.send(:include, RedminePipelineTracker::Patches::IssuePatch)
 end

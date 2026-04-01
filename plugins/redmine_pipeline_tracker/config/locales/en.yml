@@ -13,3 +13,5 @@ en:
   label_deployment_matrix: Deployment Matrix
   text_inherited_from_parent_project: Inherited from parent project
   label_cicd_link: Pipeline Registry
+  error_cicd_environment_required: "Target Environment is required for deployment issues"
+  error_cicd_component_required: "At least one component must be selected for deployment issues"
