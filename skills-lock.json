@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "skills": {
+    "agentic-vision": {
+      "source": "ibaou-dev/agentic-image-analyser",
+      "sourceType": "github",
+      "computedHash": "109cbfa491d5e6b1e3a317cd009aa5c88974a9a47c7855aba2009d8527670d09"
+    },
+    "git-conventional-commits": {
+      "source": "ibaou-dev/skills",
+      "sourceType": "github",
+      "computedHash": "68c9117efc494a822fd73681cc4ef8f478abc694e176c1ed17dcb81ef46268b9"
+    }
+  }
+}
