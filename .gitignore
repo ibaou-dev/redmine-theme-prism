@@ -16,3 +16,5 @@ postgres-data/
 tmp/
 # Git worktrees placed inside the repo dir (non-standard; standard is sibling dirs)
 worktrees/
+.image-analysis
+.screenshots

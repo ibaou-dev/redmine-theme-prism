@@ -3,7 +3,7 @@ name: agentic-vision
 description:
   "Analyses local image files (PNG, JPEG, WEBP, GIF) using Gemini via the Code
   Assist endpoint — no API key needed, uses existing Gemini CLI OAuth credentials.
-  Saves a full markdown report to ./image-analyses/ and returns ONLY a summary
+  Saves a full markdown report to ./image-analysis/ and returns ONLY a summary
   and file path, keeping image bytes completely out of Claude's context (~7x
   context savings per image). Use this skill when asked to analyse, describe,
   inspect, or review a local image or screenshot, or when a tool (chrome-devtools,
@@ -153,7 +153,7 @@ The command writes JSON to stdout:
   "results": [
     {
       "image_path": "/abs/path/img.png",
-      "analysis_file": "./image-analyses/2026-04-01/img_a1b2c3d4.md",
+      "analysis_file": "./image-analysis/2026-04-01/img_a1b2c3d4.md",
       "summary": "The screenshot shows a login form with...",
       "provider": "gemini-oauth",
       "model": "gemini-2.5-flash",

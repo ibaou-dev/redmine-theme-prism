@@ -461,8 +461,8 @@ def _parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--output-dir",
-        default="./image-analyses",
-        help="Base directory for markdown reports (default: ./image-analyses).",
+        default="./image-analysis",
+        help="Base directory for markdown reports (default: ./image-analysis).",
     )
     parser.add_argument(
         "--json",
