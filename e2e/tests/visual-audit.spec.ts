@@ -296,7 +296,7 @@ async function captureAll(ctx: BrowserContext, vp: string, w: number, h: number)
 // ─── Tests ───────────────────────────────────────────────────
 
 test.describe('Prism Visual Audit', () => {
-  test.setTimeout(240000);
+  test.setTimeout(420000); // 7 min — interactive captures add time
 
   test('0. Activate Prism theme', async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
