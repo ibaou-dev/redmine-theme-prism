@@ -204,6 +204,15 @@
 
         if (!title && !quickSearch && !projectJump) return;
 
+        // Apply logo class if --prism-logo-url is set by the companion plugin
+        if (title) {
+            var logoUrl = getComputedStyle(document.documentElement)
+                              .getPropertyValue('--prism-logo-url').trim();
+            if (logoUrl && logoUrl !== 'none' && logoUrl.length > 5) {
+                title.classList.add('has-logo');
+            }
+        }
+
         var headerTop = document.createElement('div');
         headerTop.className = 'prism-header-top';
 

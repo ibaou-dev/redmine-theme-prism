@@ -440,6 +440,18 @@ html, body {
     flex-shrink: 0;
 }
 
+/* Logo from companion plugin — shown when --prism-logo-url is set */
+#header h1.has-logo {
+    font-size: 0;            /* hide text */
+    color: transparent;
+    min-width: 120px;
+    min-height: 40px;
+    background-image: var(--prism-logo-url);
+    background-repeat: no-repeat;
+    background-size: contain;
+    background-position: left center;
+}
+
 #header h1 .current-project {
     display: block;
 }
@@ -923,6 +935,62 @@ tr.group span.name {
 
 tr.group span.totals {
     color: var(--prism-text-muted);
+}
+
+/* ==========================================================
+   11b. DYNAMIC ISSUE COLORING (companion plugin: redmine_prism)
+   The plugin injects class-scoped CSS custom properties:
+     .priority-N { --prism-priority-color: #hex; }
+     .tracker-N  { --prism-tracker-color:  #hex; }
+     .status-N   { --prism-status-color:   #hex; }
+   These cascade to all child elements via normal inheritance.
+   ========================================================== */
+
+/* Priority: left inset shadow (works with border-collapse) */
+table.list.issues tr {
+    box-shadow: inset 3px 0 0 var(--prism-priority-color, transparent);
+}
+
+/* Tracker column: coloured text when tracker color is configured */
+table.list.issues td.tracker {
+    color: var(--prism-tracker-color, inherit);
+    font-weight: 600;
+}
+
+/* Status column: coloured text when status color is configured */
+table.list.issues td.status {
+    color: var(--prism-status-color, inherit);
+}
+
+/* Issue detail view: priority indicator strip at top */
+div.issue {
+    border-left: 4px solid var(--prism-priority-color, var(--prism-border));
+}
+
+/* ==========================================================
+   11c. COMPACT VIEW  (class: prism-compact on <html>)
+   Injected by the companion plugin when user enables compact view.
+   ========================================================== */
+html.prism-compact table.list td,
+html.prism-compact table.list th {
+    padding: 5px 10px;
+    font-size: calc(var(--prism-font-size-base) - 1px);
+}
+
+html.prism-compact .sidebar .sidebar-content,
+html.prism-compact .sidebar ul li,
+html.prism-compact #sidebar ul li {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+}
+
+html.prism-compact div.issue .attributes .attribute {
+    padding: 4px 0;
+}
+
+html.prism-compact .journal,
+html.prism-compact .changeset {
+    padding: 10px 0;
 }
 
 

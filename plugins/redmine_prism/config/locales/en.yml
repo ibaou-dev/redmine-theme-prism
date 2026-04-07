@@ -1,0 +1,55 @@
+en:
+  plugin_redmine_prism:
+    title: Prism Theme Settings
+
+  # Tab labels
+  label_prism_branding: Branding
+  label_prism_typography: Typography
+  label_prism_colors: Colors
+  label_prism_dynamic_colors: Dynamic Colors
+  label_prism_advanced: Advanced
+
+  # Branding fields
+  label_prism_primary_color: Primary Color
+  label_prism_accent_color: Accent Color
+  label_prism_surface_color: Surface Color
+  label_prism_bg_color: Background Color
+  label_prism_text_color: Text Color
+  label_prism_logo_url: Logo URL
+  label_prism_logo_url_hint: "URL to your custom logo image (leave blank to use default)"
+  label_prism_site_title: Site Title Override
+  label_prism_site_title_placeholder: "My Redmine"
+  label_prism_color_preview: "Color preview"
+
+  # Typography fields
+  label_prism_font_family: Font Family
+  label_prism_font_family_hint: "Font must be available on the system or loaded via custom CSS"
+  label_prism_font_size: Font Size
+  label_prism_font_size_compact: Compact (13px)
+  label_prism_font_size_default: Default (14px)
+  label_prism_font_size_comfortable: Comfortable (15px)
+  label_prism_font_size_large: Large (16px)
+
+  # Dark mode
+  label_prism_dark_mode: Display Mode
+  label_prism_dark_mode_auto: Auto (follow OS)
+  label_prism_dark_mode_light: Light
+  label_prism_dark_mode_dark: Dark
+  label_prism_dark_mode_hint: "Default display mode for all users (can be overridden per-user)"
+
+  # Compact view
+  label_prism_compact_view: Compact View
+
+  # Dynamic colors
+  label_prism_priority_colors: Priority Colors
+  label_prism_tracker_colors: Tracker Colors
+  label_prism_status_colors: Status Colors
+  label_prism_dynamic_colors_hint: "Set colors for each priority, tracker, and status. These are injected as CSS custom properties."
+  label_prism_color: Color
+  label_prism_css_var: CSS Variable
+
+  # Advanced
+  label_prism_custom_css: Custom CSS
+  label_prism_custom_css_hint: "Raw CSS injected into every page. Use CSS custom properties (--prism-*) for best results."
+  label_prism_use_lucide_icons: Use Lucide Icons
+  label_prism_use_lucide_icons_hint: "Replace Redmine's default icons with Lucide icon set (requires icon sprite in theme)"
