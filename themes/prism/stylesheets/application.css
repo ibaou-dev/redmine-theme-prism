@@ -191,6 +191,11 @@ pre, code {
 /* ==========================================================
    3. WRAPPER & PAGE BACKGROUND
    ========================================================== */
+html, body {
+    margin: 0;
+    padding: 0;
+}
+
 #wrapper {
     background: var(--prism-bg);
 }
@@ -209,6 +214,8 @@ pre, code {
     align-items: center;
     justify-content: flex-end;
     border: none;
+    border-top: none;
+    margin-top: 0;
     position: relative;
     z-index: 50;
 }
@@ -351,6 +358,46 @@ pre, code {
     white-space: nowrap;
     pointer-events: none;
     z-index: 100;
+}
+
+
+/* Flyout theme toggle — appears inside the mobile flyout menu */
+.prism-flyout-theme-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    height: 48px;
+    padding: 0 20px;
+    background: rgba(255, 255, 255, 0.06);
+    border: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 0;
+    color: var(--prism-text-on-dark-h);
+    cursor: pointer;
+    font-family: var(--prism-font);
+    font-size: 0.875rem;
+    font-weight: 500;
+    margin: 0;
+    text-align: left;
+    transition: background var(--prism-transition);
+}
+
+.prism-flyout-theme-toggle::after {
+    content: attr(title);
+    font-size: 0.875rem;
+    opacity: 0.9;
+}
+
+.prism-flyout-theme-toggle:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.15);
+}
+
+.prism-flyout-theme-toggle svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
 }
 
 
@@ -710,6 +757,36 @@ body.action-login #content {
 [data-theme="dark"] #sidebar-switch-button:hover {
     background: var(--prism-accent-light);
     border-color: var(--prism-accent);
+}
+
+/* Collapsed sidebar — eliminate the empty strip, float the expand button */
+#main.collapsedsidebar #sidebar {
+    overflow: hidden;
+    width: 0 !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+/* Expand button escapes overflow:hidden via position:fixed and floats at right edge */
+#main.collapsedsidebar #sidebar-switch-panel {
+    position: fixed;
+    right: 0;
+    top: 96px; /* below top-menu (40px) + header (56px) */
+    z-index: 200;
+    overflow: visible;
+    padding: 0;
+    text-align: left;
+}
+
+#main.collapsedsidebar #sidebar-switch-button {
+    border-radius: var(--prism-radius-sm) 0 0 var(--prism-radius-sm);
+    border-right: none;
+    width: 28px;
+    height: 32px;
+    box-shadow: var(--prism-shadow-sm);
 }
 
 /* Query filter collapse area */

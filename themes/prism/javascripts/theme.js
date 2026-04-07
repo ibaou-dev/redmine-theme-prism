@@ -122,6 +122,46 @@
         } else {
             topMenu.appendChild(toggleBtn);
         }
+
+        // Also inject toggle into the mobile flyout menu (top-menu is hidden on mobile)
+        initFlyoutThemeToggle();
+    }
+
+    function initFlyoutThemeToggle() {
+        var flyout = document.querySelector('.flyout-menu, .js-flyout-menu');
+        if (!flyout) return;
+
+        var flyoutToggle = document.createElement('button');
+        flyoutToggle.className = 'prism-theme-toggle prism-flyout-theme-toggle';
+        flyoutToggle.setAttribute('type', 'button');
+
+        var mode = getStoredTheme();
+        var resolved = resolveTheme(mode);
+        flyoutToggle.innerHTML = themeSvg(resolved);
+        flyoutToggle.setAttribute('title', themeLabel(mode));
+        flyoutToggle.setAttribute('aria-label', themeLabel(mode));
+        flyoutToggle.setAttribute('data-mode', mode);
+
+        flyoutToggle.addEventListener('click', function () {
+            cycleTheme();
+            // Sync the flyout button state
+            var m = getStoredTheme();
+            var r = resolveTheme(m);
+            flyoutToggle.innerHTML = themeSvg(r);
+            flyoutToggle.setAttribute('title', themeLabel(m));
+            flyoutToggle.setAttribute('aria-label', themeLabel(m));
+            flyoutToggle.setAttribute('data-mode', m);
+        });
+
+        // Insert after the avatar section (or at the top of flyout if no avatar)
+        var avatar = flyout.querySelector('.flyout-menu__avatar');
+        if (avatar && avatar.nextSibling) {
+            flyout.insertBefore(flyoutToggle, avatar.nextSibling);
+        } else if (avatar) {
+            flyout.appendChild(flyoutToggle);
+        } else {
+            flyout.insertBefore(flyoutToggle, flyout.firstChild);
+        }
     }
 
 
