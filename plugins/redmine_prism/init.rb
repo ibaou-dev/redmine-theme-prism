@@ -23,8 +23,10 @@ Redmine::Plugin.register :redmine_prism do
     'font_family'       => 'Inter',
     'font_size_scale'   => 'default',
     # Layout
-    'default_dark_mode' => 'auto',
-    'compact_view'      => '0',
+    'default_dark_mode'  => 'auto',
+    'compact_view'       => '0',
+    'sidebar_position'   => 'right',
+    'sticky_headers'     => '0',
     # Priority colors — keyed by IssuePriority id
     'priority_colors'   => {},
     # Tracker colors — keyed by Tracker id

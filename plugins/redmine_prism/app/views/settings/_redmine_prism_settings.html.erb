@@ -184,6 +184,27 @@
           <td>
             <%= check_box_tag 'settings[compact_view]', '1', settings['compact_view'] == '1',
                 id: 'settings_compact_view' %>
+            <em class="info"><%= l(:label_prism_compact_view_hint) %></em>
+          </td>
+        </tr>
+        <tr>
+          <td class="label"><label for="settings_sidebar_position"><%= l(:label_prism_sidebar_position) %></label></td>
+          <td>
+            <%= select_tag 'settings[sidebar_position]',
+                options_for_select([
+                  [l(:label_prism_sidebar_right), 'right'],
+                  [l(:label_prism_sidebar_left),  'left']
+                ], settings['sidebar_position'] || 'right'),
+                id: 'settings_sidebar_position',
+                class: 'prism-select' %>
+          </td>
+        </tr>
+        <tr>
+          <td class="label"><label for="settings_sticky_headers"><%= l(:label_prism_sticky_headers) %></label></td>
+          <td>
+            <%= check_box_tag 'settings[sticky_headers]', '1', settings['sticky_headers'] == '1',
+                id: 'settings_sticky_headers' %>
+            <em class="info"><%= l(:label_prism_sticky_headers_hint) %></em>
           </td>
         </tr>
       </tbody>

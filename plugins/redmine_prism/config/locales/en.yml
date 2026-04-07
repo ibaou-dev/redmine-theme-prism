@@ -37,8 +37,14 @@ en:
   label_prism_dark_mode_dark: Dark
   label_prism_dark_mode_hint: "Default display mode for all users (can be overridden per-user)"
 
-  # Compact view
+  # Compact view & layout
   label_prism_compact_view: Compact View
+  label_prism_compact_view_hint: "Reduces table row height and spacing for denser information display"
+  label_prism_sidebar_position: Sidebar Position
+  label_prism_sidebar_right: "Right (default)"
+  label_prism_sidebar_left: Left
+  label_prism_sticky_headers: Sticky Table Headers
+  label_prism_sticky_headers_hint: "Keeps column headers visible when scrolling long issue lists"
 
   # Dynamic colors
   label_prism_priority_colors: Priority Colors

@@ -801,6 +801,44 @@ body.action-login #content {
     box-shadow: var(--prism-shadow-sm);
 }
 
+/* ==========================================================
+   8b. SIDEBAR POSITION (class: prism-sidebar-left on <html>)
+   Injected by companion plugin when sidebar_position = 'left'.
+   ========================================================== */
+html.prism-sidebar-left #main {
+    flex-direction: row-reverse;
+}
+
+/* When sidebar is on the left, the expand button should anchor to left edge */
+html.prism-sidebar-left #main.collapsedsidebar #sidebar-switch-panel {
+    right: auto;
+    left: 0;
+}
+
+html.prism-sidebar-left #main.collapsedsidebar #sidebar-switch-button {
+    border-radius: 0 var(--prism-radius-sm) var(--prism-radius-sm) 0;
+    border-right: 1px solid var(--prism-border-light);
+    border-left: none;
+}
+
+/* ==========================================================
+   11d. STICKY TABLE HEADERS (class: prism-sticky-headers on <html>)
+   Injected by companion plugin when sticky_headers = '1'.
+   ========================================================== */
+html.prism-sticky-headers table.list th {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background-color: var(--prism-bg-alt);
+    box-shadow: 0 1px 0 var(--prism-border);
+}
+
+/* Ensure the group header rows don't conflict */
+html.prism-sticky-headers table.list tr.group td {
+    position: relative;
+    z-index: 5;
+}
+
 /* Query filter collapse area */
 #query_form_content {
     font-size: 0.8125rem;

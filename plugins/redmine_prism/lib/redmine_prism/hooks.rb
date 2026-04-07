@@ -40,9 +40,14 @@ module RedminePrism
         output << '</style>'
       end
 
-      # ── Compact view — synchronous class injection (no FOUC) ──
-      if user_compact
-        output << '<script>(function(){document.documentElement.classList.add("prism-compact");})()</script>'
+      # ── Synchronous class injections (no FOUC) ────────────────
+      sync_classes = []
+      sync_classes << 'prism-compact'        if user_compact
+      sync_classes << 'prism-sidebar-left'   if s['sidebar_position'] == 'left'
+      sync_classes << 'prism-sticky-headers' if s['sticky_headers'] == '1'
+      unless sync_classes.empty?
+        safe_classes = sync_classes.map { |c| c.gsub(/[^a-z0-9-]/, '') }.join(' ')
+        output << "<script>(function(){var c=document.documentElement.classList;'#{safe_classes}'.split(' ').forEach(function(x){c.add(x);});})()</script>"
       end
 
       # ── Per-user dark mode ─────────────────────────────────
