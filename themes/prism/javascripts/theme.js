@@ -221,14 +221,21 @@
         panel.className = 'prism-account-panel';
         panel.setAttribute('role', 'menu');
 
+        // Clone the original <ul> into our panel FIRST (before touching original)
+        // Then mark the original so CSS can hide it — Redmine's flyout JS still
+        // finds and clones it for the mobile PROFILE section.
         var ul = account.querySelector('ul');
-        if (ul) panel.appendChild(ul.cloneNode(true));
+        if (ul) {
+            panel.appendChild(ul.cloneNode(true));
+            // Mark original — hidden via CSS rule, not inline style (avoids clone inheritance)
+            ul.setAttribute('data-prism-original', 'true');
+        }
 
         wrapper.appendChild(trigger);
         wrapper.appendChild(panel);
 
-        account.innerHTML = '';
-        account.appendChild(wrapper);
+        // Insert wrapper as first child — keep the original ul in DOM after it
+        account.insertBefore(wrapper, account.firstChild);
 
         // Show/hide logic with delay
         var hideTimeout;

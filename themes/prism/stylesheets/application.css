@@ -586,6 +586,16 @@ pre, code {
     padding: 0;
 }
 
+/* Login page — collapse the content card wrapper so the login form card takes over */
+body.action-login #content {
+    min-height: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    margin: 0;
+}
+
 #content {
     background: var(--prism-surface);
     margin: var(--prism-space-md) var(--prism-space-lg);
@@ -653,34 +663,53 @@ pre, code {
     stroke: var(--prism-accent) !important;
 }
 
-/* Sidebar collapse toggle — improved */
+/* Sidebar collapse toggle — ghost icon button */
 #sidebar-switch-panel {
     position: sticky;
     top: 0;
     z-index: 10;
+    padding: 4px 0;
+    text-align: right;
 }
 
 #sidebar-switch-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 24px;
-    height: 24px;
+    width: 26px;
+    height: 26px;
+    background: var(--prism-bg-alt);
+    border: 1px solid var(--prism-border-light);
     border-radius: var(--prism-radius-xs);
-    transition: background var(--prism-transition);
+    cursor: pointer;
+    transition: background var(--prism-transition), border-color var(--prism-transition);
 }
 
 #sidebar-switch-button:hover {
-    background: var(--prism-bg);
+    background: var(--prism-accent-light);
+    border-color: var(--prism-accent);
 }
 
 #sidebar-switch-button svg {
     stroke: var(--prism-text-secondary);
+    width: 14px;
+    height: 14px;
     transition: stroke var(--prism-transition);
 }
 
 #sidebar-switch-button:hover svg {
     stroke: var(--prism-accent);
+}
+
+/* Dark mode — use prism-surface so the toggle stands out against dark sidebar */
+[data-theme="dark"] #sidebar-switch-button {
+    background: var(--prism-surface);
+    border-color: var(--prism-border);
+}
+
+[data-theme="dark"] #sidebar-switch-button:hover {
+    background: var(--prism-accent-light);
+    border-color: var(--prism-accent);
 }
 
 /* Query filter collapse area */
@@ -895,6 +924,33 @@ fieldset {
     border-radius: var(--prism-radius-sm);
 }
 
+legend {
+    color: var(--prism-text);
+    font-weight: 600;
+    font-size: 0.875rem;
+    padding: 0 6px;
+}
+
+/* Collapsible fieldset headers (Filters, Options sections) */
+fieldset > legend > a,
+fieldset legend a {
+    color: var(--prism-text) !important;
+    font-weight: 600;
+}
+
+fieldset > legend > a:hover,
+fieldset legend a:hover {
+    color: var(--prism-accent) !important;
+    text-decoration: none;
+}
+
+/* Dark mode — boost legend readability */
+[data-theme="dark"] legend,
+[data-theme="dark"] fieldset > legend > a,
+[data-theme="dark"] fieldset legend a {
+    color: var(--prism-text) !important;
+}
+
 
 /* ==========================================================
    13. BOX (generic card component)
@@ -952,6 +1008,13 @@ div.flash.warning,
     background-color: var(--prism-warning-bg);
     border-color: var(--prism-warning-border);
     color: var(--prism-warning-text);
+}
+
+/* In dark mode, "No data" is more neutral — the yellow warning bg is harsh */
+[data-theme="dark"] .nodata {
+    background-color: var(--prism-bg-alt);
+    border-color: var(--prism-border);
+    color: var(--prism-text-secondary);
 }
 
 
@@ -1237,6 +1300,61 @@ div.tooltip:hover span.tip {
 
 
 /* ==========================================================
+   22b. JSTOOLBAR (wiki editor) — theme overrides for jstoolbar.css
+   ========================================================== */
+
+/* Toolbar buttons */
+.jstElements button {
+    border-color: var(--prism-border);
+    background-color: var(--prism-bg-alt);
+}
+
+.jstElements button:hover {
+    border-color: var(--prism-accent);
+    background-color: var(--prism-accent-light);
+}
+
+/* Preview pane */
+.wiki-preview {
+    background-color: var(--prism-surface) !important;
+    border-color: var(--prism-border) !important;
+    color: var(--prism-text);
+}
+
+.wiki-preview p.empty-preview {
+    color: var(--prism-text-muted);
+}
+
+/* Edit/Preview tab strip */
+#content .jstTabs.tabs li a {
+    color: var(--prism-text-secondary);
+    border-bottom-color: transparent;
+}
+
+#content .jstTabs.tabs li a:hover {
+    color: var(--prism-text);
+    text-decoration: none;
+}
+
+#content .jstTabs.tabs li a.selected,
+#content .jstTabs.tabs li a.tabactive {
+    color: var(--prism-accent);
+    border-bottom-color: var(--prism-accent);
+    font-weight: 600;
+}
+
+/* Table generator popup */
+.table-generator td {
+    border-color: var(--prism-border);
+    background-color: var(--prism-surface);
+}
+
+.table-generator td.selected-cell,
+.table-generator td:hover {
+    background-color: var(--prism-accent-light);
+}
+
+/* ==========================================================
    23. WIKI CONTENT
    ========================================================== */
 div.wiki ul.toc {
@@ -1501,6 +1619,11 @@ div.thumbnail {
 /* ==========================================================
    40. ACCOUNT AVATAR DROPDOWN (theme.js driven)
    ========================================================== */
+/* Hide the original #account <ul> that we preserve for flyout compatibility */
+#account ul[data-prism-original] {
+    display: none;
+}
+
 .prism-account-dropdown {
     position: relative;
     display: inline-flex;
