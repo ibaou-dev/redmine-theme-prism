@@ -64,29 +64,7 @@
   display: block;
 }
 
-/* ── Settings table layout ──────────────────────────────── */
-.prism-settings-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.prism-settings-table td {
-  padding: 8px 6px;
-  vertical-align: middle;
-}
-
-.prism-settings-table td.label {
-  width: 200px;
-  font-weight: 600;
-  color: #444;
-  text-align: right;
-  padding-right: 14px;
-  white-space: nowrap;
-}
-
-.prism-settings-table td.label label {
-  font-weight: 600;
-}
+/* ── Color preview bar ─── (needs to align with p+label layout) */
 
 /* ── Color picker field ─────────────────────────────────── */
 .prism-color-field {

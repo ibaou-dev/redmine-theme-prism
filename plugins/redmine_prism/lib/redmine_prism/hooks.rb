@@ -9,7 +9,8 @@ module RedminePrism
 
     def view_layouts_base_html_head(context = {})
       s = Setting.plugin_redmine_prism
-      user = context[:controller]&.current_user
+      ctrl = context[:controller]
+      user = (ctrl.respond_to?(:current_user) ? ctrl.current_user : nil) rescue nil
 
       user_mode       = nil
       user_compact    = false
