@@ -1,0 +1,392 @@
+<%# Prism Theme settings — rendered inside /settings?tab=prism_theme
+    Submitted via SettingsControllerPatch which intercepts params[:prism_settings].
+    The outer form is Redmine's standard settings form (action: settings_path, PUT).
+    We post our own fields within it under the prism_settings[...] namespace. %>
+
+<% ps = Setting.plugin_redmine_prism %>
+<% priority_colors = ps['priority_colors'] || {} %>
+<% tracker_colors  = ps['tracker_colors']  || {} %>
+<% status_colors   = ps['status_colors']   || {} %>
+
+<%= javascript_include_tag 'redmine_prism_settings', plugin: 'redmine_prism' %>
+<%= stylesheet_link_tag    'redmine_prism_settings', plugin: 'redmine_prism' %>
+
+<div id="prism-settings">
+
+  <!-- ── Section: Core Colors ─────────────────────────────── -->
+  <h3 class="prism-section-title"><%= l(:label_prism_branding) %></h3>
+
+  <p>
+    <label><%= l(:label_prism_primary_color) %></label>
+    <span class="prism-color-field">
+      <input type="color" value="<%= ps['primary_color'].presence || '#1a1f36' %>"
+             class="prism-color-picker" data-target="ps_primary_color">
+      <input type="text"  id="ps_primary_color" name="prism_settings[primary_color]"
+             value="<%= ps['primary_color'] %>" class="prism-color-hex" maxlength="7" size="8"
+             placeholder="#1a1f36">
+    </span>
+    <em class="info"><%= l(:label_prism_primary_color_hint) %></em>
+  </p>
+
+  <p>
+    <label><%= l(:label_prism_accent_color) %></label>
+    <span class="prism-color-field">
+      <input type="color" value="<%= ps['accent_color'].presence || '#4c6ef5' %>"
+             class="prism-color-picker" data-target="ps_accent_color">
+      <input type="text"  id="ps_accent_color" name="prism_settings[accent_color]"
+             value="<%= ps['accent_color'] %>" class="prism-color-hex" maxlength="7" size="8"
+             placeholder="#4c6ef5">
+    </span>
+  </p>
+
+  <p>
+    <label><%= l(:label_prism_surface_color) %></label>
+    <span class="prism-color-field">
+      <input type="color" value="<%= ps['surface_color'].presence || '#ffffff' %>"
+             class="prism-color-picker" data-target="ps_surface_color">
+      <input type="text"  id="ps_surface_color" name="prism_settings[surface_color]"
+             value="<%= ps['surface_color'] %>" class="prism-color-hex" maxlength="7" size="8"
+             placeholder="#ffffff">
+    </span>
+    <em class="info"><%= l(:label_prism_surface_color_hint) %></em>
+  </p>
+
+  <p>
+    <label><%= l(:label_prism_header_bg_color) %></label>
+    <span class="prism-color-field">
+      <input type="color" value="<%= ps['header_bg_color'].presence || '#ffffff' %>"
+             class="prism-color-picker" data-target="ps_header_bg_color">
+      <input type="text"  id="ps_header_bg_color" name="prism_settings[header_bg_color]"
+             value="<%= ps['header_bg_color'] %>" class="prism-color-hex" maxlength="7" size="8"
+             placeholder="#ffffff">
+    </span>
+    <em class="info"><%= l(:label_prism_header_bg_color_hint) %></em>
+  </p>
+
+  <p>
+    <label><%= l(:label_prism_bg_color) %></label>
+    <span class="prism-color-field">
+      <input type="color" value="<%= ps['bg_color'].presence || '#f1f3f5' %>"
+             class="prism-color-picker" data-target="ps_bg_color">
+      <input type="text"  id="ps_bg_color" name="prism_settings[bg_color]"
+             value="<%= ps['bg_color'] %>" class="prism-color-hex" maxlength="7" size="8"
+             placeholder="#f1f3f5">
+    </span>
+    <em class="info"><%= l(:label_prism_bg_color_hint) %></em>
+  </p>
+
+  <p>
+    <label><%= l(:label_prism_text_color) %></label>
+    <span class="prism-color-field">
+      <input type="color" value="<%= ps['text_color'].presence || '#1e293b' %>"
+             class="prism-color-picker" data-target="ps_text_color">
+      <input type="text"  id="ps_text_color" name="prism_settings[text_color]"
+             value="<%= ps['text_color'] %>" class="prism-color-hex" maxlength="7" size="8"
+             placeholder="#1e293b">
+    </span>
+  </p>
+
+  <p>
+    <label><%= l(:label_prism_border_color) %></label>
+    <span class="prism-color-field">
+      <input type="color" value="<%= ps['border_color'].presence || '#e2e8f0' %>"
+             class="prism-color-picker" data-target="ps_border_color">
+      <input type="text"  id="ps_border_color" name="prism_settings[border_color]"
+             value="<%= ps['border_color'] %>" class="prism-color-hex" maxlength="7" size="8"
+             placeholder="#e2e8f0">
+    </span>
+  </p>
+
+  <!-- Color preview swatches -->
+  <div class="prism-color-preview" id="prism-color-preview">
+    <div class="prism-preview-swatch" id="preview-ps_primary_color"
+         style="background: <%= ps['primary_color'].presence || '#1a1f36' %>;" title="Primary (top-menu)"></div>
+    <div class="prism-preview-swatch" id="preview-ps_accent_color"
+         style="background: <%= ps['accent_color'].presence || '#4c6ef5' %>;" title="Accent (links, buttons)"></div>
+    <div class="prism-preview-swatch" id="preview-ps_surface_color"
+         style="background: <%= ps['surface_color'].presence || '#ffffff' %>; border: 1px solid #ddd;" title="Surface (cards, panels)"></div>
+    <div class="prism-preview-swatch" id="preview-ps_header_bg_color"
+         style="background: <%= ps['header_bg_color'].presence || '#ffffff' %>; border: 1px solid #ddd;" title="Header background"></div>
+    <div class="prism-preview-swatch" id="preview-ps_bg_color"
+         style="background: <%= ps['bg_color'].presence || '#f1f3f5' %>; border: 1px solid #ddd;" title="Page background"></div>
+    <div class="prism-preview-swatch" id="preview-ps_text_color"
+         style="background: <%= ps['text_color'].presence || '#1e293b' %>;" title="Text"></div>
+    <div class="prism-preview-swatch" id="preview-ps_border_color"
+         style="background: <%= ps['border_color'].presence || '#e2e8f0' %>;" title="Border"></div>
+    <span class="prism-preview-label"><%= l(:label_prism_color_preview) %></span>
+    <button type="button" class="prism-reset-btn" data-action="reset-colors">
+      <%= l(:label_prism_reset_defaults) %>
+    </button>
+  </div>
+
+  <!-- ── Section: Branding & Logo ─────────────────────────── -->
+  <p>
+    <label><%= l(:label_prism_logo_url) %></label>
+    <input type="text" name="prism_settings[logo_url]"
+           value="<%= ps['logo_url'] %>" size="50" placeholder="https://example.com/logo.png">
+    <em class="info"><%= l(:label_prism_logo_url_hint) %></em>
+  </p>
+
+  <p>
+    <label><%= l(:label_prism_site_title) %></label>
+    <input type="text" name="prism_settings[site_title]"
+           value="<%= ps['site_title'] %>" size="40"
+           placeholder="<%= l(:label_prism_site_title_placeholder) %>">
+  </p>
+
+  <!-- ── Section: Typography & Layout ─────────────────────── -->
+  <h3 class="prism-section-title"><%= l(:label_prism_typography) %></h3>
+
+  <p>
+    <label><%= l(:label_prism_font_family) %></label>
+    <%= select_tag 'prism_settings[font_family]',
+        options_for_select([
+          ['Inter (default)', 'Inter'],
+          ['Roboto',          'Roboto'],
+          ['Open Sans',       'Open Sans'],
+          ['Lato',            'Lato'],
+          ['IBM Plex Sans',   'IBM Plex'],
+          ['System',          'System']
+        ], ps['font_family']),
+        class: 'prism-select' %>
+    <em class="info"><%= l(:label_prism_font_family_hint) %></em>
+  </p>
+
+  <p>
+    <label><%= l(:label_prism_font_size) %></label>
+    <%= select_tag 'prism_settings[font_size_scale]',
+        options_for_select([
+          [l(:label_prism_font_size_compact),     'compact'],
+          [l(:label_prism_font_size_default),     'default'],
+          [l(:label_prism_font_size_comfortable), 'comfortable'],
+          [l(:label_prism_font_size_large),       'large']
+        ], ps['font_size_scale']),
+        class: 'prism-select' %>
+  </p>
+
+  <p>
+    <label><%= l(:label_prism_dark_mode) %></label>
+    <%= select_tag 'prism_settings[default_dark_mode]',
+        options_for_select([
+          [l(:label_prism_dark_mode_auto),  'auto'],
+          [l(:label_prism_dark_mode_light), 'light'],
+          [l(:label_prism_dark_mode_dark),  'dark']
+        ], ps['default_dark_mode']),
+        class: 'prism-select' %>
+    <em class="info"><%= l(:label_prism_dark_mode_hint) %></em>
+  </p>
+
+  <p>
+    <label><%= l(:label_prism_compact_view) %></label>
+    <%= check_box_tag 'prism_settings[compact_view]', '1', ps['compact_view'] == '1' %>
+    <em class="info"><%= l(:label_prism_compact_view_hint) %></em>
+  </p>
+
+  <p>
+    <label><%= l(:label_prism_sidebar_position) %></label>
+    <%= select_tag 'prism_settings[sidebar_position]',
+        options_for_select([
+          [l(:label_prism_sidebar_right), 'right'],
+          [l(:label_prism_sidebar_left),  'left']
+        ], ps['sidebar_position'] || 'right'),
+        class: 'prism-select' %>
+  </p>
+
+  <p>
+    <label><%= l(:label_prism_sticky_headers) %></label>
+    <%= check_box_tag 'prism_settings[sticky_headers]', '1', ps['sticky_headers'] == '1' %>
+    <em class="info"><%= l(:label_prism_sticky_headers_hint) %></em>
+  </p>
+
+  <!-- ── Section: Dark Mode Colors ───────────────────────── -->
+  <h3 class="prism-section-title"><%= l(:label_prism_dark_mode_colors) %></h3>
+  <p class="description"><%= l(:label_prism_dark_mode_colors_hint) %></p>
+
+  <p>
+    <label><%= l(:label_prism_dark_mode_strategy) %></label>
+    <%= select_tag 'prism_settings[dark_mode_strategy]',
+        options_for_select([
+          [l(:label_prism_dark_strategy_default), 'theme_default'],
+          [l(:label_prism_dark_strategy_manual),  'manual']
+        ], ps['dark_mode_strategy'] || 'theme_default'),
+        class: 'prism-select', id: 'prism_dark_strategy' %>
+  </p>
+
+  <div id="prism-dark-manual-colors" class="<%= ps['dark_mode_strategy'] == 'manual' ? '' : 'prism-hidden' %>">
+    <p>
+      <label><%= l(:label_prism_dark_primary) %></label>
+      <span class="prism-color-field">
+        <input type="color" value="<%= ps['dark_primary_color'].presence || '#0d1117' %>"
+               class="prism-color-picker" data-target="ps_dark_primary_color">
+        <input type="text" id="ps_dark_primary_color" name="prism_settings[dark_primary_color]"
+               value="<%= ps['dark_primary_color'] %>" class="prism-color-hex" maxlength="7" size="8"
+               placeholder="#0d1117">
+      </span>
+    </p>
+    <p>
+      <label><%= l(:label_prism_dark_accent) %></label>
+      <span class="prism-color-field">
+        <input type="color" value="<%= ps['dark_accent_color'].presence || '#79c0ff' %>"
+               class="prism-color-picker" data-target="ps_dark_accent_color">
+        <input type="text" id="ps_dark_accent_color" name="prism_settings[dark_accent_color]"
+               value="<%= ps['dark_accent_color'] %>" class="prism-color-hex" maxlength="7" size="8"
+               placeholder="#79c0ff">
+      </span>
+    </p>
+    <p>
+      <label><%= l(:label_prism_dark_surface) %></label>
+      <span class="prism-color-field">
+        <input type="color" value="<%= ps['dark_surface_color'].presence || '#1c1f26' %>"
+               class="prism-color-picker" data-target="ps_dark_surface_color">
+        <input type="text" id="ps_dark_surface_color" name="prism_settings[dark_surface_color]"
+               value="<%= ps['dark_surface_color'] %>" class="prism-color-hex" maxlength="7" size="8"
+               placeholder="#1c1f26">
+      </span>
+    </p>
+    <p>
+      <label><%= l(:label_prism_dark_bg) %></label>
+      <span class="prism-color-field">
+        <input type="color" value="<%= ps['dark_bg_color'].presence || '#13151a' %>"
+               class="prism-color-picker" data-target="ps_dark_bg_color">
+        <input type="text" id="ps_dark_bg_color" name="prism_settings[dark_bg_color]"
+               value="<%= ps['dark_bg_color'] %>" class="prism-color-hex" maxlength="7" size="8"
+               placeholder="#13151a">
+      </span>
+    </p>
+    <p>
+      <label><%= l(:label_prism_dark_text) %></label>
+      <span class="prism-color-field">
+        <input type="color" value="<%= ps['dark_text_color'].presence || '#e6edf3' %>"
+               class="prism-color-picker" data-target="ps_dark_text_color">
+        <input type="text" id="ps_dark_text_color" name="prism_settings[dark_text_color]"
+               value="<%= ps['dark_text_color'] %>" class="prism-color-hex" maxlength="7" size="8"
+               placeholder="#e6edf3">
+      </span>
+    </p>
+  </div>
+
+  <!-- ── Section: Dynamic Issue Colors ────────────────────── -->
+  <h3 class="prism-section-title"><%= l(:label_prism_dynamic_colors) %></h3>
+  <p class="description"><%= l(:label_prism_dynamic_colors_hint) %></p>
+
+  <% # Suggested palette for priorities (by position: lowest → highest)
+     PRIORITY_PALETTE = %w[#94a3b8 #3b82f6 #22c55e #f59e0b #ef4444 #dc2626].freeze
+     TRACKER_PALETTE  = %w[#e03131 #4c6ef5 #12b886 #f59f00 #7950f2 #1098ad].freeze
+     STATUS_PALETTE   = %w[#3b82f6 #f59e0b #22c55e #94a3b8 #ef4444 #8b5cf6].freeze
+  %>
+
+  <h4 style="margin: 12px 0 6px; font-size: 0.875rem; font-weight: 600; color: #555;"><%= l(:label_prism_priority_colors) %></h4>
+  <table class="list prism-dynamic-color-table">
+    <thead>
+      <tr>
+        <th><%= l(:field_name) %></th>
+        <th><%= l(:label_prism_color) %></th>
+        <th class="prism-css-var"><%= l(:label_prism_css_var) %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% IssuePriority.all.each_with_index do |priority, idx| %>
+        <% color_val = priority_colors[priority.id.to_s] || priority_colors[priority.id] || '' %>
+        <% suggested = PRIORITY_PALETTE[idx] || '#94a3b8' %>
+        <tr>
+          <td><%= priority.name %></td>
+          <td>
+            <span class="prism-color-field">
+              <input type="color" value="<%= color_val.present? ? color_val : suggested %>"
+                     class="prism-color-picker"
+                     data-target="ps_priority_<%= priority.id %>">
+              <input type="text" id="ps_priority_<%= priority.id %>"
+                     name="prism_settings[priority_colors][<%= priority.id %>]"
+                     value="<%= color_val %>" class="prism-color-hex" maxlength="7" size="8"
+                     placeholder="<%= suggested %>">
+            </span>
+          </td>
+          <td class="prism-css-var"><code>--prism-priority-<%= priority.id %></code></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+
+  <h4 style="margin: 16px 0 6px; font-size: 0.875rem; font-weight: 600; color: #555;"><%= l(:label_prism_tracker_colors) %></h4>
+  <table class="list prism-dynamic-color-table">
+    <thead>
+      <tr>
+        <th><%= l(:field_name) %></th>
+        <th><%= l(:label_prism_color) %></th>
+        <th class="prism-css-var"><%= l(:label_prism_css_var) %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% Tracker.sorted.each_with_index do |tracker, idx| %>
+        <% color_val = tracker_colors[tracker.id.to_s] || tracker_colors[tracker.id] || '' %>
+        <% suggested = TRACKER_PALETTE[idx] || '#4c6ef5' %>
+        <tr>
+          <td><%= tracker.name %></td>
+          <td>
+            <span class="prism-color-field">
+              <input type="color" value="<%= color_val.present? ? color_val : suggested %>"
+                     class="prism-color-picker"
+                     data-target="ps_tracker_<%= tracker.id %>">
+              <input type="text" id="ps_tracker_<%= tracker.id %>"
+                     name="prism_settings[tracker_colors][<%= tracker.id %>]"
+                     value="<%= color_val %>" class="prism-color-hex" maxlength="7" size="8"
+                     placeholder="<%= suggested %>">
+            </span>
+          </td>
+          <td class="prism-css-var"><code>--prism-tracker-<%= tracker.id %></code></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+
+  <h4 style="margin: 16px 0 6px; font-size: 0.875rem; font-weight: 600; color: #555;"><%= l(:label_prism_status_colors) %></h4>
+  <table class="list prism-dynamic-color-table">
+    <thead>
+      <tr>
+        <th><%= l(:field_name) %></th>
+        <th><%= l(:label_prism_color) %></th>
+        <th class="prism-css-var"><%= l(:label_prism_css_var) %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% IssueStatus.all.each_with_index do |status, idx| %>
+        <% color_val = status_colors[status.id.to_s] || status_colors[status.id] || '' %>
+        <% suggested = STATUS_PALETTE[idx] || '#3b82f6' %>
+        <tr>
+          <td><%= status.name %></td>
+          <td>
+            <span class="prism-color-field">
+              <input type="color" value="<%= color_val.present? ? color_val : suggested %>"
+                     class="prism-color-picker"
+                     data-target="ps_status_<%= status.id %>">
+              <input type="text" id="ps_status_<%= status.id %>"
+                     name="prism_settings[status_colors][<%= status.id %>]"
+                     value="<%= color_val %>" class="prism-color-hex" maxlength="7" size="8"
+                     placeholder="<%= suggested %>">
+            </span>
+          </td>
+          <td class="prism-css-var"><code>--prism-status-<%= status.id %></code></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+
+  <!-- ── Section: Advanced ───────────────────────────────── -->
+  <h3 class="prism-section-title"><%= l(:label_prism_advanced) %></h3>
+
+  <p>
+    <label><%= l(:label_prism_use_lucide_icons) %></label>
+    <%= check_box_tag 'prism_settings[use_lucide_icons]', '1', ps['use_lucide_icons'] == '1' %>
+    <em class="info"><%= l(:label_prism_use_lucide_icons_hint) %></em>
+  </p>
+
+  <p style="align-items: flex-start;">
+    <label style="padding-top: 4px;"><%= l(:label_prism_custom_css) %></label>
+    <textarea name="prism_settings[custom_css]" class="prism-custom-css-input" rows="10"
+              placeholder="/* Custom CSS — use --prism-* variables for best results */"><%=
+      ps['custom_css']
+    %></textarea>
+    <em class="info"><%= l(:label_prism_custom_css_hint) %></em>
+  </p>
+
+</div>

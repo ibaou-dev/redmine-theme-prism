@@ -488,6 +488,18 @@
 
   .flyout-is-active #main { cursor: pointer; }
 
+  /* Dim overlay — covers main content when flyout is open */
+  #main { position: relative; }
+
+  html.flyout-is-active #main::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 99;
+    pointer-events: none;  /* clicks pass through to #main for close-on-tap */
+  }
+
   /* Admin menu */
   #admin-menu { padding-left: 0; }
   #admin-menu li { padding-bottom: 0; }

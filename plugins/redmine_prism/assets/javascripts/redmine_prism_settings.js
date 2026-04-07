@@ -47,12 +47,26 @@
   }
 
   // ── Color preview bar ─────────────────────────────────────
+  // Map hex input IDs → preview swatch IDs
   var previewMap = {
-    'settings_primary_color': 'preview-primary',
-    'settings_accent_color':  'preview-accent',
-    'settings_surface_color': 'preview-surface',
-    'settings_bg_color':      'preview-bg',
-    'settings_text_color':    'preview-text'
+    'ps_primary_color':    'preview-ps_primary_color',
+    'ps_accent_color':     'preview-ps_accent_color',
+    'ps_surface_color':    'preview-ps_surface_color',
+    'ps_header_bg_color':  'preview-ps_header_bg_color',
+    'ps_bg_color':         'preview-ps_bg_color',
+    'ps_text_color':       'preview-ps_text_color',
+    'ps_border_color':     'preview-ps_border_color'
+  };
+
+  // Default placeholder colors for reset
+  var defaultColors = {
+    'ps_primary_color':   '#1a1f36',
+    'ps_accent_color':    '#4c6ef5',
+    'ps_surface_color':   '#ffffff',
+    'ps_header_bg_color': '#ffffff',
+    'ps_bg_color':        '#f1f3f5',
+    'ps_text_color':      '#1e293b',
+    'ps_border_color':    '#e2e8f0'
   };
 
   function updatePreview(inputId, color) {
@@ -60,6 +74,45 @@
     if (!swatchId) return;
     var el = document.getElementById(swatchId);
     if (el) el.style.background = color;
+  }
+
+  // ── Reset colors to defaults ──────────────────────────────
+  function initResetButton() {
+    var btn = document.querySelector('[data-action="reset-colors"]');
+    if (!btn) return;
+
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      Object.keys(defaultColors).forEach(function (id) {
+        var hexInput = document.getElementById(id);
+        if (!hexInput) return;
+        hexInput.value = '';           // empty = use theme default
+        // Reset picker to default visual
+        var picker = hexInput.previousElementSibling;
+        if (picker && picker.type === 'color') picker.value = defaultColors[id];
+        // Reset preview swatch
+        var swatchId = previewMap[id];
+        if (swatchId) {
+          var swatch = document.getElementById(swatchId);
+          if (swatch) swatch.style.background = defaultColors[id];
+        }
+      });
+    });
+  }
+
+  // ── Dark mode strategy toggle ─────────────────────────────
+  function initDarkStrategyToggle() {
+    var sel = document.getElementById('prism_dark_strategy');
+    var box = document.getElementById('prism-dark-manual-colors');
+    if (!sel || !box) return;
+
+    sel.addEventListener('change', function () {
+      if (sel.value === 'manual') {
+        box.classList.remove('prism-hidden');
+      } else {
+        box.classList.add('prism-hidden');
+      }
+    });
   }
 
   // ── Tab switching ─────────────────────────────────────────
@@ -87,11 +140,9 @@
   }
 
   function activateTab(activeTab, allTabs, allPanels) {
-    // Deactivate all
     allTabs.forEach(function (t) { t.classList.remove('active'); });
     allPanels.forEach(function (p) { p.classList.remove('active'); });
 
-    // Activate selected
     activeTab.classList.add('active');
     var panelId = 'prism-tab-' + activeTab.dataset.tab;
     var panel   = document.getElementById(panelId);
@@ -108,11 +159,11 @@
       bindColorField(picker, hexInput);
     });
 
-    // Tabs
+    initResetButton();
+    initDarkStrategyToggle();
     initTabs();
   }
 
-  // Run after DOM is ready
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
   } else {

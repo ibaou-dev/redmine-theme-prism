@@ -16,16 +16,17 @@
 
     /* — Brand — */
     --prism-primary: #1a1f36;
-    --prism-primary-light: #2d3250;
-    --prism-primary-hover: #3a3f5c;
+    --prism-primary-light: color-mix(in srgb, var(--prism-primary) 75%, white);
+    --prism-primary-hover: color-mix(in srgb, var(--prism-primary) 82%, white);
     --prism-accent: #4c6ef5;
-    --prism-accent-hover: #3b5bdb;
-    --prism-accent-light: #edf2ff;
+    --prism-accent-hover: color-mix(in srgb, var(--prism-accent) 85%, black);
+    --prism-accent-light: color-mix(in srgb, var(--prism-accent) 12%, white);
 
     /* — Surfaces — */
     --prism-surface: #ffffff;
     --prism-bg: #f1f3f5;
     --prism-bg-alt: #f8f9fa;
+    --prism-header-bg: var(--prism-surface);    /* independently configurable */
 
     /* — Borders — */
     --prism-border: #e2e8f0;
@@ -94,11 +95,8 @@
 
     /* — Brand — */
     --prism-primary: #0d1117;
-    --prism-primary-light: #161b22;
-    --prism-primary-hover: #21262d;
+    /* primary-light, primary-hover, accent-hover, accent-light auto-derived via color-mix() */
     --prism-accent: #79c0ff;
-    --prism-accent-hover: #a5d6ff;
-    --prism-accent-light: #1c2a3a;
 
     /* — Surfaces — */
     --prism-surface: #1c1f26;
@@ -142,13 +140,57 @@
     --prism-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.7);
 }
 
+/* ==========================================================
+   1c. LEGACY TOKEN ALIASES — Maps --em-* tokens (ibaou-modern theme)
+   to --prism-* equivalents so companion plugins (kanban, etc.) work
+   without modification. Dark mode flows through automatically since
+   --prism-* vars are already overridden in [data-theme="dark"].
+   ========================================================== */
+:root,
+[data-theme="dark"] {
+    --em-accent:          var(--prism-accent);
+    --em-accent-light:    var(--prism-accent-light);
+    --em-accent-hover:    var(--prism-accent-hover);
+    --em-bg:              var(--prism-bg);
+    --em-bg-alt:          var(--prism-bg-alt);
+    --em-border:          var(--prism-border);
+    --em-border-light:    var(--prism-border-light);
+    --em-error:           var(--prism-error);
+    --em-font:            var(--prism-font);
+    --em-font-mono:       var(--prism-font-mono);
+    --em-highlight-bg:    var(--prism-highlight-bg);
+    --em-primary:         var(--prism-primary);
+    --em-primary-light:   var(--prism-primary-light);
+    --em-primary-hover:   var(--prism-primary-hover);
+    --em-radius:          var(--prism-radius);
+    --em-radius-sm:       var(--prism-radius-sm);
+    --em-radius-xs:       var(--prism-radius-xs);
+    --em-shadow-lg:       var(--prism-shadow-lg);
+    --em-shadow-md:       var(--prism-shadow-md);
+    --em-shadow-sm:       var(--prism-shadow-sm);
+    --em-shadow-xs:       var(--prism-shadow-xs);
+    --em-space-lg:        var(--prism-space-lg);
+    --em-space-md:        var(--prism-space-md);
+    --em-space-sm:        var(--prism-space-sm);
+    --em-space-xs:        var(--prism-space-xs);
+    --em-success:         var(--prism-success);
+    --em-surface:         var(--prism-surface);
+    --em-text:            var(--prism-text);
+    --em-text-muted:      var(--prism-text-muted);
+    --em-text-secondary:  var(--prism-text-secondary);
+    --em-text-on-dark:    var(--prism-text-on-dark);
+    --em-text-on-dark-h:  var(--prism-text-on-dark-h);
+    --em-transition:      var(--prism-transition);
+    --em-warning:         var(--prism-warning);
+}
+
 
 /* ==========================================================
    2. GLOBAL TYPOGRAPHY & RESETS
    ========================================================== */
 body {
     font-family: var(--prism-font) !important;
-    font-size: 0.875rem;
+    font-size: var(--prism-font-size-base, 0.875rem);
     color: var(--prism-text);
     background-color: var(--prism-bg);
     -webkit-font-smoothing: antialiased;
@@ -405,7 +447,7 @@ html, body {
    5. HEADER — Project title + Quick search
    ========================================================== */
 #header {
-    background: var(--prism-surface);
+    background: var(--prism-header-bg, var(--prism-surface));
     color: var(--prism-text);
     padding: 12px var(--prism-space-lg) 0;
     position: relative;
@@ -809,16 +851,18 @@ html.prism-sidebar-left #main {
     flex-direction: row-reverse;
 }
 
-/* When sidebar is on the left, the expand button should anchor to left edge */
+/* When sidebar is on LEFT and collapsed: button stays on RIGHT edge
+   (avoids obstructing left-side navigation/main content) */
 html.prism-sidebar-left #main.collapsedsidebar #sidebar-switch-panel {
-    right: auto;
-    left: 0;
+    right: 0;
+    left: auto;
 }
 
 html.prism-sidebar-left #main.collapsedsidebar #sidebar-switch-button {
-    border-radius: 0 var(--prism-radius-sm) var(--prism-radius-sm) 0;
-    border-right: 1px solid var(--prism-border-light);
-    border-left: none;
+    /* Same right-anchored pill shape regardless of sidebar position */
+    border-radius: var(--prism-radius-sm) 0 0 var(--prism-radius-sm);
+    border-right: none;
+    border-left: 1px solid var(--prism-border-light);
 }
 
 /* ==========================================================
@@ -986,23 +1030,51 @@ tr.group span.totals {
 
 /* Priority: left inset shadow (works with border-collapse) */
 table.list.issues tr {
-    box-shadow: inset 3px 0 0 var(--prism-priority-color, transparent);
+    box-shadow: inset 4px 0 0 var(--prism-priority-color, transparent);
 }
 
-/* Tracker column: coloured text when tracker color is configured */
+/* Tracker column: small coloured dot before text, not colored text */
 table.list.issues td.tracker {
-    color: var(--prism-tracker-color, inherit);
     font-weight: 600;
 }
-
-/* Status column: coloured text when status color is configured */
-table.list.issues td.status {
-    color: var(--prism-status-color, inherit);
+table.list.issues td.tracker::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--prism-tracker-color, transparent);
+    margin-right: 6px;
+    vertical-align: middle;
+    flex-shrink: 0;
+    /* Only show dot when a tracker color is actually configured */
+    opacity: var(--prism-tracker-color-set, 0);
 }
 
-/* Issue detail view: priority indicator strip at top */
+/* Status column: subtle pill with left-accent border — no text coloring */
+table.list.issues td.status span,
+table.list.issues td.status a {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: var(--prism-radius-xs);
+    border-left: 3px solid var(--prism-status-color, transparent);
+    background-color: color-mix(in srgb, var(--prism-status-color, var(--prism-bg)) 10%, transparent);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+}
+
+/* Issue detail view: left border accent tied to priority */
 div.issue {
-    border-left: 4px solid var(--prism-priority-color, var(--prism-border));
+    border-left: 5px solid var(--prism-priority-color, var(--prism-border));
+    padding-left: 12px;
+}
+
+/* Show tracker dot only when color is set (via JS-enhanced class or direct attr check) */
+.tracker-1::before, .tracker-2::before, .tracker-3::before,
+.tracker-4::before, .tracker-5::before, .tracker-6::before,
+.tracker-7::before, .tracker-8::before, .tracker-9::before,
+.tracker-10::before {
+    opacity: 1; /* always show; transparent color = invisible dot */
 }
 
 /* ==========================================================
@@ -1012,7 +1084,7 @@ div.issue {
 html.prism-compact table.list td,
 html.prism-compact table.list th {
     padding: 5px 10px;
-    font-size: calc(var(--prism-font-size-base) - 1px);
+    font-size: calc(var(--prism-font-size-base, 0.875rem) - 0.0625rem);
 }
 
 html.prism-compact .sidebar .sidebar-content,
