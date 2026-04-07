@@ -246,3 +246,93 @@ For detailed patterns, read these as needed:
 | Controllers, auth, views | `references/controllers-and-views.md` |
 | Testing with Redmine fixtures | `references/testing.md` |
 | Assets (Propshaft), i18n | `references/assets-and-i18n.md` |
+
+---
+
+## Scaffolding a New Plugin
+
+When a developer asks to create or scaffold a new plugin, follow this workflow:
+
+### Required Information (prompt if not provided)
+
+1. **Plugin name** — snake_case, must start with `redmine_` (e.g. `redmine_my_feature`)
+2. **Display name** — human-readable (e.g. "My Feature")
+3. **Author** — name and URL
+4. **Description** — one sentence
+5. **Minimum Redmine version** — default to `REDMINE_VERSION` from `.env`
+6. **Features needed** (yes/no for each):
+   - Project module with permissions?
+   - Admin/settings page?
+   - Database model with migration?
+   - Project menu item?
+   - Admin menu item?
+   - Custom routes/controllers?
+
+### Generated Structure
+
+```
+plugins/<plugin_name>/
+├── init.rb                          # Plugin registration (Redmine::Plugin.register)
+├── README.rdoc                      # Plugin documentation
+├── app/
+│   ├── controllers/                 # Controllers (if requested)
+│   ├── models/                      # ActiveRecord models (if requested)
+│   └── views/                       # ERB templates (if requested)
+├── config/
+│   ├── locales/
+│   │   └── en.yml                   # English translations
+│   └── routes.rb                    # Routes (if controllers requested)
+├── db/
+│   └── migrate/                     # Migrations (if model requested)
+├── lib/
+│   └── <plugin_name>/
+│       ├── hooks/
+│       │   └── view_hooks.rb        # ViewListener stub
+│       └── patches/                 # Module patches stub
+└── test/
+    └── test_helper.rb               # Test setup
+```
+
+### init.rb Template
+
+```ruby
+Redmine::Plugin.register :<plugin_name> do
+  name        '<Display Name>'
+  author      '<Author>'
+  author_url  '<URL>'
+  description '<Description>'
+  version     '0.1.0'
+
+  requires_redmine version_or_higher: '<REDMINE_VERSION>'
+
+  # Project module (if requested):
+  project_module :<plugin_name> do
+    permission :view_<plugin_name>, { <controller>: [:index, :show] }
+  end
+
+  # Settings (if requested):
+  settings default: {}, partial: 'settings/<plugin_name>'
+
+  # Menus (examples):
+  # menu :project_menu, :<plugin_name>, { controller: '...', action: 'index' },
+  #       caption: '<Display Name>', after: :activity, param: :project_id
+  # menu :admin_menu, :<plugin_name>_admin, { controller: '...', action: 'index' },
+  #       caption: '<Display Name>'
+end
+```
+
+### Post-Scaffold Steps
+
+After generating the files, always tell the developer:
+1. `make restart` — to load the new plugin
+2. `make migrate` — if migrations were created
+3. Visit `http://localhost:${REDMINE_PORT:-4000}/admin/plugins` to verify registration
+
+### Quick Scaffold
+
+For non-interactive scaffolding, the shell script is available:
+```bash
+bash scripts/scaffold-plugin.sh redmine_my_plugin
+# or interactively:
+make scaffold-plugin
+```

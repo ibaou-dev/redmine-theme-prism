@@ -18,3 +18,7 @@ tmp/
 worktrees/
 .image-analysis
 .screenshots
+# Agent notes (may contain credentials, never commit)
+.agents/notes/
+# Ruby LSP cache
+.ruby-lsp/

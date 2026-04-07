@@ -1,5 +1,6 @@
 Rails.application.configure do
-  config.hosts << "redmine.int.sumsol.gr"
+  # Allow requests via Traefik reverse proxy (set TRAEFIK_HOST in .env).
+  config.hosts << ENV["TRAEFIK_HOST"] if ENV["TRAEFIK_HOST"].present?
   config.hosts << "redmine:3000"
   config.hosts << "www.example.com" if Rails.env.test?
 end

@@ -16,12 +16,21 @@ echo "========================================"
 echo ""
 echo "Checking dependencies..."
 MISSING=()
-for cmd in docker git make node npx; do
+for cmd in docker git make; do
   if command -v "$cmd" &>/dev/null; then
     echo "  [ok] $cmd"
   else
     echo "  [missing] $cmd"
     MISSING+=("$cmd")
+  fi
+done
+
+# node/npx are optional (only needed for e2e tests)
+for cmd in node npx; do
+  if command -v "$cmd" &>/dev/null; then
+    echo "  [ok] $cmd"
+  else
+    echo "  [optional] $cmd (only needed for e2e tests)"
   fi
 done
 
@@ -47,6 +56,12 @@ if [ ! -f .env ]; then
   echo "  → Review .env and adjust COMPOSE_PROJECT_NAME and ports if needed."
 else
   echo ".env already exists — skipping (delete it to reset)"
+fi
+
+# ── 2b. Bootstrap .claude/settings.local.json ────────────────────────────────
+if [ ! -f .claude/settings.local.json ]; then
+  cp .claude/settings.local.json.example .claude/settings.local.json
+  echo "Created .claude/settings.local.json from example"
 fi
 
 # Load .env for use in this script
