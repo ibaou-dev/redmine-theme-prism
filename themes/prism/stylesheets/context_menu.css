@@ -1,13 +1,13 @@
 /**
- * Redmine - project management software
- * Copyright (C) 2006-  Jean-Philippe Lang
- * This code is released under the GNU General Public License.
+ * PRISM — Context Menu Override
+ * Uses CSS variables for full dark-mode compatibility.
  */
 
 #context-menu {
   position: absolute;
   z-index: 40;
   font-size: 0.9em;
+  font-family: var(--prism-font);
 }
 
 #context-menu ul,
@@ -19,38 +19,39 @@
 }
 
 #context-menu ul {
-  width: 150px;
-  border: 1px solid #ccc;
-  background: white;
+  width: 160px;
+  border: 1px solid var(--prism-border);
+  background: var(--prism-surface);
   list-style: none;
-  padding: 2px;
-  border-radius: 2px;
+  padding: 4px;
+  border-radius: var(--prism-radius-sm);
+  box-shadow: var(--prism-shadow-md);
 }
 
 #context-menu li {
   position: relative;
   padding: 1px;
   z-index: 39;
-  border: 1px solid white;
+  border: 1px solid transparent;
   display: flex;
+  border-radius: var(--prism-radius-xs);
 }
 
 #context-menu li.folder ul {
   position: absolute;
   left: 168px;
-  /* IE6 */
   top: -2px;
   max-height: 300px;
   overflow: hidden;
   overflow-y: auto;
 }
 
-#context-menu li.folder>ul {
+#context-menu li.folder > ul {
   left: 148px;
 }
 
-#context-menu.reverse-y li.folder>ul,
-#context-menu li.folder.up>ul {
+#context-menu.reverse-y li.folder > ul,
+#context-menu li.folder.up > ul {
   top: auto;
   bottom: 0;
 }
@@ -58,14 +59,13 @@
 #context-menu.reverse-x li.folder ul {
   left: auto;
   right: 168px;
-  /* IE6 */
 }
 
-#context-menu.reverse-x li.folder>ul {
+#context-menu.reverse-x li.folder > ul {
   right: 148px;
 }
 
-#context-menu.reverse-y li.folder.down>ul {
+#context-menu.reverse-y li.folder.down > ul {
   position: absolute;
   top: -2px;
   bottom: auto;
@@ -76,16 +76,18 @@
 
 #context-menu a {
   text-decoration: none !important;
-  padding: 2px 8px;
+  padding: 5px 10px;
+  color: var(--prism-text);
+  font-size: 0.8125rem;
 }
 
-#context-menu li>a {
+#context-menu li > a {
   flex-grow: 1;
 }
 
 #context-menu a.disabled,
 #context-menu a.disabled:hover {
-  color: #aaa;
+  color: var(--prism-text-muted);
 }
 
 #context-menu li a.submenu:not(:has(+ span)) {
@@ -98,13 +100,13 @@
 }
 
 #context-menu li:hover {
-  border: 1px solid #628db6;
-  background-color: #eef5fd;
-  border-radius: 3px;
+  border: 1px solid var(--prism-accent);
+  background-color: var(--prism-accent-light);
+  border-radius: var(--prism-radius-xs);
 }
 
 #context-menu a:hover {
-  color: #2A5685;
+  color: var(--prism-accent);
 }
 
 #context-menu li.folder ul li a:not(.icon) {
@@ -125,34 +127,36 @@
   display: block;
 }
 
-/* selected element */
+/* Selected element */
 .context-menu-selection {
-  background-color: var(--em-accent) !important;
-  color: #f8f8f8 !important;
+  background-color: var(--prism-accent) !important;
+  color: white !important;
+  border-radius: var(--prism-radius-xs);
 }
 
 .context-menu-selection a,
 .context-menu-selection a:hover {
-  color: #f8f8f8 !important;
+  color: white !important;
 }
 
 .context-menu-selection:hover {
-  background-color: var(--em-accent) !important;
-  color: #f8f8f8 !important;
+  background-color: var(--prism-accent) !important;
+  color: white !important;
 }
 
 .context-menu-selection svg.icon-svg {
-  stroke: #fff !important;
+  stroke: white !important;
 }
 
+/* Gantt chart context menu selection */
 div#gantt_area .context-menu-selection {
-  background-color: rgba(80, 122, 170, 0.48) !important;
+  background-color: rgba(76, 110, 245, 0.4) !important;
 }
 
 div#gantt_area .context-menu-selection:hover {
-  background-color: rgba(80, 122, 170, 0.48) !important;
+  background-color: rgba(76, 110, 245, 0.4) !important;
 }
 
 div#gantt_area .context-menu-selection a {
-  color: #169 !important;
+  color: var(--prism-accent) !important;
 }
