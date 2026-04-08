@@ -60,7 +60,8 @@ Redmine::Plugin.register :redmine_prism do
 
     # ── Advanced ──
     'custom_css'             => ''
-  }, partial: 'settings/redmine_prism_settings'
+  }
+  # No partial: — settings UI is at /settings?tab=prism_theme (via SettingsHelperPatch)
 end
 
 require_relative 'lib/redmine_prism/hooks'

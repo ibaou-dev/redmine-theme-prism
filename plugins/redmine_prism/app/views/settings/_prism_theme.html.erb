@@ -1,15 +1,15 @@
-<%# Prism Theme settings — rendered inside /settings?tab=prism_theme
-    Submitted via SettingsControllerPatch which intercepts params[:prism_settings].
-    The outer form is Redmine's standard settings form (action: settings_path, PUT).
-    We post our own fields within it under the prism_settings[...] namespace. %>
+<%# Prism Theme settings — rendered as a tab inside /settings?tab=prism_theme.
+    Each Redmine settings tab partial owns its own form (see _general.html.erb pattern).
+    SettingsControllerPatch intercepts params[:prism_settings] on POST. %>
 
+<%= javascript_include_tag 'redmine_prism_settings', plugin: 'redmine_prism' %>
+<%= stylesheet_link_tag    'redmine_prism_settings', plugin: 'redmine_prism' %>
+
+<%= form_tag({action: 'edit'}) do %>
 <% ps = Setting.plugin_redmine_prism %>
 <% priority_colors = ps['priority_colors'] || {} %>
 <% tracker_colors  = ps['tracker_colors']  || {} %>
 <% status_colors   = ps['status_colors']   || {} %>
-
-<%= javascript_include_tag 'redmine_prism_settings', plugin: 'redmine_prism' %>
-<%= stylesheet_link_tag    'redmine_prism_settings', plugin: 'redmine_prism' %>
 
 <div id="prism-settings">
 
@@ -389,3 +389,6 @@
   </p>
 
 </div>
+
+<%= submit_tag l(:button_save) %>
+<% end %>
