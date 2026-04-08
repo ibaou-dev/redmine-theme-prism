@@ -50,13 +50,15 @@
     document.addEventListener('DOMContentLoaded', function () {
         initThemeToggle();       // 1. Dark mode toggle
         initSearchWidget();      // 2. Desktop search refinement
-        initHeaderLayout();      // 3. Header layout restructuring
-        initAccountDropdown();   // 4. Avatar hover dropdown
-        initViewportClasses();   // 5. Viewport detection
-        initMobileProjectJump(); // 6. Mobile project-jump overlay
-        initMobileSearch();      // 7. Mobile search bar
-        if (featureEnabled('typeahead')) initTypeaheadSelects(); // 8. Typeahead selects
-        if (featureEnabled('alerts'))    initModalAlerts();      // 9. Modal alerts
+        initAccountDropdown();   // 3. Avatar hover dropdown (before header, so wrapper exists)
+        initHeaderLayout();      // 4. Header layout + top-menu merge
+        initSidebarToggle();     // 5. Sidebar toggle icon + dynamic positioning
+        initViewportClasses();   // 6. Viewport detection
+        initMobileProjectJump(); // 7. Mobile project-jump overlay
+        initMobileSearch();      // 8. Mobile search bar
+        initIssueEditLinks();    // 9. Direct edit link on issue rows
+        if (featureEnabled('typeahead')) initTypeaheadSelects(); // 10. Typeahead selects
+        if (featureEnabled('alerts'))    initModalAlerts();      // 11. Modal alerts
     });
 
 
@@ -207,7 +209,68 @@
         if (title) headerTop.appendChild(title);
         headerTop.appendChild(headerWidgets);
 
+        // ── Merge #top-menu into #header ──────────────────────
+        // Move the theme toggle and account dropdown into the header row,
+        // then collapse the now-empty top-menu to save vertical space.
+        var topMenu = document.getElementById('top-menu');
+        if (topMenu) {
+            var headerActions = document.createElement('div');
+            headerActions.className = 'prism-header-actions';
+
+            // Move theme toggle (created by initThemeToggle)
+            var themeToggle = topMenu.querySelector('.prism-theme-toggle');
+            if (themeToggle) headerActions.appendChild(themeToggle);
+
+            // Move #account (contains the dropdown built by initAccountDropdown)
+            var account = document.getElementById('account');
+            if (account) headerActions.appendChild(account);
+
+            headerTop.appendChild(headerActions);
+
+            // Hide the now-empty top-menu bar
+            topMenu.classList.add('prism-top-menu-merged');
+        }
+
         header.insertBefore(headerTop, header.firstChild);
+    }
+
+
+    // ─── Sidebar Toggle ─────────────────────────────────────────
+    // Replaces server-rendered chevron SVG with a sidebar-panel icon,
+    // and sets a CSS variable for the collapsed-state top offset so it
+    // stays below the (now shorter) merged header.
+
+    function initSidebarToggle() {
+        var btn = document.getElementById('sidebar-switch-button');
+        if (btn) {
+            // Replace chevron with a sidebar-panel icon
+            var panelSvg =
+                '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" ' +
+                'stroke="currentColor" stroke-width="2" stroke-linecap="round" ' +
+                'stroke-linejoin="round" aria-hidden="true">' +
+                '<rect x="3" y="3" width="18" height="18" rx="2"/>' +
+                '<line x1="9" y1="3" x2="9" y2="21"/>' +
+                '</svg>';
+            btn.innerHTML = panelSvg;
+        }
+
+        // Keep collapsed-state top offset in sync with actual header height
+        function updateToggleTop() {
+            var header = document.getElementById('header');
+            document.documentElement.style.setProperty(
+                '--prism-sidebar-toggle-top',
+                (header ? header.offsetHeight : 56) + 'px'
+            );
+        }
+
+        updateToggleTop();
+
+        // Recalculate on resize
+        var resizeTimer;
+        window.addEventListener('resize', function () {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(updateToggleTop, 100);
+        });
     }
 
 
@@ -443,6 +506,69 @@
                 closeSearch();
             }
         });
+    }
+
+
+    // ─── Issue Table: Direct Edit Links ──────────────────────────
+    // Injects a pencil icon before the three-dots context-menu button in
+    // every issue list row, giving logged-in users one-click access to
+    // the edit form without opening the context menu first.
+
+    function initIssueEditLinks() {
+        // Only for logged-in users
+        if (!document.getElementById('loggedas')) return;
+
+        // Detect Redmine root path for sub-path deployments
+        var rootPath = '';
+        var meta = document.querySelector('meta[name="relative-url-root"]');
+        if (meta) rootPath = meta.getAttribute('content') || '';
+
+        var editSvg =
+            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" ' +
+            'stroke="currentColor" stroke-width="2" stroke-linecap="round" ' +
+            'stroke-linejoin="round" aria-hidden="true">' +
+            '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>' +
+            '<path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>' +
+            '</svg>';
+
+        function addEditLinks() {
+            document.querySelectorAll('table.list.issues tr.issue').forEach(function (tr) {
+                if (tr.querySelector('.prism-edit-link')) return;  // already processed
+
+                var buttonsCell = tr.querySelector('td.buttons');
+                if (!buttonsCell) return;
+
+                var issueId = tr.id.replace('issue-', '');
+                if (!issueId || isNaN(issueId)) return;
+
+                var a = document.createElement('a');
+                a.href      = rootPath + '/issues/' + issueId + '/edit';
+                a.className = 'icon-only prism-edit-link';
+                a.title     = 'Edit';
+                a.setAttribute('aria-label', 'Edit issue #' + issueId);
+                a.innerHTML = editSvg;
+
+                var ctx = buttonsCell.querySelector('.js-contextmenu');
+                if (ctx) buttonsCell.insertBefore(a, ctx);
+                else     buttonsCell.appendChild(a);
+            });
+        }
+
+        addEditLinks();
+
+        // Re-run after AJAX updates (pagination, sort, filter)
+        var mo = new MutationObserver(function (muts) {
+            var dirty = muts.some(function (m) {
+                return Array.from(m.addedNodes).some(function (n) {
+                    return n.nodeType === 1 &&
+                        ((n.matches && n.matches('tr.issue')) ||
+                         (n.querySelector && n.querySelector('tr.issue')));
+                });
+            });
+            if (dirty) setTimeout(addEditLinks, 50);
+        });
+        var content = document.getElementById('content');
+        if (content) mo.observe(content, { childList: true, subtree: true });
     }
 
 

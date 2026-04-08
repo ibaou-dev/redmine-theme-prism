@@ -444,6 +444,92 @@ html, body {
 
 
 /* ==========================================================
+   4c. UNIFIED HEADER — top-menu collapse + header-actions
+   When theme.js merges #top-menu elements into #header, it adds
+   .prism-top-menu-merged to #top-menu and creates .prism-header-actions.
+   ========================================================== */
+
+/* Collapse the now-empty top-menu bar */
+#top-menu.prism-top-menu-merged {
+    height: 0;
+    padding: 0;
+    overflow: hidden;
+    border: none;
+    visibility: hidden;
+}
+
+/* Actions container (theme-toggle + account) inside the header row */
+.prism-header-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--prism-space-sm);
+    margin-left: var(--prism-space-md);
+    flex-shrink: 0;
+}
+
+/* Re-colour for light header background */
+.prism-header-actions .prism-theme-toggle {
+    color: var(--prism-text-secondary);
+    border-color: var(--prism-border);
+    background: transparent;
+}
+.prism-header-actions .prism-theme-toggle:hover {
+    color: var(--prism-text);
+    background: var(--prism-bg-alt);
+    border-color: var(--prism-border);
+}
+
+/* Account trigger: switch from on-dark to on-light colours */
+.prism-header-actions .prism-account-trigger {
+    color: var(--prism-text);
+    border-color: transparent;
+}
+.prism-header-actions .prism-account-trigger:hover {
+    background: var(--prism-bg-alt);
+    border-color: var(--prism-border);
+}
+
+/* Avatar initials: keep accent colour */
+.prism-header-actions .prism-avatar-circle {
+    background: var(--prism-accent);
+}
+
+/* Account name text: use normal text colour */
+.prism-header-actions .prism-account-name {
+    color: var(--prism-text);
+}
+
+/* Not-logged-in login/register links: switch from on-dark to accent */
+.prism-header-actions #account.prism-not-logged-in a {
+    color: var(--prism-accent);
+    border-color: var(--prism-border);
+    background: transparent;
+}
+.prism-header-actions #account.prism-not-logged-in a:hover {
+    background: var(--prism-accent);
+    color: #fff;
+    border-color: var(--prism-accent);
+}
+
+/* Mobile: header goes dark, switch back to on-dark colours */
+@media screen and (max-width: 899px) {
+    .prism-header-actions .prism-theme-toggle {
+        color: var(--prism-text-on-dark);
+        border-color: rgba(255, 255, 255, 0.15);
+    }
+    .prism-header-actions .prism-account-trigger {
+        color: var(--prism-text-on-dark);
+    }
+    .prism-header-actions .prism-account-name {
+        color: var(--prism-text-on-dark-h);
+    }
+    .prism-header-actions #account.prism-not-logged-in a {
+        color: var(--prism-text-on-dark-h);
+    }
+}
+
+
+/* ==========================================================
    5. HEADER — Project title + Quick search
    ========================================================== */
 #header {
@@ -779,8 +865,8 @@ body.action-login #content {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 26px;
-    height: 26px;
+    width: 32px;
+    height: 32px;
     background: var(--prism-bg-alt);
     border: 1px solid var(--prism-border-light);
     border-radius: var(--prism-radius-xs);
@@ -830,7 +916,8 @@ body.action-login #content {
 #main.collapsedsidebar #sidebar-switch-panel {
     position: fixed;
     right: 0;
-    top: 96px; /* below top-menu (40px) + header (56px) */
+    /* JS sets --prism-sidebar-toggle-top based on actual header height */
+    top: var(--prism-sidebar-toggle-top, 56px);
     z-index: 200;
     overflow: visible;
     padding: 0;
@@ -840,8 +927,8 @@ body.action-login #content {
 #main.collapsedsidebar #sidebar-switch-button {
     border-radius: var(--prism-radius-sm) 0 0 var(--prism-radius-sm);
     border-right: none;
-    width: 28px;
-    height: 32px;
+    width: 36px;
+    height: 40px;
     box-shadow: var(--prism-shadow-sm);
 }
 
@@ -1033,9 +1120,54 @@ tr.group span.totals {
    These cascade to all child elements via normal inheritance.
    ========================================================== */
 
-/* Priority: left inset shadow (works with border-collapse) */
+/* Priority: thin left accent as row-level hint (visible when priority column absent) */
 table.list.issues tr {
-    box-shadow: inset 4px 0 0 var(--prism-priority-color, transparent);
+    border-left: 3px solid var(--prism-priority-color, transparent);
+}
+
+/* Priority pill badge in td.priority cell */
+table.list.issues td.priority span,
+table.list.issues td.priority a {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
+    background-color: color-mix(in srgb, var(--prism-priority-color, var(--prism-bg)) 15%, transparent);
+    color: var(--prism-priority-color, var(--prism-text));
+    border: 1px solid color-mix(in srgb, var(--prism-priority-color, transparent) 30%, transparent);
+    text-decoration: none;
+}
+
+/* High/critical priorities — solid fill, white text for maximum visibility */
+table.list.issues tr.priority-highest td.priority span,
+table.list.issues tr.priority-highest td.priority a,
+table.list.issues tr.priority-high2 td.priority span,
+table.list.issues tr.priority-high2 td.priority a {
+    background-color: var(--prism-priority-color);
+    color: #fff;
+    border-color: transparent;
+}
+
+/* Default/normal priority — very subtle tint */
+table.list.issues tr.priority-default td.priority span,
+table.list.issues tr.priority-default td.priority a {
+    background-color: color-mix(in srgb, var(--prism-priority-color, var(--prism-text-muted)) 12%, var(--prism-bg));
+    color: var(--prism-text-secondary);
+    border-color: var(--prism-border-light);
+}
+
+/* Low priorities — barely-there tint */
+table.list.issues tr.priority-lowest td.priority span,
+table.list.issues tr.priority-lowest td.priority a,
+table.list.issues tr.priority-low2 td.priority span,
+table.list.issues tr.priority-low2 td.priority a,
+table.list.issues tr.priority-low3 td.priority span,
+table.list.issues tr.priority-low3 td.priority a {
+    background-color: color-mix(in srgb, var(--prism-priority-color, var(--prism-text-muted)) 10%, transparent);
+    color: var(--prism-priority-color, var(--prism-text-muted));
 }
 
 /* Tracker column: small coloured dot before text, not colored text */
@@ -1056,16 +1188,19 @@ table.list.issues td.tracker::before {
     opacity: var(--prism-tracker-color-set, 0);
 }
 
-/* Status column: subtle pill with left-accent border — no text coloring */
+/* Status column: full pill badge */
 table.list.issues td.status span,
 table.list.issues td.status a {
     display: inline-block;
-    padding: 1px 7px;
-    border-radius: var(--prism-radius-xs);
-    border-left: 3px solid var(--prism-status-color, transparent);
-    background-color: color-mix(in srgb, var(--prism-status-color, var(--prism-bg)) 10%, transparent);
-    font-size: 0.8125rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--prism-status-color, transparent) 30%, transparent);
+    background-color: color-mix(in srgb, var(--prism-status-color, var(--prism-bg)) 15%, transparent);
+    color: color-mix(in srgb, var(--prism-status-color, var(--prism-text)) 80%, var(--prism-text));
+    font-size: 0.75rem;
+    font-weight: 500;
     line-height: 1.6;
+    text-decoration: none;
 }
 
 /* Issue detail view: left border accent tied to priority */
@@ -2338,6 +2473,45 @@ div.thumbnail {
 /* Dark mode — deeper list shadow */
 [data-theme="dark"] .prism-ta-list {
     box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+
+
+/* ==========================================================
+   PRISM ISSUE EDIT SHORTCUT (theme.js driven)
+   ========================================================== */
+
+/* Direct edit pencil icon injected before the context-menu button */
+.prism-edit-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: var(--prism-radius-xs);
+    color: var(--prism-text-muted);
+    transition: color var(--prism-transition), background var(--prism-transition);
+    vertical-align: middle;
+    margin-right: 2px;
+    flex-shrink: 0;
+}
+
+.prism-edit-link:hover {
+    color: var(--prism-accent);
+    background: var(--prism-accent-light);
+    text-decoration: none;
+}
+
+.prism-edit-link svg {
+    stroke: currentColor;
+}
+
+/* Buttons cell: prevent wrapping when both icons are visible */
+table.list.issues td.buttons {
+    white-space: nowrap;
+}
+
+@media print {
+    .prism-edit-link { display: none !important; }
 }
 
 
