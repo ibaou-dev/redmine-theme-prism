@@ -64,17 +64,15 @@ Redmine::Plugin.register :redmine_prism do
 end
 
 require_relative 'lib/redmine_prism/hooks'
+require_relative 'lib/redmine_prism/patches/my_controller_patch'
+require_relative 'lib/redmine_prism/patches/settings_helper_patch'
+require_relative 'lib/redmine_prism/patches/settings_controller_patch'
 
-Rails.application.config.to_prepare do
-  require_dependency 'redmine_prism/patches/my_controller_patch'
-  MyController.prepend RedminePrism::Patches::MyControllerPatch \
-    unless MyController.ancestors.include?(RedminePrism::Patches::MyControllerPatch)
+MyController.prepend RedminePrism::Patches::MyControllerPatch \
+  unless MyController.ancestors.include?(RedminePrism::Patches::MyControllerPatch)
 
-  require_dependency 'redmine_prism/patches/settings_helper_patch'
-  SettingsHelper.prepend RedminePrism::Patches::SettingsHelperPatch \
-    unless SettingsHelper.ancestors.include?(RedminePrism::Patches::SettingsHelperPatch)
+SettingsHelper.prepend RedminePrism::Patches::SettingsHelperPatch \
+  unless SettingsHelper.ancestors.include?(RedminePrism::Patches::SettingsHelperPatch)
 
-  require_dependency 'redmine_prism/patches/settings_controller_patch'
-  SettingsController.prepend RedminePrism::Patches::SettingsControllerPatch \
-    unless SettingsController.ancestors.include?(RedminePrism::Patches::SettingsControllerPatch)
-end
+SettingsController.prepend RedminePrism::Patches::SettingsControllerPatch \
+  unless SettingsController.ancestors.include?(RedminePrism::Patches::SettingsControllerPatch)
