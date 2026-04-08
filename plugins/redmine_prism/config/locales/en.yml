@@ -76,6 +76,10 @@ en:
   label_prism_color: Color
   label_prism_css_var: CSS Variable
 
+  # Preset export/import
+  label_prism_export_settings: Export settings
+  label_prism_import_settings: Import settings
+
   # Advanced
   label_prism_custom_css: Custom CSS
   label_prism_custom_css_hint: "Raw CSS injected into every page. Use CSS custom properties (--prism-*) for best results."

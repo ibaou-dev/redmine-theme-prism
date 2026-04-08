@@ -24,6 +24,7 @@
       <input type="text"  id="ps_primary_color" name="prism_settings[primary_color]"
              value="<%= ps['primary_color'] %>" class="prism-color-hex" maxlength="7" size="8"
              placeholder="#1a1f36">
+      <span class="prism-contrast-badge" id="contrast-ps_primary_color"></span>
     </span>
     <em class="info"><%= l(:label_prism_primary_color_hint) %></em>
   </p>
@@ -36,6 +37,7 @@
       <input type="text"  id="ps_accent_color" name="prism_settings[accent_color]"
              value="<%= ps['accent_color'] %>" class="prism-color-hex" maxlength="7" size="8"
              placeholder="#4c6ef5">
+      <span class="prism-contrast-badge" id="contrast-ps_accent_color"></span>
     </span>
   </p>
 
@@ -47,6 +49,7 @@
       <input type="text"  id="ps_surface_color" name="prism_settings[surface_color]"
              value="<%= ps['surface_color'] %>" class="prism-color-hex" maxlength="7" size="8"
              placeholder="#ffffff">
+      <span class="prism-contrast-badge" id="contrast-ps_surface_color"></span>
     </span>
     <em class="info"><%= l(:label_prism_surface_color_hint) %></em>
   </p>
@@ -71,6 +74,7 @@
       <input type="text"  id="ps_bg_color" name="prism_settings[bg_color]"
              value="<%= ps['bg_color'] %>" class="prism-color-hex" maxlength="7" size="8"
              placeholder="#f1f3f5">
+      <span class="prism-contrast-badge" id="contrast-ps_bg_color"></span>
     </span>
     <em class="info"><%= l(:label_prism_bg_color_hint) %></em>
   </p>
@@ -388,6 +392,18 @@
     <em class="info"><%= l(:label_prism_custom_css_hint) %></em>
   </p>
 
+</div>
+
+<!-- ── Preset Export / Import ──────────────────────────────── -->
+<div class="prism-preset-controls">
+  <button type="button" id="prism-export-btn" class="prism-preset-btn">
+    &#8659; <%= l(:label_prism_export_settings) %>
+  </button>
+  <button type="button" id="prism-import-btn" class="prism-preset-btn">
+    &#8657; <%= l(:label_prism_import_settings) %>
+  </button>
+  <input type="file" id="prism-import-file" accept=".json" style="display:none">
+  <span id="prism-import-status" class="prism-import-status"></span>
 </div>
 
 <%= submit_tag l(:button_save) %>

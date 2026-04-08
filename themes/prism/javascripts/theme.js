@@ -2,16 +2,13 @@
    PRISM — Theme JavaScript
    Dark mode toggle, avatar dropdown & smooth UX enhancements
    Theme: prism | Companion plugin: redmine_prism
-   Version: 0.1.0
+   Version: 0.2.0
    ============================================================ */
 
 (function () {
     'use strict';
 
     // ─── Dark Mode: run immediately to avoid FOUC ───────────────
-    // This block runs synchronously before DOMContentLoaded so the
-    // correct data-theme is set before the browser first renders.
-
     var THEME_KEY = 'prism-theme'; // stored values: 'light' | 'dark' | 'auto'
 
     function getStoredTheme() {
@@ -22,7 +19,6 @@
     function resolveTheme(mode) {
         if (mode === 'dark') return 'dark';
         if (mode === 'light') return 'light';
-        // 'auto' — respect OS preference
         return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
             ? 'dark' : 'light';
     }
@@ -31,10 +27,9 @@
         document.documentElement.setAttribute('data-theme', resolveTheme(mode));
     }
 
-    // Apply immediately (before DOM is ready) to prevent flash of wrong theme
+    // Apply immediately to prevent flash of wrong theme
     applyTheme(getStoredTheme());
 
-    // ─── Listen for OS-level color scheme changes (auto mode only) ───
     if (window.matchMedia) {
         window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () {
             if (getStoredTheme() === 'auto') {
@@ -47,22 +42,13 @@
 
     // ─── DOM-dependent enhancements ─────────────────────────────
     document.addEventListener('DOMContentLoaded', function () {
-
-        // ── 1. Dark Mode Toggle Button ───────────────────────────
-        initThemeToggle();
-
-        // ── 2. Search Widget Refinement ─────────────────────────
-        initSearchWidget();
-
-        // ── 3. Header Layout Unification ────────────────────────
-        initHeaderLayout();
-
-        // ── 4. Avatar Hover Dropdown ────────────────────────────
-        initAccountDropdown();
-
-        // ── 5. Viewport detection ───────────────────────────────
-        initViewportClasses();
-
+        initThemeToggle();       // 1. Dark mode toggle
+        initSearchWidget();      // 2. Desktop search refinement
+        initHeaderLayout();      // 3. Header layout restructuring
+        initAccountDropdown();   // 4. Avatar hover dropdown
+        initViewportClasses();   // 5. Viewport detection
+        initMobileProjectJump(); // 6. Mobile project-jump overlay
+        initMobileSearch();      // 7. Mobile search bar
     });
 
 
@@ -76,10 +62,8 @@
 
     function themeSvg(resolvedTheme) {
         if (resolvedTheme === 'dark') {
-            // Moon icon
             return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
         }
-        // Sun icon
         return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
     }
 
@@ -92,7 +76,6 @@
         toggleBtn.innerHTML = themeSvg(resolved);
         toggleBtn.setAttribute('title', themeLabel(mode));
         toggleBtn.setAttribute('aria-label', themeLabel(mode));
-        // Show a tiny badge when mode is 'auto' so user knows it's system-controlled
         toggleBtn.setAttribute('data-mode', mode);
     }
 
@@ -112,10 +95,8 @@
         toggleBtn.className = 'prism-theme-toggle';
         toggleBtn.setAttribute('type', 'button');
         updateToggleButton();
-
         toggleBtn.addEventListener('click', cycleTheme);
 
-        // Insert before the first child of top-menu (to appear on the left of account)
         var account = document.getElementById('account');
         if (account) {
             topMenu.insertBefore(toggleBtn, account);
@@ -123,7 +104,6 @@
             topMenu.appendChild(toggleBtn);
         }
 
-        // Also inject toggle into the mobile flyout menu (top-menu is hidden on mobile)
         initFlyoutThemeToggle();
     }
 
@@ -136,24 +116,20 @@
         flyoutToggle.setAttribute('type', 'button');
 
         var mode = getStoredTheme();
-        var resolved = resolveTheme(mode);
-        flyoutToggle.innerHTML = themeSvg(resolved);
+        flyoutToggle.innerHTML = themeSvg(resolveTheme(mode));
         flyoutToggle.setAttribute('title', themeLabel(mode));
         flyoutToggle.setAttribute('aria-label', themeLabel(mode));
         flyoutToggle.setAttribute('data-mode', mode);
 
         flyoutToggle.addEventListener('click', function () {
             cycleTheme();
-            // Sync the flyout button state
             var m = getStoredTheme();
-            var r = resolveTheme(m);
-            flyoutToggle.innerHTML = themeSvg(r);
+            flyoutToggle.innerHTML = themeSvg(resolveTheme(m));
             flyoutToggle.setAttribute('title', themeLabel(m));
             flyoutToggle.setAttribute('aria-label', themeLabel(m));
             flyoutToggle.setAttribute('data-mode', m);
         });
 
-        // Insert after the avatar section (or at the top of flyout if no avatar)
         var avatar = flyout.querySelector('.flyout-menu__avatar');
         if (avatar && avatar.nextSibling) {
             flyout.insertBefore(flyoutToggle, avatar.nextSibling);
@@ -165,12 +141,11 @@
     }
 
 
-    // ─── Search Widget ───────────────────────────────────────────
+    // ─── Desktop Search Widget ───────────────────────────────────
 
     function initSearchWidget() {
         var quickSearch = document.getElementById('quick-search');
         if (!quickSearch) return;
-
         var searchInput = document.getElementById('q');
         if (!searchInput) return;
 
@@ -198,13 +173,12 @@
         var header = document.getElementById('header');
         if (!header) return;
 
-        var title = header.querySelector('h1');
+        var title       = header.querySelector('h1');
         var quickSearch = document.getElementById('quick-search');
         var projectJump = document.getElementById('project-jump');
 
         if (!title && !quickSearch && !projectJump) return;
 
-        // Apply logo class if --prism-logo-url is set by the companion plugin
         if (title) {
             var logoUrl = getComputedStyle(document.documentElement)
                               .getPropertyValue('--prism-logo-url').trim();
@@ -213,7 +187,7 @@
             }
         }
 
-        var headerTop = document.createElement('div');
+        var headerTop     = document.createElement('div');
         headerTop.className = 'prism-header-top';
 
         var headerWidgets = document.createElement('div');
@@ -270,23 +244,16 @@
         panel.className = 'prism-account-panel';
         panel.setAttribute('role', 'menu');
 
-        // Clone the original <ul> into our panel FIRST (before touching original)
-        // Then mark the original so CSS can hide it — Redmine's flyout JS still
-        // finds and clones it for the mobile PROFILE section.
         var ul = account.querySelector('ul');
         if (ul) {
             panel.appendChild(ul.cloneNode(true));
-            // Mark original — hidden via CSS rule, not inline style (avoids clone inheritance)
             ul.setAttribute('data-prism-original', 'true');
         }
 
         wrapper.appendChild(trigger);
         wrapper.appendChild(panel);
-
-        // Insert wrapper as first child — keep the original ul in DOM after it
         account.insertBefore(wrapper, account.firstChild);
 
-        // Show/hide logic with delay
         var hideTimeout;
 
         function showPanel() {
@@ -315,7 +282,6 @@
             }
         });
 
-        // Keyboard: Escape closes the panel
         trigger.addEventListener('keydown', function (e) {
             if (e.key === 'Escape') {
                 panel.classList.remove('prism-visible');
@@ -340,14 +306,13 @@
     function initViewportClasses() {
         function setViewportClass() {
             var w = window.innerWidth;
-            var body = document.body;
-            body.classList.remove('prism-mobile', 'prism-tablet', 'prism-desktop');
+            document.body.classList.remove('prism-mobile', 'prism-tablet', 'prism-desktop');
             if (w <= 480) {
-                body.classList.add('prism-mobile');
+                document.body.classList.add('prism-mobile');
             } else if (w <= 899) {
-                body.classList.add('prism-tablet');
+                document.body.classList.add('prism-tablet');
             } else {
-                body.classList.add('prism-desktop');
+                document.body.classList.add('prism-desktop');
             }
         }
 
@@ -357,6 +322,118 @@
         window.addEventListener('resize', function () {
             clearTimeout(resizeTimer);
             resizeTimer = setTimeout(setViewportClass, 100);
+        });
+    }
+
+
+    // ─── Mobile Project-Jump: dim overlay when open ───────────────
+    // The native drdn.js toggles .expanded via jQuery — we watch via
+    // MutationObserver and add html.prism-pj-open for the CSS backdrop.
+
+    function initMobileProjectJump() {
+        var pj = document.getElementById('project-jump');
+        if (!pj) return;
+
+        var html = document.documentElement;
+
+        var observer = new MutationObserver(function () {
+            if (pj.classList.contains('expanded')) {
+                html.classList.add('prism-pj-open');
+            } else {
+                html.classList.remove('prism-pj-open');
+            }
+        });
+
+        observer.observe(pj, { attributes: true, attributeFilter: ['class'] });
+    }
+
+
+    // ─── Mobile Search: icon button + slide-down search bar ──────
+
+    function initMobileSearch() {
+        var header = document.getElementById('header');
+        if (!header) return;
+
+        // ── Search button (magnifier icon) ────────────────────────
+        var searchBtn = document.createElement('button');
+        searchBtn.id        = 'prism-search-btn';
+        searchBtn.className = 'prism-search-btn';
+        searchBtn.setAttribute('type', 'button');
+        searchBtn.setAttribute('aria-label', 'Search');
+        searchBtn.setAttribute('aria-expanded', 'false');
+        searchBtn.innerHTML =
+            '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" ' +
+            'stroke="currentColor" stroke-width="2" stroke-linecap="round" ' +
+            'stroke-linejoin="round" aria-hidden="true">' +
+            '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>' +
+            '</svg>';
+
+        header.appendChild(searchBtn);
+
+        // ── Search bar panel ──────────────────────────────────────
+        var searchBar = document.createElement('div');
+        searchBar.id = 'prism-search-bar';
+        searchBar.setAttribute('hidden', '');
+        searchBar.setAttribute('role', 'search');
+
+        // Use Redmine's search endpoint (GET /search?q=...)
+        searchBar.innerHTML =
+            '<form action="/search" method="get">' +
+            '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+            'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ' +
+            'class="prism-search-bar-icon"><circle cx="11" cy="11" r="8"/>' +
+            '<line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>' +
+            '<input type="text" name="q" id="prism-search-q" ' +
+            'placeholder="Search Redmine..." autocomplete="off" autocorrect="off">' +
+            '<button type="submit" class="prism-search-submit" aria-label="Go">' +
+            '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+            'stroke-width="2.5" stroke-linecap="round" aria-hidden="true">' +
+            '<polyline points="9 18 15 12 9 6"/></svg></button>' +
+            '</form>';
+
+        header.appendChild(searchBar);
+
+        // ── Toggle logic ──────────────────────────────────────────
+        var searchInput = searchBar.querySelector('#prism-search-q');
+        var isOpen = false;
+
+        function openSearch() {
+            // Close flyout if open
+            document.documentElement.classList.remove('flyout-is-active');
+
+            searchBar.removeAttribute('hidden');
+            searchBtn.setAttribute('aria-expanded', 'true');
+            searchBtn.classList.add('prism-search-btn--active');
+            isOpen = true;
+            // Small delay so the element is rendered before focus
+            setTimeout(function () { searchInput.focus(); }, 50);
+        }
+
+        function closeSearch() {
+            searchBar.setAttribute('hidden', '');
+            searchBtn.setAttribute('aria-expanded', 'false');
+            searchBtn.classList.remove('prism-search-btn--active');
+            isOpen = false;
+        }
+
+        searchBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            isOpen ? closeSearch() : openSearch();
+        });
+
+        // Escape key closes search bar
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && isOpen) {
+                closeSearch();
+                searchBtn.focus();
+            }
+        });
+
+        // Click outside closes search bar
+        document.addEventListener('click', function (e) {
+            if (isOpen && !searchBar.contains(e.target) && e.target !== searchBtn) {
+                closeSearch();
+            }
         });
     }
 

@@ -86,15 +86,109 @@
     background: inherit;
   }
 
-  /* Project jump on mobile — leave room for the 56px float-right hamburger */
+  /* Project jump on mobile — leave room for hamburger (56px) + search btn (56px) */
   #project-jump.drdn {
     position: absolute;
     top: 0;
     left: 0;
-    width: calc(100% - 56px);   /* hamburger is float:right; width:56px */
-    max-width: calc(100% - 56px);
+    width: calc(100% - 112px);
+    max-width: calc(100% - 112px);
     height: 56px;
     padding: 8px 16px 8px 16px;
+  }
+
+  /* ── Mobile search button (magnifier icon) ─────────────── */
+  #prism-search-btn {
+    float: right;
+    width: 56px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    border-left: 1px solid rgba(255,255,255,0.15);
+    color: var(--prism-text-on-dark-h);
+    cursor: pointer;
+    padding: 0;
+    flex-shrink: 0;
+  }
+
+  #prism-search-btn:hover,
+  #prism-search-btn.prism-search-btn--active {
+    background: var(--prism-primary-hover);
+  }
+
+  /* ── Mobile search bar (slide-down panel) ──────────────── */
+  #prism-search-bar {
+    position: absolute;
+    top: 56px;
+    left: 0;
+    right: 0;
+    z-index: 9998;
+    background: var(--prism-surface);
+    border-bottom: 2px solid var(--prism-accent);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    padding: 10px 14px;
+  }
+
+  #prism-search-bar form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    position: relative;
+  }
+
+  .prism-search-bar-icon {
+    position: absolute;
+    left: 10px;
+    color: var(--prism-text-muted);
+    pointer-events: none;
+  }
+
+  #prism-search-q {
+    flex: 1;
+    padding: 8px 8px 8px 36px;
+    border: 1px solid var(--prism-border);
+    border-radius: var(--prism-radius);
+    background: var(--prism-bg);
+    color: var(--prism-text);
+    font-size: 1rem;
+    font-family: var(--prism-font);
+    outline: none;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  #prism-search-q:focus {
+    border-color: var(--prism-accent);
+    box-shadow: 0 0 0 2px var(--prism-accent-light);
+  }
+
+  .prism-search-submit {
+    padding: 8px 12px;
+    background: var(--prism-accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--prism-radius);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .prism-search-submit:hover { opacity: 0.9; }
+
+  /* ── Project-jump backdrop ─────────────────────────────── */
+  html.prism-pj-open::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    top: 56px;
+    background: rgba(0,0,0,0.45);
+    z-index: 9997;
+    pointer-events: auto;
   }
 
   #project-jump .drdn-trigger {
@@ -734,6 +828,16 @@
 
 } /* end @media max-width:899px */
 
+
+/* ============================================================
+   DESKTOP — hide mobile-only elements
+   ============================================================ */
+@media (min-width: 900px) {
+  #prism-search-btn,
+  #prism-search-bar {
+    display: none !important;
+  }
+}
 
 /* ============================================================
    EXTRA SMALL — max-width: 599px
