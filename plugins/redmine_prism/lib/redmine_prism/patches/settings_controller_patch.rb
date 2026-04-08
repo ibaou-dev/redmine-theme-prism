@@ -9,7 +9,7 @@ module RedminePrism
           existing   = Setting.plugin_redmine_prism
 
           # Checkboxes are absent when unchecked — default them to '0'
-          %w[compact_view sticky_headers use_lucide_icons].each do |cb|
+          %w[compact_view sticky_headers use_lucide_icons use_typeahead_selects use_modal_alerts].each do |cb|
             incoming[cb] = '0' unless incoming.key?(cb)
           end
 

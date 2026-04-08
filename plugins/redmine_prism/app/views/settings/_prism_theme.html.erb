@@ -374,6 +374,21 @@
     </tbody>
   </table>
 
+  <!-- ── Section: Enhancements ───────────────────────────── -->
+  <h3 class="prism-section-title"><%= l(:label_prism_enhancements) %></h3>
+
+  <p>
+    <label><%= l(:label_prism_typeahead_selects) %></label>
+    <%= check_box_tag 'prism_settings[use_typeahead_selects]', '1', ps['use_typeahead_selects'] == '1' %>
+    <em class="info"><%= l(:label_prism_typeahead_selects_hint) %></em>
+  </p>
+
+  <p>
+    <label><%= l(:label_prism_modal_alerts) %></label>
+    <%= check_box_tag 'prism_settings[use_modal_alerts]', '1', ps['use_modal_alerts'] == '1' %>
+    <em class="info"><%= l(:label_prism_modal_alerts_hint) %></em>
+  </p>
+
   <!-- ── Section: Advanced ───────────────────────────────── -->
   <h3 class="prism-section-title"><%= l(:label_prism_advanced) %></h3>
 

@@ -135,6 +135,10 @@ module RedminePrism
         vars['--prism-logo-url'] = "url('#{safe_url}')"
       end
 
+      # Feature flags — read by theme.js via getComputedStyle (avoids extra JS injection)
+      vars['--prism-feature-typeahead'] = s['use_typeahead_selects'] == '1' ? '1' : '0'
+      vars['--prism-feature-alerts']    = s['use_modal_alerts']      == '1' ? '1' : '0'
+
       vars
     end
 

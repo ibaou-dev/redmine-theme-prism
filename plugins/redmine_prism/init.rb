@@ -58,6 +58,10 @@ Redmine::Plugin.register :redmine_prism do
     # ── Icons ──
     'use_lucide_icons'       => '0',
 
+    # ── Enhancements ──
+    'use_typeahead_selects'  => '0',   # Replace <select> with typeahead inputs
+    'use_modal_alerts'       => '0',   # Replace window.alert/confirm with modals
+
     # ── Advanced ──
     'custom_css'             => ''
   }
