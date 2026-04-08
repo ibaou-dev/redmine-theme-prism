@@ -764,13 +764,15 @@ body.action-login #content {
     stroke: var(--prism-accent) !important;
 }
 
-/* Sidebar collapse toggle — ghost icon button */
+/* Sidebar collapse toggle — ghost icon button
+   Sidebar is on the RIGHT by default, so the button sits on the LEFT
+   inner edge (facing the content area) via text-align: left. */
 #sidebar-switch-panel {
     position: sticky;
     top: 0;
     z-index: 10;
     padding: 4px 0;
-    text-align: right;
+    text-align: left;
 }
 
 #sidebar-switch-button {
@@ -851,15 +853,18 @@ html.prism-sidebar-left #main {
     flex-direction: row-reverse;
 }
 
-/* When sidebar is on LEFT and collapsed: button stays on RIGHT edge
-   (avoids obstructing left-side navigation/main content) */
+/* Sidebar on LEFT: button on RIGHT inner edge (facing content) */
+html.prism-sidebar-left #sidebar-switch-panel {
+    text-align: right;
+}
+
+/* Collapsed + sidebar-left: float expand button at right viewport edge */
 html.prism-sidebar-left #main.collapsedsidebar #sidebar-switch-panel {
     right: 0;
     left: auto;
 }
 
 html.prism-sidebar-left #main.collapsedsidebar #sidebar-switch-button {
-    /* Same right-anchored pill shape regardless of sidebar position */
     border-radius: var(--prism-radius-sm) 0 0 var(--prism-radius-sm);
     border-right: none;
     border-left: 1px solid var(--prism-border-light);
