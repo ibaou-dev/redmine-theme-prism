@@ -206,29 +206,48 @@
         if (quickSearch) headerWidgets.appendChild(quickSearch);
         if (projectJump) headerWidgets.appendChild(projectJump);
 
-        if (title) headerTop.appendChild(title);
-        headerTop.appendChild(headerWidgets);
-
         // ── Merge #top-menu into #header ──────────────────────
-        // Move the theme toggle and account dropdown into the header row,
-        // then collapse the now-empty top-menu to save vertical space.
+        // Moves the entire top-menu content (nav links + toggle + account)
+        // into the header row, then collapses the empty top-menu bar.
         var topMenu = document.getElementById('top-menu');
         if (topMenu) {
+            // 1. Navigation links (My page, Projects, Help…)
+            //    First <ul> in #top-menu holds the Redmine nav links.
+            var topMenuUl = topMenu.querySelector('ul');
+            if (topMenuUl && topMenuUl.children.length) {
+                var headerNav = document.createElement('nav');
+                headerNav.className = 'prism-header-nav';
+                headerNav.appendChild(topMenuUl);   // move (preserves elements)
+                // Insert right after h1
+                if (title) {
+                    headerTop.appendChild(title);
+                    headerTop.appendChild(headerNav);
+                } else {
+                    headerTop.appendChild(headerNav);
+                }
+            } else {
+                if (title) headerTop.appendChild(title);
+            }
+
+            // 2. Right-side actions (theme toggle + account dropdown)
             var headerActions = document.createElement('div');
             headerActions.className = 'prism-header-actions';
 
-            // Move theme toggle (created by initThemeToggle)
             var themeToggle = topMenu.querySelector('.prism-theme-toggle');
             if (themeToggle) headerActions.appendChild(themeToggle);
 
-            // Move #account (contains the dropdown built by initAccountDropdown)
             var account = document.getElementById('account');
             if (account) headerActions.appendChild(account);
 
+            headerTop.appendChild(headerWidgets);
             headerTop.appendChild(headerActions);
 
-            // Hide the now-empty top-menu bar
+            // Collapse the now-empty top-menu
             topMenu.classList.add('prism-top-menu-merged');
+        } else {
+            // No top-menu (edge case): original two-element layout
+            if (title) headerTop.appendChild(title);
+            headerTop.appendChild(headerWidgets);
         }
 
         header.insertBefore(headerTop, header.firstChild);
@@ -236,40 +255,94 @@
 
 
     // ─── Sidebar Toggle ─────────────────────────────────────────
-    // Replaces server-rendered chevron SVG with a sidebar-panel icon,
-    // and sets a CSS variable for the collapsed-state top offset so it
-    // stays below the (now shorter) merged header.
+    // The toggle is repositioned by JS to always sit at the vertical
+    // centre of the viewport, at the boundary between content and sidebar.
+    //
+    // • Expanded sidebar  → button sits at the content-side edge of the sidebar
+    // • Collapsed sidebar → button sits at the viewport edge (same side)
+    //
+    // Uses position:fixed so it works regardless of sidebar overflow:hidden,
+    // sticky context, or any ancestor constraint.
 
     function initSidebarToggle() {
-        var btn = document.getElementById('sidebar-switch-button');
-        if (btn) {
-            // Replace chevron with a sidebar-panel icon
-            var panelSvg =
-                '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" ' +
-                'stroke="currentColor" stroke-width="2" stroke-linecap="round" ' +
-                'stroke-linejoin="round" aria-hidden="true">' +
-                '<rect x="3" y="3" width="18" height="18" rx="2"/>' +
-                '<line x1="9" y1="3" x2="9" y2="21"/>' +
-                '</svg>';
-            btn.innerHTML = panelSvg;
+        var panel  = document.getElementById('sidebar-switch-panel');
+        var btn    = document.getElementById('sidebar-switch-button');
+        var main   = document.getElementById('main');
+        if (!panel || !main) return;
+
+        var isLeft = document.documentElement.classList.contains('prism-sidebar-left');
+
+        // Chevron SVGs — pointing inward = "close", outward = "open"
+        // Right sidebar: close = chevrons-right (›), open = chevrons-left (‹)
+        // Left  sidebar: close = chevrons-left  (‹), open = chevrons-right (›)
+        var svgClose = // arrow pointing toward the sidebar (push it away)
+            '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" ' +
+            'stroke="currentColor" stroke-width="2.5" stroke-linecap="round" ' +
+            'stroke-linejoin="round" aria-hidden="true">' +
+            (isLeft ? '<polyline points="9 18 15 12 9 6"/>' : '<polyline points="15 18 9 12 15 6"/>') +
+            '</svg>';
+        var svgOpen = // arrow pointing away from the sidebar (pull it out)
+            '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" ' +
+            'stroke="currentColor" stroke-width="2.5" stroke-linecap="round" ' +
+            'stroke-linejoin="round" aria-hidden="true">' +
+            (isLeft ? '<polyline points="15 18 9 12 15 6"/>' : '<polyline points="9 18 15 12 9 6"/>') +
+            '</svg>';
+
+        function setIcon(collapsed) {
+            if (btn) btn.innerHTML = collapsed ? svgOpen : svgClose;
         }
 
-        // Keep collapsed-state top offset in sync with actual header height
-        function updateToggleTop() {
-            var header = document.getElementById('header');
-            document.documentElement.style.setProperty(
-                '--prism-sidebar-toggle-top',
-                (header ? header.offsetHeight : 56) + 'px'
-            );
+        function reposition() {
+            var sidebar   = document.getElementById('sidebar');
+            var collapsed = main.classList.contains('collapsedsidebar');
+
+            // Force fixed + vertical centre — always
+            panel.style.position  = 'fixed';
+            panel.style.top       = '50%';
+            panel.style.transform = 'translateY(-50%)';
+            panel.style.zIndex    = '200';
+            panel.style.padding   = '0';
+            panel.style.overflow  = 'visible';
+
+            if (isLeft) {
+                // Left sidebar: button protrudes from the RIGHT edge of sidebar
+                if (collapsed || !sidebar) {
+                    panel.style.left  = '0';
+                    panel.style.right = '';
+                } else {
+                    var r = sidebar.getBoundingClientRect();
+                    panel.style.left  = r.right + 'px';
+                    panel.style.right = '';
+                }
+            } else {
+                // Right sidebar (default): button protrudes from the LEFT edge of sidebar
+                if (collapsed || !sidebar) {
+                    panel.style.right = '0';
+                    panel.style.left  = '';
+                } else {
+                    var r = sidebar.getBoundingClientRect();
+                    panel.style.right = (window.innerWidth - r.left) + 'px';
+                    panel.style.left  = '';
+                }
+            }
+
+            setIcon(collapsed);
         }
 
-        updateToggleTop();
+        // Initial position + icon
+        reposition();
 
-        // Recalculate on resize
+        // Reposition whenever Redmine toggles the collapsedsidebar class on #main
+        var mo = new MutationObserver(function () {
+            setTimeout(reposition, 50); // small delay for CSS transition
+        });
+        mo.observe(main, { attributes: true, attributeFilter: ['class'] });
+
+        // Reposition on window resize
         var resizeTimer;
         window.addEventListener('resize', function () {
             clearTimeout(resizeTimer);
-            resizeTimer = setTimeout(updateToggleTop, 100);
+            resizeTimer = setTimeout(reposition, 100);
         });
     }
 
