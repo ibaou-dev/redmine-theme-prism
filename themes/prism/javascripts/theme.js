@@ -551,6 +551,10 @@
         var activeIdx     = -1;
         var isOpen        = false;
 
+        // Detect placeholder: first option with value === '' is treated as a
+        // placeholder — shown via input.placeholder, never as input.value.
+        var placeholderOpt = (options[0] && options[0].value === '') ? options[0] : null;
+
         // ── Build widget DOM ──────────────────────────────────
         var wrapper = document.createElement('div');
         wrapper.className = 'prism-ta-wrapper';
@@ -564,15 +568,22 @@
         input.autocomplete = 'off';
         input.spellcheck   = false;
         input.setAttribute('aria-autocomplete', 'list');
-        input.value = selectedOpt ? selectedOpt.label : '';
+        // Chevron is a CSS background-image on the input itself (never outside the border)
 
-        var arrow = document.createElement('span');
-        arrow.className = 'prism-ta-arrow';
-        arrow.setAttribute('aria-hidden', 'true');
-        arrow.innerHTML = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="2 4 6 8 10 4"/></svg>';
+        // ── Sync input display to current selection ───────────
+        function syncInput() {
+            if (currentVal === '' && placeholderOpt) {
+                input.value       = '';
+                input.placeholder = placeholderOpt.label;
+            } else {
+                var opt = options.find(function (o) { return o.value === currentVal; });
+                input.value       = opt ? opt.label : '';
+                input.placeholder = placeholderOpt ? placeholderOpt.label : '';
+            }
+        }
+        syncInput();
 
         wrapper.appendChild(input);
-        wrapper.appendChild(arrow);
         sel.parentNode.insertBefore(wrapper, sel.nextSibling);
 
         // ── List rendering ────────────────────────────────────
@@ -636,12 +647,12 @@
         }
 
         function selectOption(value, label) {
-            currentVal    = value;
-            input.value   = label;
-            sel.value     = value;
+            currentVal  = value;
+            sel.value   = value;
             sel.dispatchEvent(new Event('change', { bubbles: true }));
             // Keep selectedOpt in sync
             selectedOpt = options.find(function (o) { return o.value === value; }) || null;
+            syncInput();
         }
 
         function moveFocus(dir) {
@@ -688,7 +699,7 @@
             }
             else if (e.key === 'Escape') {
                 closeList();
-                input.value = selectedOpt ? selectedOpt.label : '';
+                syncInput();
             }
             else if (e.key === 'Tab') { closeList(); }
         });
@@ -697,19 +708,13 @@
             setTimeout(function () {
                 if (!isOpen) return;
                 closeList();
-                // If typed text doesn't match any option, revert to last selection
+                // If typed text matches an option, select it; otherwise revert
                 var match = options.find(function (o) {
                     return o.label.toLowerCase() === input.value.trim().toLowerCase();
                 });
                 if (match) selectOption(match.value, match.label);
-                else input.value = (options.find(function (o) { return o.value === currentVal; }) || {}).label || '';
+                else syncInput();
             }, 150);
-        });
-
-        arrow.addEventListener('mousedown', function (e) {
-            e.preventDefault();
-            if (isOpen) closeList();
-            else { input.focus(); openList(''); }
         });
 
         // Sync if external JS changes the underlying select value
@@ -717,7 +722,7 @@
             if (sel.value === currentVal) return;
             currentVal  = sel.value;
             selectedOpt = options.find(function (o) { return o.value === currentVal; }) || null;
-            input.value = selectedOpt ? selectedOpt.label : '';
+            syncInput();
         });
     }
 
