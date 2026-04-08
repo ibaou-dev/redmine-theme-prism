@@ -450,9 +450,12 @@
     // Replaces qualifying <select> elements with a text-input + dropdown
     // that filters options as the user types. The original <select> stays
     // hidden and gets updated so form submission is unaffected.
+    //
+    // The dropdown uses position:fixed + JS viewport coordinates so it
+    // escapes overflow:hidden ancestors (e.g. Redmine's .tabular p rows).
 
-    var TA_ATTR      = 'data-prism-ta';  // marks already-processed selects
-    var TA_DEBOUNCE  = 200;              // ms before filtering
+    var TA_ATTR     = 'data-prism-ta';  // marks already-processed selects
+    var TA_DEBOUNCE = 200;              // ms before filtering
 
     function shouldEnhanceSelect(sel) {
         if (sel.multiple)                        return false;  // multi-select unsupported
@@ -465,16 +468,9 @@
     }
 
     function buildOptionsList(sel) {
-        var items = [];
-        Array.from(sel.options).forEach(function (opt) {
-            items.push({
-                value:    opt.value,
-                label:    opt.text.trim(),
-                disabled: opt.disabled,
-                selected: opt.selected
-            });
+        return Array.from(sel.options).map(function (opt) {
+            return { value: opt.value, label: opt.text.trim(), disabled: opt.disabled, selected: opt.selected };
         });
-        return items;
     }
 
     function highlightMatch(text, query) {
@@ -490,6 +486,59 @@
         return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
+    // ── Shared floating list (one per page, re-used) ──────────
+    // Appended to document.body so it escapes all overflow:hidden ancestors.
+    var taFloatingList = null;
+    var taActiveClose  = null;   // close() fn of currently open widget
+
+    function getFloatingList() {
+        if (!taFloatingList) {
+            taFloatingList = document.createElement('ul');
+            taFloatingList.className = 'prism-ta-list';
+            taFloatingList.setAttribute('role', 'listbox');
+            taFloatingList.hidden = true;
+            document.body.appendChild(taFloatingList);
+        }
+        return taFloatingList;
+    }
+
+    // Position the floating list below (or above) the wrapper, viewport-aware.
+    // Uses position:fixed to escape any overflow:hidden ancestor (e.g. .tabular p).
+    function positionList(wrapper) {
+        var list = taFloatingList;
+        var r    = wrapper.getBoundingClientRect();
+        var vpW  = window.innerWidth;
+        var vpH  = window.innerHeight;
+        var maxH = 220;
+
+        list.style.position  = 'fixed';
+        list.style.minWidth  = r.width + 'px';
+        list.style.maxWidth  = Math.min(320, vpW - 16) + 'px';
+
+        // Vertical: prefer below, flip above if not enough room
+        // (fixed positioning = viewport coords, no scroll offset needed)
+        var below = vpH - r.bottom - 4;
+        var above = r.top - 4;
+        if (below >= 80 || below >= above) {
+            list.style.top    = (r.bottom + 2) + 'px';
+            list.style.bottom = 'auto';
+            list.style.maxHeight = Math.min(maxH, below) + 'px';
+        } else {
+            list.style.bottom = 'auto';
+            list.style.top    = (r.top - Math.min(maxH, above) - 2) + 'px';
+            list.style.maxHeight = Math.min(maxH, above) + 'px';
+        }
+
+        // Horizontal: align left edge of wrapper, flip if overflow right
+        if (r.left + r.width > vpW - 8) {
+            list.style.left  = 'auto';
+            list.style.right = (vpW - r.right) + 'px';
+        } else {
+            list.style.left  = r.left + 'px';
+            list.style.right = 'auto';
+        }
+    }
+
     function enhanceSelect(sel) {
         if (!shouldEnhanceSelect(sel)) return;
         sel.setAttribute(TA_ATTR, 'done');
@@ -498,70 +547,63 @@
         var options     = buildOptionsList(sel);
         var selectedOpt = options.find(function (o) { return o.selected; }) || null;
         var currentVal  = sel.value;
+        var debounceTimer = null;
+        var activeIdx     = -1;
+        var isOpen        = false;
 
         // ── Build widget DOM ──────────────────────────────────
-        var wrapper   = document.createElement('div');
+        var wrapper = document.createElement('div');
         wrapper.className = 'prism-ta-wrapper';
         wrapper.setAttribute('role', 'combobox');
         wrapper.setAttribute('aria-expanded', 'false');
         wrapper.setAttribute('aria-haspopup', 'listbox');
 
         var input = document.createElement('input');
-        input.type        = 'text';
-        input.className   = 'prism-ta-input';
+        input.type         = 'text';
+        input.className    = 'prism-ta-input';
         input.autocomplete = 'off';
-        input.spellcheck  = false;
+        input.spellcheck   = false;
         input.setAttribute('aria-autocomplete', 'list');
-        input.setAttribute('aria-owns', 'prism-ta-list-' + (sel.id || Math.random().toString(36).slice(2)));
         input.value = selectedOpt ? selectedOpt.label : '';
 
         var arrow = document.createElement('span');
-        arrow.className   = 'prism-ta-arrow';
+        arrow.className = 'prism-ta-arrow';
         arrow.setAttribute('aria-hidden', 'true');
-        arrow.innerHTML   = '<svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M2 4l4 4 4-4"/></svg>';
-
-        var list = document.createElement('ul');
-        list.className = 'prism-ta-list';
-        list.id        = input.getAttribute('aria-owns');
-        list.setAttribute('role', 'listbox');
-        list.hidden    = true;
+        arrow.innerHTML = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="2 4 6 8 10 4"/></svg>';
 
         wrapper.appendChild(input);
         wrapper.appendChild(arrow);
-        wrapper.appendChild(list);
         sel.parentNode.insertBefore(wrapper, sel.nextSibling);
 
-        // ── Render options into list ──────────────────────────
-        var debounceTimer = null;
-        var activeIdx     = -1;
-
+        // ── List rendering ────────────────────────────────────
         function renderList(query) {
+            var list = getFloatingList();
             list.innerHTML = '';
             activeIdx = -1;
-            var q    = (query || '').trim().toLowerCase();
+            var q = (query || '').trim().toLowerCase();
             var matched = options.filter(function (o) {
                 return !q || o.label.toLowerCase().includes(q);
             });
             if (!matched.length) {
                 var empty = document.createElement('li');
-                empty.className = 'prism-ta-empty';
+                empty.className   = 'prism-ta-empty';
                 empty.textContent = 'No matches';
                 list.appendChild(empty);
                 return;
             }
-            matched.forEach(function (o, i) {
+            matched.forEach(function (o) {
                 var li = document.createElement('li');
-                li.className  = 'prism-ta-option' + (o.disabled ? ' prism-ta-disabled' : '') +
-                                (o.value === currentVal ? ' prism-ta-selected' : '');
+                li.className = 'prism-ta-option' +
+                    (o.disabled  ? ' prism-ta-disabled'  : '') +
+                    (o.value === currentVal ? ' prism-ta-selected' : '');
                 li.setAttribute('role', 'option');
-                li.setAttribute('aria-disabled', o.disabled ? 'true' : 'false');
-                li.setAttribute('aria-selected', o.value === currentVal ? 'true' : 'false');
+                li.setAttribute('aria-selected', String(o.value === currentVal));
                 li.dataset.value = o.value;
                 li.dataset.label = o.label;
                 li.innerHTML = highlightMatch(o.label, q);
                 if (!o.disabled) {
                     li.addEventListener('mousedown', function (e) {
-                        e.preventDefault(); // prevent blur before click
+                        e.preventDefault();
                         selectOption(o.value, o.label);
                         closeList();
                     });
@@ -571,15 +613,26 @@
         }
 
         function openList(query) {
+            // Close any other open widget first
+            if (taActiveClose && taActiveClose !== closeList) taActiveClose();
+            taActiveClose = closeList;
+
             renderList(query);
+            var list = getFloatingList();
             list.hidden = false;
+            positionList(wrapper);
             wrapper.setAttribute('aria-expanded', 'true');
+            isOpen = true;
         }
 
         function closeList() {
+            if (!isOpen) return;
+            var list = getFloatingList();
             list.hidden = true;
             wrapper.setAttribute('aria-expanded', 'false');
             activeIdx = -1;
+            isOpen = false;
+            if (taActiveClose === closeList) taActiveClose = null;
         }
 
         function selectOption(value, label) {
@@ -587,12 +640,15 @@
             input.value   = label;
             sel.value     = value;
             sel.dispatchEvent(new Event('change', { bubbles: true }));
+            // Keep selectedOpt in sync
+            selectedOpt = options.find(function (o) { return o.value === value; }) || null;
         }
 
         function moveFocus(dir) {
+            var list  = getFloatingList();
             var items = list.querySelectorAll('.prism-ta-option:not(.prism-ta-disabled)');
             if (!items.length) return;
-            var prev = activeIdx;
+            var prev  = activeIdx;
             activeIdx = Math.max(0, Math.min(items.length - 1, activeIdx + dir));
             if (prev >= 0 && items[prev]) items[prev].classList.remove('prism-ta-active');
             if (items[activeIdx]) {
@@ -602,8 +658,11 @@
         }
 
         // ── Events ────────────────────────────────────────────
-        input.addEventListener('focus', function () {
-            openList(input.value === (selectedOpt ? selectedOpt.label : '') ? '' : input.value);
+
+        // Open only on explicit user click (NOT on programmatic autofocus)
+        input.addEventListener('click', function () {
+            if (isOpen) closeList();
+            else        openList('');
         });
 
         input.addEventListener('input', function () {
@@ -614,58 +673,68 @@
         });
 
         input.addEventListener('keydown', function (e) {
-            if (list.hidden) {
+            if (!isOpen) {
                 if (e.key === 'ArrowDown' || e.key === 'Enter') { openList(''); e.preventDefault(); }
                 return;
             }
-            if (e.key === 'ArrowDown')  { e.preventDefault(); moveFocus(1); }
-            else if (e.key === 'ArrowUp')    { e.preventDefault(); moveFocus(-1); }
-            else if (e.key === 'Enter')      {
+            if      (e.key === 'ArrowDown') { e.preventDefault(); moveFocus(1); }
+            else if (e.key === 'ArrowUp')   { e.preventDefault(); moveFocus(-1); }
+            else if (e.key === 'Enter') {
                 e.preventDefault();
+                var list   = getFloatingList();
                 var active = list.querySelector('.prism-ta-active');
-                if (active) { selectOption(active.dataset.value, active.dataset.label); }
+                if (active) selectOption(active.dataset.value, active.dataset.label);
                 closeList();
             }
-            else if (e.key === 'Escape')     { closeList(); input.value = selectedOpt ? selectedOpt.label : ''; }
-            else if (e.key === 'Tab')        { closeList(); }
+            else if (e.key === 'Escape') {
+                closeList();
+                input.value = selectedOpt ? selectedOpt.label : '';
+            }
+            else if (e.key === 'Tab') { closeList(); }
         });
 
         input.addEventListener('blur', function () {
-            // Delay so mousedown on option fires first
             setTimeout(function () {
-                if (list.hidden) return;
+                if (!isOpen) return;
                 closeList();
-                // Revert to last valid selection if input was partially typed
+                // If typed text doesn't match any option, revert to last selection
                 var match = options.find(function (o) {
                     return o.label.toLowerCase() === input.value.trim().toLowerCase();
                 });
-                if (match) {
-                    selectOption(match.value, match.label);
-                } else {
-                    input.value = options.find(function (o) { return o.value === currentVal; })
-                                        ?.label || '';
-                }
+                if (match) selectOption(match.value, match.label);
+                else input.value = (options.find(function (o) { return o.value === currentVal; }) || {}).label || '';
             }, 150);
         });
 
         arrow.addEventListener('mousedown', function (e) {
             e.preventDefault();
-            if (list.hidden) { input.focus(); openList(''); }
-            else             { closeList(); }
+            if (isOpen) closeList();
+            else { input.focus(); openList(''); }
         });
 
-        // Keep selectedOpt ref in sync when underlying select changes externally
+        // Sync if external JS changes the underlying select value
         sel.addEventListener('change', function () {
+            if (sel.value === currentVal) return;
             currentVal  = sel.value;
             selectedOpt = options.find(function (o) { return o.value === currentVal; }) || null;
             input.value = selectedOpt ? selectedOpt.label : '';
         });
-
-        // Close on outside click
-        document.addEventListener('click', function (e) {
-            if (!wrapper.contains(e.target)) closeList();
-        });
     }
+
+    // Close open dropdown on outside click or scroll
+    document.addEventListener('click', function (e) {
+        if (taActiveClose && taFloatingList && !taFloatingList.contains(e.target) &&
+            !e.target.closest('.prism-ta-wrapper')) {
+            taActiveClose();
+        }
+    });
+
+    document.addEventListener('scroll', function () {
+        if (!taFloatingList || taFloatingList.hidden) return;
+        var openWrapper = document.querySelector('.prism-ta-wrapper[aria-expanded="true"]');
+        if (openWrapper) positionList(openWrapper);
+        else if (taActiveClose) taActiveClose();   // wrapper scrolled out of view
+    }, { passive: true, capture: true });
 
     function enhanceAllSelects() {
         document.querySelectorAll('select').forEach(enhanceSelect);
@@ -674,22 +743,19 @@
     function initTypeaheadSelects() {
         enhanceAllSelects();
 
-        // Re-enhance after Rails UJS AJAX responses (dynamic form fields)
+        // Re-enhance after Rails UJS AJAX responses (tracker change reloads form fields)
         document.addEventListener('ajax:complete', function () {
-            setTimeout(enhanceAllSelects, 80);
+            setTimeout(enhanceAllSelects, 100);
         });
 
-        // MutationObserver for any dynamically inserted selects
+        // MutationObserver for dynamically inserted selects
         var mo = new MutationObserver(function (mutations) {
             var dirty = false;
             mutations.forEach(function (m) {
                 m.addedNodes.forEach(function (node) {
                     if (node.nodeType !== 1) return;
                     if (node.tagName === 'SELECT' && shouldEnhanceSelect(node)) dirty = true;
-                    else if (node.querySelectorAll) {
-                        var nested = node.querySelectorAll('select');
-                        if (nested.length) dirty = true;
-                    }
+                    else if (node.querySelectorAll && node.querySelectorAll('select').length) dirty = true;
                 });
             });
             if (dirty) setTimeout(enhanceAllSelects, 50);

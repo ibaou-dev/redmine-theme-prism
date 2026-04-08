@@ -2240,6 +2240,7 @@ div.thumbnail {
     font-family: var(--prism-font);
     font-size: inherit;
     line-height: 1.4;
+    text-align: left;
     cursor: text;
     transition: border-color 0.15s, box-shadow 0.15s;
     width: 100%;
@@ -2267,18 +2268,17 @@ div.thumbnail {
 }
 
 .prism-ta-list {
-    position: absolute;
-    top: calc(100% + 2px);
-    left: 0;
-    min-width: 100%;
-    max-width: 320px;
+    /* Position and size are set entirely by JS (positionList).
+       Fixed positioning escapes overflow:hidden ancestors (e.g. .tabular p). */
+    position: absolute;   /* overridden to fixed by JS at open time */
+    z-index: 99999;
     max-height: 220px;
     overflow-y: auto;
     overflow-x: hidden;
-    z-index: 9990;
     margin: 0;
     padding: 4px 0;
     list-style: none;
+    text-align: left;
     background: var(--prism-surface);
     border: 1px solid var(--prism-border);
     border-radius: var(--prism-radius);
