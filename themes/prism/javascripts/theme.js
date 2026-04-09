@@ -229,6 +229,13 @@
         var main   = document.getElementById('main');
         if (!panel || !main) return;
 
+        // Move the panel to <body> so it is never clipped by #sidebar's
+        // overflow:hidden / width:0 when the sidebar collapses.
+        // Redmine's existing click handler on #sidebar-switch-button survives
+        // the DOM move because event listeners are attached to the element, not
+        // its position in the tree.
+        document.body.appendChild(panel);
+
         var isLeft = document.documentElement.classList.contains('prism-sidebar-left');
 
         // Chevron SVGs — pointing inward = "close", outward = "open"
