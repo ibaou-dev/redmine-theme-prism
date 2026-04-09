@@ -50,8 +50,12 @@
     document.addEventListener('DOMContentLoaded', function () {
         initThemeToggle();       // 1. Dark mode toggle
         initSearchWidget();      // 2. Desktop search refinement
-        initHeaderLayout();      // 3. Header layout restructuring
-        initAccountDropdown();   // 4. Avatar hover dropdown
+        if (window.innerWidth >= 900) {
+            initUnifiedHeader(); // 3a. Desktop: unified single bar
+        } else {
+            initHeaderLayout();  // 3b. Mobile/tablet: existing two-bar layout
+        }
+        initAccountDropdown();   // 4. Avatar hover dropdown (runs after bar is built)
         initViewportClasses();   // 5. Viewport detection
         initMobileProjectJump(); // 7. Mobile project-jump overlay
         initMobileSearch();      // 8. Mobile search bar
@@ -211,6 +215,91 @@
         header.insertBefore(headerTop, header.firstChild);
     }
 
+
+    // ─── Unified Header Bar (desktop ≥ 900px) ────────────────────
+    // Merges #top-menu + #header into a single 48px bar:
+    //   [Logo/Brand]  [nav links]  ···  [toggle] [search] [jump] [account]
+    // #main-menu (project tabs) is rescued from #header and placed below.
+
+    function initUnifiedHeader() {
+        var topMenu = document.getElementById('top-menu');
+        var header  = document.getElementById('header');
+        if (!topMenu || !header) return;
+
+        // ── Build bar skeleton ──────────────────────────────────
+        var bar = document.createElement('div');
+        bar.id = 'prism-unified-bar';
+
+        var left    = document.createElement('div');
+        left.className = 'prism-bar-left';
+
+        var spacer  = document.createElement('div');
+        spacer.className = 'prism-bar-spacer';
+        spacer.setAttribute('aria-hidden', 'true');
+
+        var right   = document.createElement('div');
+        right.className = 'prism-bar-right';
+
+        // ── LEFT: logo / brand (h1, no context text) ────────────
+        var h1 = header.querySelector('h1');
+        if (h1) {
+            var logoUrl = getComputedStyle(document.documentElement)
+                              .getPropertyValue('--prism-logo-url').trim();
+            if (logoUrl && logoUrl !== 'none' && logoUrl.length > 5) {
+                h1.classList.add('has-logo');
+            }
+            left.appendChild(h1);
+        }
+
+        // ── LEFT: nav links from #top-menu ──────────────────────
+        // :scope > ul targets only the direct-child nav ul,
+        // not the ul nested inside #account
+        var navUl = topMenu.querySelector(':scope > ul');
+        if (navUl) {
+            var nav = document.createElement('nav');
+            nav.className = 'prism-bar-nav';
+            nav.setAttribute('aria-label', 'Main navigation');
+            nav.appendChild(navUl);
+            left.appendChild(nav);
+        }
+
+        // ── RIGHT: theme toggle ──────────────────────────────────
+        var toggle = topMenu.querySelector('.prism-theme-toggle');
+        if (toggle) right.appendChild(toggle);
+
+        // ── RIGHT: search ────────────────────────────────────────
+        var search = document.getElementById('quick-search');
+        if (search) right.appendChild(search);
+
+        // ── RIGHT: project jump ──────────────────────────────────
+        var projectJump = document.getElementById('project-jump');
+        if (projectJump) right.appendChild(projectJump);
+
+        // ── RIGHT: account (initAccountDropdown runs after this) ─
+        var account = document.getElementById('account');
+        if (account) right.appendChild(account);
+
+        // ── Assemble and insert before #top-menu ─────────────────
+        bar.appendChild(left);
+        bar.appendChild(spacer);
+        bar.appendChild(right);
+
+        topMenu.parentNode.insertBefore(bar, topMenu);
+
+        // ── Rescue #main-menu before collapsing #header ──────────
+        // #main-menu lives inside #header in Redmine's layout.
+        // Move it to immediately after the unified bar so it renders
+        // as a second row with no background (inherits surface).
+        var mainMenu = document.getElementById('main-menu');
+        if (mainMenu && header.contains(mainMenu)) {
+            mainMenu.classList.add('prism-rescued');
+            bar.parentNode.insertBefore(mainMenu, bar.nextSibling);
+        }
+
+        // ── Collapse original bars ───────────────────────────────
+        topMenu.classList.add('prism-merged');
+        header.classList.add('prism-merged');
+    }
 
 
     // ─── Account Avatar Dropdown ─────────────────────────────────
