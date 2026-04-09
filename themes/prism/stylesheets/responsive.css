@@ -279,9 +279,8 @@
     box-sizing: border-box;
   }
 
-  /* Sidebar and switch panel go into flyout on mobile */
-  #sidebar,
-  #sidebar-switch-panel {
+  /* Sidebar goes into flyout on mobile */
+  #sidebar {
     display: none;
   }
 

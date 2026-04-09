@@ -766,77 +766,11 @@ body.action-login #content {
     stroke: var(--prism-accent) !important;
 }
 
-/* ── Sidebar collapse toggle ─────────────────────────────────
-   Button is always fixed to the outer edge of the page.
-   JS moves panel to <body> and sets position/right/left.    */
-
-#sidebar-switch-panel {
-    z-index: 200;
-    padding: 0;
-    margin: 0 !important;  /* Redmine sets margin-left:-20px on this element */
-    overflow: visible;
-}
-
-#sidebar-switch-button {
-    display: inline-flex !important;
-    align-items: center;
-    justify-content: center;
-    width: 20px !important;
-    height: 56px !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    box-sizing: border-box !important;
-    background: var(--prism-accent);
-    border: none;
-    box-shadow: -3px 0 8px rgba(0, 0, 0, 0.22);
-    cursor: pointer;
-    transition: background var(--prism-transition), box-shadow var(--prism-transition);
-    border-radius: var(--prism-radius-sm) 0 0 var(--prism-radius-sm);
-    text-decoration: none !important;
-    line-height: 1;
-    color: #fff;
-}
-
-#sidebar-switch-button:hover {
-    background: var(--prism-accent-hover);
-    box-shadow: -4px 0 12px rgba(0, 0, 0, 0.30);
-    text-decoration: none !important;
-    color: #fff;
-}
-
-#sidebar-switch-button svg {
-    stroke: #fff !important;
-    fill: none;
-    flex-shrink: 0;
-    display: block;
-    overflow: visible;
-}
-
-/* Collapsed sidebar — hide the sidebar strip */
-#main.collapsedsidebar #sidebar {
-    overflow: hidden;
-    width: 0 !important;
-    min-width: 0 !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    border: none !important;
-    box-shadow: none !important;
-}
-
 /* ==========================================================
    8b. SIDEBAR POSITION (class: prism-sidebar-left on <html>)
    ========================================================== */
 html.prism-sidebar-left #main {
     flex-direction: row-reverse;
-}
-
-html.prism-sidebar-left #sidebar-switch-button {
-    border-radius: 0 var(--prism-radius-sm) var(--prism-radius-sm) 0;
-    box-shadow: 3px 0 8px rgba(0, 0, 0, 0.22);
-}
-
-html.prism-sidebar-left #sidebar-switch-button:hover {
-    box-shadow: 4px 0 12px rgba(0, 0, 0, 0.30);
 }
 
 /* ==========================================================
@@ -1723,9 +1657,6 @@ svg.icon-svg {
     stroke: var(--prism-text-secondary);
 }
 
-#sidebar-switch-button svg {
-    stroke: var(--prism-text-secondary);
-}
 
 
 /* ==========================================================
@@ -2053,8 +1984,7 @@ div.thumbnail {
         box-shadow: none;
     }
 
-    .prism-theme-toggle,
-    #sidebar-switch-panel {
+    .prism-theme-toggle {
         display: none !important;
     }
 }
