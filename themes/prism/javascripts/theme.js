@@ -263,34 +263,37 @@
         function reposition() {
             var sidebar   = document.getElementById('sidebar');
             var collapsed = main.classList.contains('collapsedsidebar');
+            var btnW      = btn ? (btn.offsetWidth || 20) : 20;
 
-            // Force fixed + vertical centre — always
+            // position:fixed + vertical centre.
+            // Use left-only positioning: setting `right` on a block <div> makes
+            // the browser stretch it to full viewport width (left = static pos).
+            // width:0 + overflow:visible lets the button protrude from a zero-
+            // width anchor point, keeping dimensions correct regardless of side.
             panel.style.position  = 'fixed';
             panel.style.top       = '50%';
             panel.style.transform = 'translateY(-50%)';
             panel.style.zIndex    = '200';
             panel.style.padding   = '0';
+            panel.style.width     = '0';
             panel.style.overflow  = 'visible';
+            panel.style.right     = '';  // always clear
 
             if (isLeft) {
-                // Left sidebar: button protrudes from the RIGHT edge of sidebar
+                // Left sidebar: anchor at sidebar's right edge; button protrudes right
                 if (collapsed || !sidebar) {
-                    panel.style.left  = '0';
-                    panel.style.right = '';
+                    panel.style.left = '0';
                 } else {
                     var r = sidebar.getBoundingClientRect();
-                    panel.style.left  = r.right + 'px';
-                    panel.style.right = '';
+                    panel.style.left = r.right + 'px';
                 }
             } else {
-                // Right sidebar (default): button protrudes from the LEFT edge of sidebar
+                // Right sidebar: anchor so button's right edge meets sidebar's left
                 if (collapsed || !sidebar) {
-                    panel.style.right = '0';
-                    panel.style.left  = '';
+                    panel.style.left = (window.innerWidth - btnW) + 'px';
                 } else {
                     var r = sidebar.getBoundingClientRect();
-                    panel.style.right = (window.innerWidth - r.left) + 'px';
-                    panel.style.left  = '';
+                    panel.style.left = (r.left - btnW) + 'px';
                 }
             }
 
