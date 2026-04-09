@@ -443,113 +443,6 @@ html, body {
 }
 
 
-/* ==========================================================
-   4c. UNIFIED HEADER — top-menu collapse + header-actions
-   When theme.js merges #top-menu elements into #header, it adds
-   .prism-top-menu-merged to #top-menu and creates .prism-header-actions.
-   ========================================================== */
-
-/* Collapse the now-empty top-menu bar */
-#top-menu.prism-top-menu-merged {
-    height: 0;
-    padding: 0;
-    overflow: hidden;
-    border: none;
-    visibility: hidden;
-}
-
-/* Actions container (theme-toggle + account) inside the header row */
-.prism-header-actions {
-    display: flex;
-    align-items: center;
-    gap: var(--prism-space-sm);
-    margin-left: var(--prism-space-md);
-    flex-shrink: 0;
-}
-
-/* Navigation links (My page, Projects, Help…) moved from #top-menu */
-.prism-header-nav {
-    display: flex;
-    align-items: center;
-    flex-shrink: 0;
-}
-
-.prism-header-nav ul {
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.prism-header-nav li {
-    float: none;
-    display: flex;
-    align-items: center;
-}
-
-.prism-header-nav a {
-    color: var(--prism-text-secondary) !important;
-    font-weight: 500;
-    font-size: 0.8125rem;
-    padding: 4px 10px;
-    border-radius: var(--prism-radius-xs);
-    transition: all var(--prism-transition);
-    white-space: nowrap;
-}
-
-.prism-header-nav a:hover {
-    color: var(--prism-text) !important;
-    background: var(--prism-bg-alt);
-    text-decoration: none;
-}
-
-/* Re-colour actions for light header background */
-.prism-header-actions .prism-theme-toggle {
-    color: var(--prism-text-secondary);
-    border-color: var(--prism-border);
-    background: transparent;
-}
-.prism-header-actions .prism-theme-toggle:hover {
-    color: var(--prism-text);
-    background: var(--prism-bg-alt);
-    border-color: var(--prism-border);
-}
-
-.prism-header-actions .prism-account-trigger {
-    color: var(--prism-text);
-    border-color: transparent;
-}
-.prism-header-actions .prism-account-trigger:hover {
-    background: var(--prism-bg-alt);
-    border-color: var(--prism-border);
-}
-
-.prism-header-actions .prism-avatar-circle { background: var(--prism-accent); }
-.prism-header-actions .prism-account-name  { color: var(--prism-text); }
-
-.prism-header-actions #account.prism-not-logged-in a {
-    color: var(--prism-accent);
-    background: transparent;
-}
-.prism-header-actions #account.prism-not-logged-in a:hover {
-    background: var(--prism-accent);
-    color: #fff;
-}
-
-/* Mobile: header goes dark → restore on-dark colours */
-@media screen and (max-width: 899px) {
-    .prism-header-nav a { color: var(--prism-text-on-dark-h) !important; }
-    .prism-header-nav a:hover { color: #fff !important; background: var(--prism-primary-hover); }
-    .prism-header-actions .prism-theme-toggle {
-        color: var(--prism-text-on-dark);
-        border-color: rgba(255, 255, 255, 0.15);
-    }
-    .prism-header-actions .prism-account-trigger { color: var(--prism-text-on-dark); }
-    .prism-header-actions .prism-account-name    { color: var(--prism-text-on-dark-h); }
-    .prism-header-actions #account.prism-not-logged-in a { color: var(--prism-text-on-dark-h); }
-}
 
 
 /* ==========================================================
@@ -874,30 +767,30 @@ body.action-login #content {
 }
 
 /* ── Sidebar collapse toggle ─────────────────────────────────
-   JS (initSidebarToggle) sets position:fixed, top:50%,
-   transform:translateY(-50%) on #sidebar-switch-panel and
-   computes the correct left/right offset from the sidebar's
-   actual bounding rect. CSS here only handles decoration.    */
+   JS (initSidebarToggle) owns all positioning: position:fixed,
+   top:50%, transform:translateY(-50%), and the correct left/right
+   computed from the sidebar's live bounding rect.
+   CSS here is decoration only.                               */
 
-/* Panel: base styles — JS overrides position/top/transform/left/right */
 #sidebar-switch-panel {
     z-index: 200;
     padding: 0;
     overflow: visible;
 }
 
-/* The button itself — a narrow vertical "handle" tab */
+/* Visible tab-handle button at the content/sidebar boundary */
 #sidebar-switch-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 14px;
-    height: 44px;
-    background: var(--prism-border);
+    width: 20px;
+    height: 52px;
+    background: var(--prism-surface);
     border: 1px solid var(--prism-border);
+    box-shadow: -2px 0 6px rgba(0, 0, 0, 0.08);
     cursor: pointer;
     transition: background var(--prism-transition), border-color var(--prism-transition);
-    /* Right sidebar default: rounded on the LEFT (content-facing) side */
+    /* Right sidebar default: rounded on LEFT side (faces content area) */
     border-radius: var(--prism-radius-sm) 0 0 var(--prism-radius-sm);
     border-right: none;
 }
@@ -905,6 +798,7 @@ body.action-login #content {
 #sidebar-switch-button:hover {
     background: var(--prism-accent);
     border-color: var(--prism-accent);
+    box-shadow: -2px 0 8px rgba(0, 0, 0, 0.15);
 }
 
 #sidebar-switch-button svg {
@@ -917,10 +811,10 @@ body.action-login #content {
     stroke: #fff;
 }
 
-/* Dark mode */
 [data-theme="dark"] #sidebar-switch-button {
-    background: var(--prism-border);
+    background: var(--prism-surface);
     border-color: var(--prism-border);
+    box-shadow: -2px 0 8px rgba(0, 0, 0, 0.3);
 }
 
 [data-theme="dark"] #sidebar-switch-button:hover {
@@ -928,7 +822,7 @@ body.action-login #content {
     border-color: var(--prism-accent);
 }
 
-/* Collapsed sidebar — hide the empty sidebar strip */
+/* Collapsed sidebar — collapse the empty strip entirely */
 #main.collapsedsidebar #sidebar {
     overflow: hidden;
     width: 0 !important;
@@ -939,24 +833,23 @@ body.action-login #content {
     box-shadow: none !important;
 }
 
-/* When collapsed: button rounded on the CONTENT-FACING side (still left for right sidebar) */
-#main.collapsedsidebar #sidebar-switch-button {
-    box-shadow: var(--prism-shadow-sm);
-}
-
 /* ==========================================================
    8b. SIDEBAR POSITION (class: prism-sidebar-left on <html>)
-   Injected by companion plugin when sidebar_position = 'left'.
    ========================================================== */
 html.prism-sidebar-left #main {
     flex-direction: row-reverse;
 }
 
-/* Left sidebar: button rounded on the RIGHT (content-facing) side */
+/* Left sidebar: button rounded on RIGHT side (faces content area) */
 html.prism-sidebar-left #sidebar-switch-button {
     border-radius: 0 var(--prism-radius-sm) var(--prism-radius-sm) 0;
-    border-right: 1px solid var(--prism-border);
     border-left: none;
+    border-right: 1px solid var(--prism-border);
+    box-shadow: 2px 0 6px rgba(0, 0, 0, 0.08);
+}
+
+html.prism-sidebar-left #sidebar-switch-button:hover {
+    box-shadow: 2px 0 8px rgba(0, 0, 0, 0.15);
 }
 
 /* ==========================================================
