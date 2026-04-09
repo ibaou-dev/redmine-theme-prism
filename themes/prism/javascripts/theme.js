@@ -52,8 +52,7 @@
         initSearchWidget();      // 2. Desktop search refinement
         initHeaderLayout();      // 3. Header layout restructuring
         initAccountDropdown();   // 4. Avatar hover dropdown
-        initSidebarToggle();     // 5. Sidebar toggle — JS-positioned at content/sidebar boundary
-        initViewportClasses();   // 6. Viewport detection
+        initViewportClasses();   // 5. Viewport detection
         initMobileProjectJump(); // 7. Mobile project-jump overlay
         initMobileSearch();      // 8. Mobile search bar
         initIssueEditLinks();    // 9. Direct edit link on issue rows
@@ -212,74 +211,6 @@
         header.insertBefore(headerTop, header.firstChild);
     }
 
-
-    // ─── Sidebar Toggle ─────────────────────────────────────────
-    // The toggle is repositioned by JS to always sit at the vertical
-    // centre of the viewport, at the boundary between content and sidebar.
-    //
-    // • Expanded sidebar  → button sits at the content-side edge of the sidebar
-    // • Collapsed sidebar → button sits at the viewport edge (same side)
-    //
-    // Uses position:fixed so it works regardless of sidebar overflow:hidden,
-    // sticky context, or any ancestor constraint.
-
-    function initSidebarToggle() {
-        var panel  = document.getElementById('sidebar-switch-panel');
-        var btn    = document.getElementById('sidebar-switch-button');
-        var main   = document.getElementById('main');
-        if (!panel || !main) return;
-
-        // Move panel to <body> so it escapes sidebar's overflow:hidden/width:0
-        document.body.appendChild(panel);
-
-        var isLeft = document.documentElement.classList.contains('prism-sidebar-left');
-
-        // Button always stays fixed to the outer edge of the page —
-        // right edge for right sidebar, left edge for left sidebar.
-        // Chevron points outward when open (click to collapse) and inward when collapsed (click to expand).
-        // Right sidebar open  → chevron ‹ (points left, away from button = toward collapsing)
-        // Right sidebar closed → chevron › (points right, toward button = expand from this side)
-        var svgOpen   = // sidebar is open: chevron points INWARD (collapse)
-            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" ' +
-            'stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-            (isLeft ? '<polyline points="9 18 15 12 9 6"/>' : '<polyline points="15 18 9 12 15 6"/>') +
-            '</svg>';
-        var svgClosed = // sidebar is closed: chevron points OUTWARD (expand)
-            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" ' +
-            'stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-            (isLeft ? '<polyline points="15 18 9 12 15 6"/>' : '<polyline points="9 18 15 12 9 6"/>') +
-            '</svg>';
-
-        function update() {
-            var collapsed = main.classList.contains('collapsedsidebar');
-            if (btn) btn.innerHTML = collapsed ? svgClosed : svgOpen;
-
-            // Always anchor to the outer page edge — button never travels with sidebar
-            panel.style.position  = 'fixed';
-            panel.style.top       = '50%';
-            panel.style.transform = 'translateY(-50%)';
-            panel.style.zIndex    = '200';
-            panel.style.width     = '0';
-            panel.style.padding   = '0';
-            panel.style.overflow  = 'visible';
-
-            if (isLeft) {
-                panel.style.left  = '0';
-                panel.style.right = '';
-            } else {
-                // Anchor panel at (viewport - btnW) so the 20px button spans
-                // from there to the right edge. width:0 + overflow:visible means
-                // the button protrudes LEFT from the anchor point.
-                panel.style.left  = (window.innerWidth - 20) + 'px';
-                panel.style.right = '';
-            }
-        }
-
-        update();
-
-        var mo = new MutationObserver(function () { setTimeout(update, 50); });
-        mo.observe(main, { attributes: true, attributeFilter: ['class'] });
-    }
 
 
     // ─── Account Avatar Dropdown ─────────────────────────────────
