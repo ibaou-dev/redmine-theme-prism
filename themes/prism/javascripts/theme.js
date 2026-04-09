@@ -229,94 +229,56 @@
         var main   = document.getElementById('main');
         if (!panel || !main) return;
 
-        // Move the panel to <body> so it is never clipped by #sidebar's
-        // overflow:hidden / width:0 when the sidebar collapses.
-        // Redmine's existing click handler on #sidebar-switch-button survives
-        // the DOM move because event listeners are attached to the element, not
-        // its position in the tree.
+        // Move panel to <body> so it escapes sidebar's overflow:hidden/width:0
         document.body.appendChild(panel);
 
         var isLeft = document.documentElement.classList.contains('prism-sidebar-left');
 
-        // Chevron SVGs — pointing inward = "close", outward = "open"
-        // Right sidebar: close = chevrons-right (›), open = chevrons-left (‹)
-        // Left  sidebar: close = chevrons-left  (‹), open = chevrons-right (›)
-        // Right sidebar default: close = push right (›), open = pull left (‹)
-        // Left  sidebar:        close = push left  (‹), open = pull right (›)
-        var svgClose =
-            '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" ' +
-            'stroke="currentColor" stroke-width="3" stroke-linecap="round" ' +
-            'stroke-linejoin="round" aria-hidden="true">' +
+        // Button always stays fixed to the outer edge of the page —
+        // right edge for right sidebar, left edge for left sidebar.
+        // Chevron points outward when open (click to collapse) and inward when collapsed (click to expand).
+        // Right sidebar open  → chevron ‹ (points left, away from button = toward collapsing)
+        // Right sidebar closed → chevron › (points right, toward button = expand from this side)
+        var svgOpen   = // sidebar is open: chevron points INWARD (collapse)
+            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" ' +
+            'stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
             (isLeft ? '<polyline points="9 18 15 12 9 6"/>' : '<polyline points="15 18 9 12 15 6"/>') +
             '</svg>';
-        var svgOpen =
-            '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" ' +
-            'stroke="currentColor" stroke-width="3" stroke-linecap="round" ' +
-            'stroke-linejoin="round" aria-hidden="true">' +
+        var svgClosed = // sidebar is closed: chevron points OUTWARD (expand)
+            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" ' +
+            'stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
             (isLeft ? '<polyline points="15 18 9 12 15 6"/>' : '<polyline points="9 18 15 12 9 6"/>') +
             '</svg>';
 
-        function setIcon(collapsed) {
-            if (btn) btn.innerHTML = collapsed ? svgOpen : svgClose;
-        }
-
-        function reposition() {
-            var sidebar   = document.getElementById('sidebar');
+        function update() {
             var collapsed = main.classList.contains('collapsedsidebar');
-            // Use the CSS-declared width (18px) directly — offsetWidth is unreliable
-            // at DOMContentLoaded before the theme stylesheet has fully applied.
-            var btnW      = 18;
+            if (btn) btn.innerHTML = collapsed ? svgClosed : svgOpen;
 
-            // position:fixed + vertical centre.
-            // Use left-only positioning: setting `right` on a block <div> makes
-            // the browser stretch it to full viewport width (left = static pos).
-            // width:0 + overflow:visible lets the button protrude from a zero-
-            // width anchor point, keeping dimensions correct regardless of side.
+            // Always anchor to the outer page edge — button never travels with sidebar
             panel.style.position  = 'fixed';
             panel.style.top       = '50%';
             panel.style.transform = 'translateY(-50%)';
             panel.style.zIndex    = '200';
-            panel.style.padding   = '0';
             panel.style.width     = '0';
+            panel.style.padding   = '0';
             panel.style.overflow  = 'visible';
-            panel.style.right     = '';  // always clear
 
             if (isLeft) {
-                // Left sidebar: anchor at sidebar's right edge; button protrudes right
-                if (collapsed || !sidebar) {
-                    panel.style.left = '0';
-                } else {
-                    var r = sidebar.getBoundingClientRect();
-                    panel.style.left = r.right + 'px';
-                }
+                panel.style.left  = '0';
+                panel.style.right = '';
             } else {
-                // Right sidebar: anchor so button's right edge meets sidebar's left
-                if (collapsed || !sidebar) {
-                    panel.style.left = (window.innerWidth - btnW) + 'px';
-                } else {
-                    var r = sidebar.getBoundingClientRect();
-                    panel.style.left = (r.left - btnW) + 'px';
-                }
+                // Anchor panel at (viewport - btnW) so the 20px button spans
+                // from there to the right edge. width:0 + overflow:visible means
+                // the button protrudes LEFT from the anchor point.
+                panel.style.left  = (window.innerWidth - 20) + 'px';
+                panel.style.right = '';
             }
-
-            setIcon(collapsed);
         }
 
-        // Initial position + icon
-        reposition();
+        update();
 
-        // Reposition whenever Redmine toggles the collapsedsidebar class on #main
-        var mo = new MutationObserver(function () {
-            setTimeout(reposition, 50); // small delay for CSS transition
-        });
+        var mo = new MutationObserver(function () { setTimeout(update, 50); });
         mo.observe(main, { attributes: true, attributeFilter: ['class'] });
-
-        // Reposition on window resize
-        var resizeTimer;
-        window.addEventListener('resize', function () {
-            clearTimeout(resizeTimer);
-            resizeTimer = setTimeout(reposition, 100);
-        });
     }
 
 

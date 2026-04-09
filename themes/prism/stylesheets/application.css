@@ -767,52 +767,52 @@ body.action-login #content {
 }
 
 /* ── Sidebar collapse toggle ─────────────────────────────────
-   JS (initSidebarToggle) owns all positioning: position:fixed,
-   top:50%, transform:translateY(-50%), and the correct left/right
-   computed from the sidebar's live bounding rect.
-   CSS here is decoration only.                               */
+   Button is always fixed to the outer edge of the page.
+   JS moves panel to <body> and sets position/right/left.    */
 
 #sidebar-switch-panel {
     z-index: 200;
     padding: 0;
-    margin: 0 !important;  /* Redmine base CSS sets margin-left:-20px; override it */
+    margin: 0 !important;  /* Redmine sets margin-left:-20px on this element */
     overflow: visible;
 }
 
-/* Visible tab-handle button at the content/sidebar boundary */
 #sidebar-switch-button {
     display: inline-flex !important;
     align-items: center;
     justify-content: center;
-    width: 18px !important;
-    height: 48px !important;
+    width: 20px !important;
+    height: 56px !important;
     padding: 0 !important;
     margin: 0 !important;
     box-sizing: border-box !important;
     background: var(--prism-accent);
     border: none;
-    box-shadow: -2px 0 6px rgba(0, 0, 0, 0.18);
+    box-shadow: -3px 0 8px rgba(0, 0, 0, 0.22);
     cursor: pointer;
     transition: background var(--prism-transition), box-shadow var(--prism-transition);
-    /* Right sidebar: rounded on LEFT side (faces content area) */
     border-radius: var(--prism-radius-sm) 0 0 var(--prism-radius-sm);
     text-decoration: none !important;
     line-height: 1;
+    color: #fff;
 }
 
 #sidebar-switch-button:hover {
-    background: var(--prism-primary-hover);
-    box-shadow: -2px 0 10px rgba(0, 0, 0, 0.28);
+    background: var(--prism-accent-hover);
+    box-shadow: -4px 0 12px rgba(0, 0, 0, 0.30);
     text-decoration: none !important;
+    color: #fff;
 }
 
 #sidebar-switch-button svg {
-    stroke: #fff;
+    stroke: #fff !important;
+    fill: none;
     flex-shrink: 0;
     display: block;
+    overflow: visible;
 }
 
-/* Collapsed sidebar — collapse the empty strip entirely */
+/* Collapsed sidebar — hide the sidebar strip */
 #main.collapsedsidebar #sidebar {
     overflow: hidden;
     width: 0 !important;
@@ -830,14 +830,13 @@ html.prism-sidebar-left #main {
     flex-direction: row-reverse;
 }
 
-/* Left sidebar: button rounded on RIGHT side (faces content area) */
 html.prism-sidebar-left #sidebar-switch-button {
     border-radius: 0 var(--prism-radius-sm) var(--prism-radius-sm) 0;
-    box-shadow: 2px 0 6px rgba(0, 0, 0, 0.18);
+    box-shadow: 3px 0 8px rgba(0, 0, 0, 0.22);
 }
 
 html.prism-sidebar-left #sidebar-switch-button:hover {
-    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.28);
+    box-shadow: 4px 0 12px rgba(0, 0, 0, 0.30);
 }
 
 /* ==========================================================
