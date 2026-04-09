@@ -323,6 +323,18 @@ html, body {
     display: flex;
     align-items: center;
     gap: 2px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+#account ul li {
+    list-style: none;
+}
+
+/* Hide the original ul once the dropdown wrapper replaces it */
+#account ul[data-prism-original] {
+    display: none;
 }
 
 #account a {
@@ -443,6 +455,189 @@ html, body {
 }
 
 
+
+
+/* ==========================================================
+   4c. UNIFIED HEADER BAR (desktop ≥ 900px)
+   Built by initUnifiedHeader() in theme.js.
+   Merges #top-menu + #header into one 48px light bar.
+   ========================================================== */
+
+/* Collapse original bars once the unified bar is active */
+#top-menu.prism-merged {
+    height: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    border: none !important;
+}
+
+#header.prism-merged {
+    height: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+/* The bar itself */
+#prism-unified-bar {
+    display: flex;
+    align-items: center;
+    height: 48px;
+    padding: 0 var(--prism-space-lg);
+    background: var(--prism-surface);
+    border-bottom: 1px solid var(--prism-border);
+    box-shadow: var(--prism-shadow-xs);
+    position: relative;
+    z-index: 50;
+}
+
+/* Left group: logo + context + nav */
+.prism-bar-left {
+    display: flex;
+    align-items: center;
+    gap: var(--prism-space-sm);
+    flex-shrink: 0;
+    min-width: 0;
+}
+
+/* Flex spacer */
+.prism-bar-spacer {
+    flex: 1;
+    min-width: var(--prism-space-md);
+}
+
+/* Right group: toggle + search + jump + account */
+.prism-bar-right {
+    display: flex;
+    align-items: center;
+    gap: var(--prism-space-sm);
+    flex-shrink: 0;
+}
+
+/* h1 in the bar — brand/logo text */
+#prism-unified-bar h1 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--prism-text);
+    margin: 0;
+    padding: 0;
+    line-height: 1;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+#prism-unified-bar h1 a {
+    color: var(--prism-text);
+    text-decoration: none;
+}
+
+#prism-unified-bar h1 a:hover {
+    color: var(--prism-accent);
+    text-decoration: none;
+}
+
+/* Logo image variant */
+#prism-unified-bar h1.has-logo {
+    font-size: 0;
+    color: transparent;
+    min-width: 100px;
+    height: 32px;
+    background-image: var(--prism-logo-url);
+    background-repeat: no-repeat;
+    background-size: contain;
+    background-position: left center;
+}
+
+/* #main-menu rescued from #header — sits as a second row below the bar */
+#main-menu.prism-rescued {
+    padding: 0 var(--prism-space-lg);
+    border-bottom: 1px solid var(--prism-border);
+    /* No background: inherits var(--prism-surface) from the page */
+}
+
+/* Nav wrapper */
+.prism-bar-nav {
+    display: flex;
+    align-items: center;
+}
+
+.prism-bar-nav ul {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.prism-bar-nav li {
+    display: flex;
+    align-items: center;
+    float: none;
+}
+
+.prism-bar-nav a {
+    color: var(--prism-text-secondary);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: var(--prism-radius-xs);
+    transition: all var(--prism-transition);
+    white-space: nowrap;
+    text-decoration: none;
+}
+
+.prism-bar-nav a:hover {
+    background: var(--prism-bg-alt);
+    color: var(--prism-text);
+    text-decoration: none;
+}
+
+.prism-bar-nav li.current > a {
+    color: var(--prism-accent);
+    font-weight: 600;
+    background: var(--prism-accent-light);
+}
+
+/* Theme toggle: override on-dark colours for the light bar */
+#prism-unified-bar .prism-theme-toggle {
+    border-color: var(--prism-border);
+    color: var(--prism-text-secondary);
+}
+
+#prism-unified-bar .prism-theme-toggle:hover {
+    background: var(--prism-bg-alt);
+    border-color: var(--prism-border);
+    color: var(--prism-text);
+}
+
+/* Account trigger: override on-dark colours */
+#prism-unified-bar .prism-account-trigger {
+    color: var(--prism-text);
+    border-color: transparent;
+}
+
+#prism-unified-bar .prism-account-trigger:hover {
+    background: var(--prism-bg-alt);
+    border-color: var(--prism-border);
+}
+
+/* Not-logged-in links in unified bar */
+#prism-unified-bar #account.prism-not-logged-in a {
+    color: var(--prism-text-secondary);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+#prism-unified-bar #account.prism-not-logged-in a:hover {
+    background: var(--prism-bg-alt);
+    color: var(--prism-text);
+}
 
 
 /* ==========================================================
