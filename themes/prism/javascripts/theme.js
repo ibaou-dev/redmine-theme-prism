@@ -50,9 +50,9 @@
     document.addEventListener('DOMContentLoaded', function () {
         initThemeToggle();       // 1. Dark mode toggle
         initSearchWidget();      // 2. Desktop search refinement
-        initAccountDropdown();   // 3. Avatar hover dropdown (before header, so wrapper exists)
-        initHeaderLayout();      // 4. Header layout + top-menu merge
-        initSidebarToggle();     // 5. Sidebar toggle icon + dynamic positioning
+        initHeaderLayout();      // 3. Header layout restructuring
+        initAccountDropdown();   // 4. Avatar hover dropdown
+        initSidebarToggle();     // 5. Sidebar toggle — JS-positioned at content/sidebar boundary
         initViewportClasses();   // 6. Viewport detection
         initMobileProjectJump(); // 7. Mobile project-jump overlay
         initMobileSearch();      // 8. Mobile search bar
@@ -206,49 +206,8 @@
         if (quickSearch) headerWidgets.appendChild(quickSearch);
         if (projectJump) headerWidgets.appendChild(projectJump);
 
-        // ── Merge #top-menu into #header ──────────────────────
-        // Moves the entire top-menu content (nav links + toggle + account)
-        // into the header row, then collapses the empty top-menu bar.
-        var topMenu = document.getElementById('top-menu');
-        if (topMenu) {
-            // 1. Navigation links (My page, Projects, Help…)
-            //    First <ul> in #top-menu holds the Redmine nav links.
-            var topMenuUl = topMenu.querySelector('ul');
-            if (topMenuUl && topMenuUl.children.length) {
-                var headerNav = document.createElement('nav');
-                headerNav.className = 'prism-header-nav';
-                headerNav.appendChild(topMenuUl);   // move (preserves elements)
-                // Insert right after h1
-                if (title) {
-                    headerTop.appendChild(title);
-                    headerTop.appendChild(headerNav);
-                } else {
-                    headerTop.appendChild(headerNav);
-                }
-            } else {
-                if (title) headerTop.appendChild(title);
-            }
-
-            // 2. Right-side actions (theme toggle + account dropdown)
-            var headerActions = document.createElement('div');
-            headerActions.className = 'prism-header-actions';
-
-            var themeToggle = topMenu.querySelector('.prism-theme-toggle');
-            if (themeToggle) headerActions.appendChild(themeToggle);
-
-            var account = document.getElementById('account');
-            if (account) headerActions.appendChild(account);
-
-            headerTop.appendChild(headerWidgets);
-            headerTop.appendChild(headerActions);
-
-            // Collapse the now-empty top-menu
-            topMenu.classList.add('prism-top-menu-merged');
-        } else {
-            // No top-menu (edge case): original two-element layout
-            if (title) headerTop.appendChild(title);
-            headerTop.appendChild(headerWidgets);
-        }
+        if (title) headerTop.appendChild(title);
+        headerTop.appendChild(headerWidgets);
 
         header.insertBefore(headerTop, header.firstChild);
     }
@@ -275,15 +234,17 @@
         // Chevron SVGs — pointing inward = "close", outward = "open"
         // Right sidebar: close = chevrons-right (›), open = chevrons-left (‹)
         // Left  sidebar: close = chevrons-left  (‹), open = chevrons-right (›)
-        var svgClose = // arrow pointing toward the sidebar (push it away)
-            '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" ' +
-            'stroke="currentColor" stroke-width="2.5" stroke-linecap="round" ' +
+        // Right sidebar default: close = push right (›), open = pull left (‹)
+        // Left  sidebar:        close = push left  (‹), open = pull right (›)
+        var svgClose =
+            '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" ' +
+            'stroke="currentColor" stroke-width="3" stroke-linecap="round" ' +
             'stroke-linejoin="round" aria-hidden="true">' +
             (isLeft ? '<polyline points="9 18 15 12 9 6"/>' : '<polyline points="15 18 9 12 15 6"/>') +
             '</svg>';
-        var svgOpen = // arrow pointing away from the sidebar (pull it out)
-            '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" ' +
-            'stroke="currentColor" stroke-width="2.5" stroke-linecap="round" ' +
+        var svgOpen =
+            '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" ' +
+            'stroke="currentColor" stroke-width="3" stroke-linecap="round" ' +
             'stroke-linejoin="round" aria-hidden="true">' +
             (isLeft ? '<polyline points="15 18 9 12 15 6"/>' : '<polyline points="9 18 15 12 9 6"/>') +
             '</svg>';
