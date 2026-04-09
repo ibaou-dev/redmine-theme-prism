@@ -263,7 +263,9 @@
         function reposition() {
             var sidebar   = document.getElementById('sidebar');
             var collapsed = main.classList.contains('collapsedsidebar');
-            var btnW      = btn ? (btn.offsetWidth || 20) : 20;
+            // Use the CSS-declared width (18px) directly — offsetWidth is unreliable
+            // at DOMContentLoaded before the theme stylesheet has fully applied.
+            var btnW      = 18;
 
             // position:fixed + vertical centre.
             // Use left-only positioning: setting `right` on a block <div> makes

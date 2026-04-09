@@ -775,35 +775,41 @@ body.action-login #content {
 #sidebar-switch-panel {
     z-index: 200;
     padding: 0;
+    margin: 0 !important;  /* Redmine base CSS sets margin-left:-20px; override it */
     overflow: visible;
 }
 
 /* Visible tab-handle button at the content/sidebar boundary */
 #sidebar-switch-button {
-    display: inline-flex;
+    display: inline-flex !important;
     align-items: center;
     justify-content: center;
-    width: 20px;
-    height: 52px;
+    width: 18px !important;
+    height: 48px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
     background: var(--prism-accent);
     border: none;
     box-shadow: -2px 0 6px rgba(0, 0, 0, 0.18);
     cursor: pointer;
-    transition: background var(--prism-transition);
-    /* Right sidebar default: rounded on LEFT side (faces content area) */
+    transition: background var(--prism-transition), box-shadow var(--prism-transition);
+    /* Right sidebar: rounded on LEFT side (faces content area) */
     border-radius: var(--prism-radius-sm) 0 0 var(--prism-radius-sm);
-    text-decoration: none;
+    text-decoration: none !important;
+    line-height: 1;
 }
 
 #sidebar-switch-button:hover {
     background: var(--prism-primary-hover);
-    box-shadow: -2px 0 8px rgba(0, 0, 0, 0.25);
-    text-decoration: none;
+    box-shadow: -2px 0 10px rgba(0, 0, 0, 0.28);
+    text-decoration: none !important;
 }
 
 #sidebar-switch-button svg {
     stroke: #fff;
     flex-shrink: 0;
+    display: block;
 }
 
 /* Collapsed sidebar — collapse the empty strip entirely */
@@ -831,7 +837,7 @@ html.prism-sidebar-left #sidebar-switch-button {
 }
 
 html.prism-sidebar-left #sidebar-switch-button:hover {
-    box-shadow: 2px 0 8px rgba(0, 0, 0, 0.25);
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.28);
 }
 
 /* ==========================================================
