@@ -56,6 +56,9 @@
                   <td style="text-align: center; vertical-align: middle;">
                     <% matrix = comp.deployment_matrices.find_by(cicd_tenant_environment_id: env.id) %>
                     <% if matrix %>
+                      <%# Latest deployment on this matrix cell %>
+                      <% last_dep = CicdDeployment.where(cicd_deployment_matrix_id: matrix.id)
+                                                   .order(updated_at: :desc).first %>
                       <div class="matrix-cell mapped" title="Pipeline: <%= matrix.pipeline_name %>">
                         <span class="badge badge-success">Mapped</span>
                         <div style="margin-top:2px;">
@@ -64,6 +67,30 @@
                         </div>
                         <% if matrix.pipeline_name.present? %>
                           <div style="font-size: 0.8em; margin-top: 4px; color: #666;"><%= matrix.pipeline_name %></div>
+                        <% end %>
+                        <% if last_dep %>
+                          <% dep_color = case last_dep.status.to_s.downcase
+                                         when 'success', 'passed', 'deployed' then '#2e7d32'
+                                         when 'failed', 'error'               then '#c62828'
+                                         when 'running', 'in_progress'        then '#e65100'
+                                         else '#616161' end %>
+                          <div style="margin-top: 6px; padding-top: 4px; border-top: 1px solid #ddd;">
+                            <span style="font-size:0.75em; color:#555;">Last deploy:</span><br/>
+                            <span style="font-size:0.8em; font-weight:bold; color: <%= dep_color %>;">
+                              <%= last_dep.status.upcase %>
+                            </span>
+                            <span style="font-size:0.75em; color:#666;">
+                              <%= time_ago_in_words(last_dep.updated_at) %> ago
+                            </span>
+                            <% if last_dep.build.build_url.present? %>
+                              <br/><%= link_to "build ##{last_dep.build.build_number}", last_dep.build.build_url,
+                                               target: '_blank', style: 'font-size:0.75em;' %>
+                            <% else %>
+                              <br/><span style="font-size:0.75em; color:#666;">build #<%= last_dep.build.build_number %></span>
+                            <% end %>
+                          </div>
+                        <% else %>
+                          <div style="margin-top: 6px; font-size: 0.75em; color: #999;">No deployments yet</div>
                         <% end %>
                       </div>
                     <% else %>

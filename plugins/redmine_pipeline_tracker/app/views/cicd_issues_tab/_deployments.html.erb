@@ -5,27 +5,55 @@
         <tr>
           <th>Environment</th>
           <th>Status</th>
+          <th>Component</th>
           <th>Build #</th>
+          <th>Requested by</th>
           <th>Date</th>
-          <th>Job URL</th>
+          <th>Job</th>
         </tr>
       </thead>
       <tbody>
         <% @deployments.each do |deployment| %>
           <tr class="<%= cycle('odd', 'even') %>">
-            <td><strong><%= deployment.environment_name.upcase %></strong></td>
             <td>
-              <% color = case deployment.status.downcase 
-                         when 'success', 'passed', 'deployed' then 'green'
-                         when 'failed', 'error' then 'red'
-                         when 'running', 'in_progress' then 'orange'
-                         else 'gray' end %>
-              <span class="badge" style="background-color: <%= color %>; color: white;">
-                <%= deployment.status.upcase %>
-              </span>
+              <strong><%= deployment.environment_name.upcase %></strong>
+              <% if deployment.cicd_tenant_environment %>
+                <br/><small style="color:#555;"><%= deployment.cicd_tenant_environment.environment_type&.name %></small>
+              <% end %>
             </td>
             <td>
-              <%= link_to "\##{deployment.build.build_number}", deployment.build.build_url, target: '_blank', title: 'Open Build' %>
+              <% color = case deployment.status.to_s.downcase
+                         when 'success', 'passed', 'deployed' then '#2e7d32'
+                         when 'failed', 'error'               then '#c62828'
+                         when 'running', 'in_progress'        then '#e65100'
+                         else '#616161' end %>
+              <span class="badge" style="background-color: <%= color %>; color: white; padding: 2px 6px; border-radius: 3px;">
+                <%= deployment.status.upcase %>
+              </span>
+              <% if deployment.matrix_resolved? %>
+                <br/><small style="color: #2e7d32; font-size: 0.75em;" title="Linked to topology matrix">&#10003; resolved</small>
+              <% end %>
+            </td>
+            <td>
+              <% if deployment.build.cicd_tenant_component %>
+                <%= deployment.build.cicd_tenant_component.name %>
+              <% else %>
+                <span style="color: #999;">—</span>
+              <% end %>
+            </td>
+            <td>
+              <% if deployment.build.build_url.present? %>
+                <%= link_to "##{deployment.build.build_number}", deployment.build.build_url, target: '_blank', title: 'Open Build' %>
+              <% else %>
+                #<%= deployment.build.build_number %>
+              <% end %>
+            </td>
+            <td>
+              <% if deployment.cicd_issue %>
+                <%= link_to "##{deployment.cicd_issue.id} #{deployment.cicd_issue.subject.truncate(30)}", issue_path(deployment.cicd_issue), title: deployment.cicd_issue.subject %>
+              <% else %>
+                <span style="color: #999;">—</span>
+              <% end %>
             </td>
             <td><%= format_time(deployment.updated_at) %></td>
             <td>

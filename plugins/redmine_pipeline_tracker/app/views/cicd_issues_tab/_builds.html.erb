@@ -5,6 +5,7 @@
         <tr>
           <th>Build #</th>
           <th>Status</th>
+          <th>Component</th>
           <th>Branch</th>
           <th>Commit</th>
           <th>Date</th>
@@ -14,24 +15,35 @@
         <% @builds.each do |build| %>
           <tr class="<%= cycle('odd', 'even') %>">
             <td>
-              <%= link_to "\##{build.build_number}", build.build_url, target: '_blank', title: 'Open in CI/CD' %>
+              <% if build.build_url.present? %>
+                <%= link_to "##{build.build_number}", build.build_url, target: '_blank', title: 'Open in CI/CD' %>
+              <% else %>
+                #<%= build.build_number %>
+              <% end %>
             </td>
             <td>
-              <% color = case build.status.downcase 
-                         when 'success', 'passed' then 'green'
-                         when 'failed', 'error' then 'red'
-                         when 'running', 'in_progress' then 'orange'
-                         else 'gray' end %>
-              <span class="badge" style="background-color: <%= color %>; color: white;">
+              <% color = case build.status.to_s.downcase
+                         when 'success', 'passed' then '#2e7d32'
+                         when 'failed', 'error'   then '#c62828'
+                         when 'running', 'in_progress' then '#e65100'
+                         else '#616161' end %>
+              <span class="badge" style="background-color: <%= color %>; color: white; padding: 2px 6px; border-radius: 3px;">
                 <%= build.status.upcase %>
               </span>
+            </td>
+            <td>
+              <% if build.cicd_tenant_component %>
+                <span title="Resolved from topology"><%= build.cicd_tenant_component.name %></span>
+              <% else %>
+                <span style="color: #999;" title="No topology match">—</span>
+              <% end %>
             </td>
             <td><%= build.branch %></td>
             <td>
               <% if build.changeset %>
-                <%= link_to_revision(build.changeset, build.changeset.repository, text: build.git_hash.truncate(8)) %>
-              <% else %>
-                <%= build.git_hash.truncate(8) %>
+                <%= link_to_revision(build.changeset, build.changeset.repository, text: build.git_hash.to_s.truncate(8)) %>
+              <% elsif build.git_hash.present? %>
+                <code><%= build.git_hash.truncate(8) %></code>
               <% end %>
             </td>
             <td><%= format_time(build.updated_at) %></td>
