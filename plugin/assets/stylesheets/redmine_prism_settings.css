@@ -1,0 +1,338 @@
+/* ============================================================
+   Redmine Prism — Settings page styles
+   ============================================================ */
+
+/* ── Tab navigation ─────────────────────────────────────── */
+#prism-settings {
+  max-width: 900px;
+}
+
+.prism-tabs {
+  margin-bottom: 0;
+  border-bottom: 2px solid #ddd;
+}
+
+.prism-tab-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 2px;
+  flex-wrap: wrap;
+}
+
+.prism-tab-list li {
+  margin: 0;
+}
+
+.prism-tab {
+  display: inline-block;
+  padding: 8px 18px;
+  border: 1px solid #ddd;
+  border-bottom: none;
+  background: #f5f5f5;
+  color: #555;
+  text-decoration: none;
+  border-radius: 4px 4px 0 0;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.prism-tab:hover {
+  background: #eee;
+  color: #222;
+}
+
+.prism-tab.active {
+  background: #fff;
+  color: #1a1f36;
+  font-weight: 600;
+  border-color: #ddd;
+  border-bottom-color: #fff;
+  margin-bottom: -2px;
+}
+
+/* ── Tab panels ─────────────────────────────────────────── */
+.prism-tab-panel {
+  display: none;
+  padding: 20px 0;
+  border-top: none;
+}
+
+.prism-tab-panel.active {
+  display: block;
+}
+
+/* ── Color preview bar ─── (needs to align with p+label layout) */
+
+/* ── Color picker field ─────────────────────────────────── */
+.prism-color-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.prism-color-picker {
+  width: 40px;
+  height: 32px;
+  padding: 2px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  cursor: pointer;
+  background: none;
+  flex-shrink: 0;
+}
+
+.prism-color-hex {
+  font-family: monospace;
+  font-size: 13px;
+  padding: 4px 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  width: 90px;
+  text-align: center;
+  letter-spacing: 0.05em;
+}
+
+.prism-color-hex:focus {
+  outline: none;
+  border-color: #4c6ef5;
+  box-shadow: 0 0 0 2px rgba(76, 110, 245, 0.2);
+}
+
+/* ── Text / select inputs ───────────────────────────────── */
+.prism-text-input {
+  padding: 5px 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 13px;
+  width: 100%;
+  max-width: 480px;
+}
+
+.prism-select {
+  padding: 5px 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 13px;
+  min-width: 160px;
+}
+
+/* ── Color preview bar ──────────────────────────────────── */
+.prism-color-preview {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 12px 16px;
+  background: #f9f9f9;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+}
+
+.prism-preview-swatch {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid rgba(0,0,0,0.1);
+  flex-shrink: 0;
+  transition: transform 0.15s;
+}
+
+.prism-preview-swatch:hover {
+  transform: scale(1.15);
+}
+
+.prism-preview-label {
+  font-size: 12px;
+  color: #888;
+  margin-left: 8px;
+  font-style: italic;
+}
+
+/* ── Dynamic color tables ───────────────────────────────── */
+.prism-section-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 20px 0 8px;
+  color: #333;
+  border-bottom: 1px solid #e5e5e5;
+  padding-bottom: 4px;
+}
+
+.prism-dynamic-color-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 24px;
+}
+
+.prism-dynamic-color-table th,
+.prism-dynamic-color-table td {
+  padding: 7px 10px;
+  font-size: 13px;
+  border-bottom: 1px solid #eee;
+}
+
+.prism-dynamic-color-table th {
+  background: #f5f5f5;
+  font-weight: 600;
+  color: #444;
+  text-align: left;
+}
+
+.prism-dynamic-color-table td.prism-css-var {
+  color: #888;
+  font-size: 12px;
+}
+
+.prism-dynamic-color-table code {
+  background: #f0f0f0;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 11px;
+  color: #555;
+}
+
+/* ── Custom CSS textarea ────────────────────────────────── */
+.prism-custom-css-input {
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  resize: vertical;
+  width: 100%;
+  max-width: 600px;
+  color: #333;
+  background: #fafafa;
+}
+
+.prism-custom-css-input:focus {
+  outline: none;
+  border-color: #4c6ef5;
+  box-shadow: 0 0 0 2px rgba(76, 110, 245, 0.2);
+}
+
+/* ── Info text ──────────────────────────────────────────── */
+.prism-settings-table em.info {
+  display: block;
+  font-size: 11px;
+  color: #888;
+  font-style: normal;
+  margin-top: 3px;
+}
+
+/* ── Visibility toggle ──────────────────────────────────── */
+.prism-hidden {
+  display: none !important;
+}
+
+/* ── Reset button ───────────────────────────────────────── */
+.prism-reset-btn {
+  margin-left: auto;
+  padding: 4px 12px;
+  font-size: 12px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: #f5f5f5;
+  color: #555;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.prism-reset-btn:hover {
+  background: #e8e8e8;
+  color: #333;
+  border-color: #aaa;
+}
+
+/* ── WCAG Contrast badge ─────────────────────────────────── */
+.prism-contrast-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 10px;
+  white-space: nowrap;
+  line-height: 1.6;
+  vertical-align: middle;
+  letter-spacing: 0.02em;
+}
+
+.prism-contrast-pass {
+  background: #d3f9d8;
+  color: #2b8a3e;
+  border: 1px solid #b2f2bb;
+}
+
+.prism-contrast-partial {
+  background: #fff3cd;
+  color: #856404;
+  border: 1px solid #ffeeba;
+}
+
+.prism-contrast-fail {
+  background: #ffe3e3;
+  color: #c92a2a;
+  border: 1px solid #ffc9c9;
+}
+
+/* ── Preset export/import controls ──────────────────────── */
+.prism-preset-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 12px;
+  flex-wrap: wrap;
+}
+
+.prism-preset-btn {
+  padding: 5px 14px;
+  font-size: 12px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: #f5f5f5;
+  color: #444;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.prism-preset-btn:hover {
+  background: #e8e8e8;
+  border-color: #aaa;
+  color: #222;
+}
+
+.prism-import-status {
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 3px;
+}
+
+.prism-import-ok  { color: #2b8a3e; background: #d3f9d8; }
+.prism-import-err { color: #c92a2a; background: #ffe3e3; }
+
+/* ── Per-user prefs ─────────────────────────────────────── */
+.prism-user-prefs {
+  margin-top: 16px;
+}
+
+.prism-user-prefs p {
+  margin: 8px 0;
+}
+
+.prism-user-prefs label {
+  display: inline-block;
+  width: 140px;
+  font-weight: 600;
+  color: #444;
+}
+
+.prism-pref-select {
+  padding: 4px 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 13px;
+}

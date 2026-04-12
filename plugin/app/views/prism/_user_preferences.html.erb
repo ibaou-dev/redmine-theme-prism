@@ -1,0 +1,31 @@
+<fieldset class="box tabular prism-user-prefs">
+  <legend>Prism Theme</legend>
+  <p>
+    <label for="prism_user_dark_mode"><%= l(:label_prism_dark_mode) %></label>
+    <%= select_tag 'prism_user[dark_mode]',
+        options_for_select([
+          [l(:label_prism_dark_mode_auto),  'auto'],
+          [l(:label_prism_dark_mode_light), 'light'],
+          [l(:label_prism_dark_mode_dark),  'dark']
+        ], pref.dark_mode || 'auto'),
+        id: 'prism_user_dark_mode',
+        class: 'prism-pref-select' %>
+  </p>
+  <p>
+    <label for="prism_user_compact_view"><%= l(:label_prism_compact_view) %></label>
+    <%= check_box_tag 'prism_user[compact_view]', '1', pref.compact_view,
+        id: 'prism_user_compact_view' %>
+  </p>
+  <p>
+    <label for="prism_user_font_size_scale"><%= l(:label_prism_font_size) %></label>
+    <%= select_tag 'prism_user[font_size_scale]',
+        options_for_select([
+          [l(:label_prism_font_size_compact),     'compact'],
+          [l(:label_prism_font_size_default),     'default'],
+          [l(:label_prism_font_size_comfortable), 'comfortable'],
+          [l(:label_prism_font_size_large),       'large']
+        ], pref.font_size_scale || 'default'),
+        id: 'prism_user_font_size_scale',
+        class: 'prism-pref-select' %>
+  </p>
+</fieldset>

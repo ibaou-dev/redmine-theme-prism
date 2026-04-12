@@ -1,0 +1,94 @@
+en:
+  plugin_redmine_prism:
+    title: Prism Theme Settings
+
+  # Admin settings tab label
+  label_prism_theme_tab: Prism Theme
+
+  # Tab labels
+  label_prism_branding: Branding & Colors
+  label_prism_typography: Typography
+  label_prism_colors: Colors
+  label_prism_dynamic_colors: Dynamic Colors
+  label_prism_advanced: Advanced
+
+  # Branding fields
+  label_prism_primary_color: Primary Color
+  label_prism_primary_color_hint: "Top navigation bar background (e.g. #1a1f36)"
+  label_prism_accent_color: Accent Color
+  label_prism_surface_color: Surface Color
+  label_prism_surface_color_hint: "Card and panel backgrounds (e.g. #ffffff)"
+  label_prism_header_bg_color: Header Background
+  label_prism_header_bg_color_hint: "Header bar background — leave blank to match Surface"
+  label_prism_bg_color: Page Background
+  label_prism_bg_color_hint: "Outer page background (e.g. #f1f3f5)"
+  label_prism_text_color: Text Color
+  label_prism_border_color: Border Color
+  label_prism_logo_url: Logo URL
+  label_prism_logo_url_hint: "URL to your custom logo image (leave blank to use default)"
+  label_prism_site_title: Site Title Override
+  label_prism_site_title_placeholder: "My Redmine"
+  label_prism_color_preview: "Color preview"
+  label_prism_reset_defaults: "Reset to defaults"
+
+  # Typography fields
+  label_prism_font_family: Font Family
+  label_prism_font_family_hint: "Font must be available on the system or loaded via custom CSS"
+  label_prism_font_size: Font Size
+  label_prism_font_size_compact: Compact (13px)
+  label_prism_font_size_default: Default (14px)
+  label_prism_font_size_comfortable: Comfortable (15px)
+  label_prism_font_size_large: Large (16px)
+
+  # Dark mode defaults
+  label_prism_dark_mode: Display Mode
+  label_prism_dark_mode_auto: Auto (follow OS)
+  label_prism_dark_mode_light: Light
+  label_prism_dark_mode_dark: Dark
+  label_prism_dark_mode_hint: "Default display mode for all users (can be overridden per-user)"
+
+  # Dark mode color overrides
+  label_prism_dark_mode_colors: Dark Mode Colors
+  label_prism_dark_mode_colors_hint: "Configure custom colors for dark mode. Use 'Theme Default' to keep the built-in dark palette."
+  label_prism_dark_mode_strategy: Dark Mode Strategy
+  label_prism_dark_strategy_default: "Theme Default (recommended)"
+  label_prism_dark_strategy_manual: "Manual — specify dark colors below"
+  label_prism_dark_primary: Dark Primary
+  label_prism_dark_accent: Dark Accent
+  label_prism_dark_surface: Dark Surface
+  label_prism_dark_bg: Dark Background
+  label_prism_dark_text: Dark Text
+
+  # Compact view & layout
+  label_prism_compact_view: Compact View
+  label_prism_compact_view_hint: "Reduces table row height and spacing for denser information display"
+  label_prism_sidebar_position: Sidebar Position
+  label_prism_sidebar_right: "Right (default)"
+  label_prism_sidebar_left: Left
+  label_prism_sticky_headers: Sticky Table Headers
+  label_prism_sticky_headers_hint: "Keeps column headers visible when scrolling long issue lists"
+
+  # Dynamic colors
+  label_prism_priority_colors: Priority Colors
+  label_prism_tracker_colors: Tracker Colors
+  label_prism_status_colors: Status Colors
+  label_prism_dynamic_colors_hint: "Set colors for each priority, tracker, and status. These are injected as CSS custom properties."
+  label_prism_color: Color
+  label_prism_css_var: CSS Variable
+
+  # Preset export/import
+  label_prism_export_settings: Export settings
+  label_prism_import_settings: Import settings
+
+  # Enhancements
+  label_prism_enhancements: Enhancements
+  label_prism_typeahead_selects: Typeahead Selects
+  label_prism_typeahead_selects_hint: "Replace plain <select> dropdowns with a searchable typeahead input. Type to filter options."
+  label_prism_modal_alerts: Modal Alerts & Confirms
+  label_prism_modal_alerts_hint: "Replace browser's native alert() and confirm() dialogs with themed modals that match the Prism design."
+
+  # Advanced
+  label_prism_custom_css: Custom CSS
+  label_prism_custom_css_hint: "Raw CSS injected into every page. Use CSS custom properties (--prism-*) for best results."
+  label_prism_use_lucide_icons: Use Lucide Icons
+  label_prism_use_lucide_icons_hint: "Replace Redmine's default icons with Lucide icon set (requires icon sprite in theme)"
