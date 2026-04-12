@@ -50,9 +50,12 @@ module RedminePipelineTracker
         req.basic_auth(@user, @token) if @user.present?
         Net::HTTP.start(uri.host, uri.port,
                         use_ssl:      uri.scheme == 'https',
+                        verify_mode:  OpenSSL::SSL::VERIFY_NONE,
                         open_timeout: 8,
                         read_timeout: 15) { |http| http.request(req) }
-      rescue Errno::ECONNREFUSED, Errno::ETIMEDOUT, SocketError => e
+      rescue Errno::ECONNREFUSED, Errno::ETIMEDOUT, Errno::EHOSTUNREACH,
+             Errno::ENETUNREACH, SocketError,
+             Net::OpenTimeout, Net::ReadTimeout => e
         raise ConnectionError, "Cannot reach server: #{e.message}"
       end
 

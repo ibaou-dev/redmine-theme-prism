@@ -47,6 +47,6 @@ class CicdTenantComponentsController < ApplicationController
   private
 
   def allowed_params
-    params.require(:cicd_tenant_component).permit(:name, :cicd_tenant_topology_id, :cicd_component_type_id)
+    params.require(:cicd_tenant_component).permit(:name, :cicd_tenant_topology_id, :cicd_component_type_id, :repository_id)
   end
 end

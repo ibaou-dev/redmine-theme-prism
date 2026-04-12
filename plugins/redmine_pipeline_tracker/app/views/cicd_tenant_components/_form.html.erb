@@ -1,6 +1,20 @@
 <%= labelled_form_for @record, url: @record.new_record? ? cicd_tenant_components_path : cicd_tenant_component_path(@record) do |f| %>
   <%= error_messages_for @record %>
   <div class="box tabular">
-  <p><%= f.text_field :name, required: true %></p>  <p><%= f.select :cicd_tenant_topology_id, CicdTenantTopology.order(:name).map {|c| [c.name, c.id]} %></p>  <p><%= f.select :cicd_component_type_id, CicdComponentType.order(:name).map {|c| [c.name, c.id]} %></p>  </div>
+    <p><%= f.text_field :name, required: true %></p>
+    <p><%= f.select :cicd_tenant_topology_id,
+             CicdTenantTopology.order(:name).map { |c| [c.name, c.id] } %></p>
+    <p><%= f.select :cicd_component_type_id,
+             CicdComponentType.order(:name).map { |c| [c.name, c.id] } %></p>
+    <p>
+      <%= f.select :repository_id,
+            [['— auto-detect from linked projects —', '']] +
+              Repository.where(type: 'Repository::Git').order(:url).map { |r|
+                ["#{r.project.identifier}: #{r.url.to_s.split('/').last}", r.id]
+              },
+            { label: 'Git Repository' } %>
+      <em class="cicd-field-hint">Optional. Required for monorepos or when no project is linked to this component yet.</em>
+    </p>
+  </div>
   <%= submit_tag l(:button_save) %>
 <% end %>
