@@ -3,7 +3,7 @@
 > A Redmine plugin that connects CI/CD builds and deployments with Redmine issues through a structured **Deployment Topology Registry**.
 
 ![Redmine](https://img.shields.io/badge/Redmine-5.0%2B-red)
-![Version](https://img.shields.io/badge/version-0.1.0-blue)
+![Version](https://img.shields.io/badge/version-0.2.0-blue)
 ![License](https://img.shields.io/badge/license-GPL--2.0-green)
 
 ---

@@ -4,7 +4,7 @@ Redmine::Plugin.register :redmine_pipeline_tracker do
   name        'Redmine Pipeline Tracker'
   author      'ibaou'
   description 'Connects CI/CD builds and deployments with Redmine issues via a deployment topology registry'
-  version     '0.1.0'
+  version     '0.2.0'
   url         'https://github.com/ibaou-dev/redmine_pipeline_tracker'
   author_url  'https://github.com/ibaou-dev'
 

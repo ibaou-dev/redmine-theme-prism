@@ -5,9 +5,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
-## [0.1.0] — 2026-04-12
+## [0.2.0] — 2026-04-12
 
-Initial release.
+Initial public release.
+
+> _Bumped from internal 0.1.0 to 0.2.0 to reflect the complete soft-link
+> topology resolution milestone (Phases 1–4) shipped in this version._
 
 ### Added
 
