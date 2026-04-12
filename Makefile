@@ -16,7 +16,7 @@ COMPOSE_TRAEFIK := docker compose -f docker-compose.yml
 
 .PHONY: help setup start start-local stop stop-local restart logs shell \
         migrate seed set-admin-password publish test start-test stop-test start-traefik stop-traefik \
-        references worktree worktree-remove build lint scaffold-plugin scaffold-theme
+        references worktree worktree-remove build lint scaffold-plugin scaffold-theme inject-hosts
 
 help: ## Show available commands
 	@printf '\nRedmine Development Environment\n\n'
@@ -35,6 +35,7 @@ start: start-local ## Alias for start-local
 
 start-local: ## Start local environment (no Traefik required)
 	$(COMPOSE_LOCAL) up -d
+	@$(MAKE) --no-print-directory inject-hosts
 
 stop: stop-local ## Alias for stop-local
 
@@ -43,6 +44,25 @@ stop-local: ## Stop local environment
 
 restart: ## Restart redmine service only
 	$(COMPOSE_LOCAL) restart redmine
+	@$(MAKE) --no-print-directory inject-hosts
+
+inject-hosts: ## Inject EXTRA_HOSTS hostnames into the running redmine container via detected gateway
+	@if [ -n "$(EXTRA_HOSTS)" ]; then \
+	  CONTAINER=$$($(COMPOSE_LOCAL) ps -q redmine 2>/dev/null); \
+	  if [ -z "$$CONTAINER" ]; then echo "  → redmine not running, skipping inject-hosts"; exit 0; fi; \
+	  GATEWAY=$$(docker inspect $$CONTAINER \
+	    --format '{{range .NetworkSettings.Networks}}{{if .Gateway}}{{.Gateway}}{{"\n"}}{{end}}{{end}}' \
+	    | grep -v '^$$' | head -1); \
+	  if [ -z "$$GATEWAY" ]; then echo "  → could not detect gateway, skipping inject-hosts"; exit 0; fi; \
+	  HOSTS="$(EXTRA_HOSTS)"; \
+	  OLD_IFS="$$IFS"; IFS=,; \
+	  for host in $$HOSTS; do \
+	    $(COMPOSE_LOCAL) exec --user root redmine \
+	      sh -c "grep -qF ' $$host' /etc/hosts || echo '$$GATEWAY $$host' >> /etc/hosts"; \
+	  done; \
+	  IFS="$$OLD_IFS"; \
+	  printf '  \033[32m→ extra hosts injected (gateway %s)\033[0m\n' "$$GATEWAY"; \
+	fi
 
 build: ## Rebuild the redmine image
 	$(COMPOSE_LOCAL) build redmine

@@ -1,5 +1,12 @@
 <h3><%= l(:label_cicd_registry) %></h3>
 <ul>
-  <li><%= link_to 'Master Definitions', { action: 'master_definitions' } %></li>
-  <li><%= link_to 'Topology Builder', { action: 'topology_builder' } %></li>
+  <li><%= link_to 'Master Definitions',
+      { controller: 'cicd_admin', action: 'master_definitions' },
+      class: (controller_name == 'cicd_admin' && action_name == 'master_definitions' ? 'selected' : '') %></li>
+  <li><%= link_to 'Topology Builder',
+      { controller: 'cicd_admin', action: 'topology_builder' },
+      class: (controller_name == 'cicd_admin' && action_name == 'topology_builder' ? 'selected' : '') %></li>
+  <li><%= link_to 'Build Servers',
+      { controller: 'cicd_build_servers', action: 'index' },
+      class: (controller_name == 'cicd_build_servers' ? 'selected' : '') %></li>
 </ul>

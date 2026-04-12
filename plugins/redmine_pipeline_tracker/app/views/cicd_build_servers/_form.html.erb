@@ -5,10 +5,9 @@
     <p><%= f.text_field :name, size: 40, required: true %></p>
 
     <p>
-      <%= f.label :server_type, 'Type' %>
       <%= f.select :server_type,
             CicdBuildServer::SERVER_TYPES.map { |t| [t.capitalize, t] },
-            {}, id: 'cicd_build_server_type' %>
+            { label: 'Type' }, id: 'cicd_build_server_type' %>
     </p>
 
     <p><%= f.text_field :base_url, size: 60, required: true,
@@ -17,14 +16,13 @@
     <p><%= f.text_field :auth_user, size: 30, placeholder: 'cicd-bot' %></p>
 
     <p>
-      <%= f.label :auth_token, 'API Token / Password' %>
       <%= f.password_field :auth_token, size: 50,
+            label: 'API Token / Password',
             placeholder: @server.new_record? ? '' : '(unchanged)' %>
-      <em style="font-size:0.8em; color:#777;">Leave blank to keep existing token.</em>
+      <em class="cicd-field-hint">Leave blank to keep existing token.</em>
     </p>
 
     <p>
-      <%= f.label :active, 'Active' %>
       <%= f.check_box :active %>
     </p>
   </div>
@@ -48,17 +46,24 @@
     var result = document.getElementById('cicd-test-conn-result');
     if (!btn) return;
     btn.addEventListener('click', function() {
-      result.textContent = 'Testing…';
+      result.textContent = 'Testing\u2026';
       result.style.color = '#666';
       var xhr = new XMLHttpRequest();
       xhr.open('POST', '<%= test_connection_cicd_build_server_path(@server) %>');
       xhr.setRequestHeader('X-CSRF-Token', document.querySelector('meta[name="csrf-token"]').content);
       xhr.setRequestHeader('Content-Type', 'application/json');
+      xhr.timeout = 25000;
       xhr.onload = function() {
-        var data = JSON.parse(xhr.responseText);
-        result.textContent = data.message || (data.ok ? 'OK' : 'Failed');
-        result.style.color = data.ok ? '#2e7d32' : '#c62828';
+        try {
+          var data = JSON.parse(xhr.responseText);
+          result.textContent = data.message || (data.ok ? 'OK' : 'Failed');
+          result.style.color = data.ok ? '#2e7d32' : '#c62828';
+        } catch(e) {
+          result.textContent = 'Unexpected server error (HTTP ' + xhr.status + ')';
+          result.style.color = '#c62828';
+        }
       };
+      xhr.ontimeout = function() { result.textContent = 'Timed out'; result.style.color = '#c62828'; };
       xhr.onerror = function() { result.textContent = 'Network error'; result.style.color = '#c62828'; };
       xhr.send('{}');
     });

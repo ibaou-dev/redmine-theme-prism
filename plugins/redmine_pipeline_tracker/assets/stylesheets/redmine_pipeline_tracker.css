@@ -178,3 +178,80 @@
   font-size: 0.85em;
   padding: 3px 6px 3px 0;
 }
+
+/* ── Matrix form — pipeline name row ──────────────────────────────────────── */
+
+.cicd-pipeline-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cicd-pipeline-row select {
+  max-width: 220px;
+  font-size: 0.9em;
+  flex-shrink: 0;
+}
+
+.cicd-pipeline-row input[type="text"] {
+  flex: 1;
+  min-width: 200px;
+}
+
+/* ── Matrix form — Jenkins pipeline browser panel ──────────────────────────── */
+
+.cicd-pipeline-browser {
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  padding: 10px 14px;
+  margin: 6px 0 10px;
+  background: #fafafa;
+}
+
+.cicd-pipeline-browser-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 0.9em;
+}
+
+.cicd-pipeline-browser-header a {
+  font-size: 0.85em;
+  color: #666;
+}
+
+.cicd-pipeline-breadcrumb {
+  font-size: 0.8em;
+  color: #666;
+  margin-bottom: 6px;
+}
+
+.cicd-pipeline-browser-body {
+  font-size: 0.85em;
+  min-height: 40px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+/* ── Shared hint / muted text ───────────────────────────────────────────────── */
+
+/* Field-level guidance shown below a form input.
+   Uses prism theme variable with a safe fallback for non-prism contexts. */
+.cicd-field-hint {
+  display: block;
+  font-size: 0.8em;
+  color: var(--prism-text-muted, #94a3b8);
+  font-style: italic;
+  margin-top: 3px;
+  max-width: 520px;
+  line-height: 1.4;
+}
+
+/* Inline muted status / placeholder text (e.g. browser panel empty states).
+   Same colour family, no italic. */
+.cicd-muted {
+  color: var(--prism-text-muted, #94a3b8);
+  font-size: 0.85em;
+}

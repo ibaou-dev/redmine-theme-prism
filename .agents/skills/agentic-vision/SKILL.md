@@ -140,7 +140,7 @@ uv run .agents/skills/agentic-vision/scripts/analyze.py \
 ```bash
 uv run .agents/skills/agentic-vision/scripts/analyze.py \
   --image /path/img.png \
-  --model gemini-2.5-pro \
+  --model gemini-3-flash-preview \
   --json
 ```
 

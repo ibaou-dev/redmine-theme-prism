@@ -79,40 +79,56 @@ class CicdApiController < ::ApplicationController
 
   # GET /cicd/branches?component_id=X
   #
-  # Returns branch names from the Redmine repository linked to the given
-  # CicdTenantComponent (via projects associated to it). Used by the matrix
-  # form to populate the target_branch picker.
+  # Returns branch names from the repository linked to the given CicdTenantComponent.
+  # Priority: component.repository_id (direct link) > projects linked via CicdProjectComponent.
+  # Returns { branches: [...], hint: "..." } — hint is non-null when branches are empty
+  # due to missing configuration, so the form can display a helpful message.
   def branches
     return render json: { error: 'Unauthorized' }, status: :unauthorized unless User.current.logged?
 
     component = CicdTenantComponent.find_by(id: params[:component_id])
-    return render json: [] unless component
+    return render json: { branches: [], hint: nil } unless component
 
     branch_names = collect_branches_for_component(component)
-    render json: branch_names.map { |name| { name: name } }, status: :ok
+    hint = nil
+
+    if branch_names.empty?
+      project_ids = CicdProjectComponent.where(cicd_tenant_component_id: component.id).pluck(:project_id)
+      if component.repository_id.blank? && project_ids.empty?
+        hint = 'No repository configured for this component. Set a Git Repository on the component form, or link a project via Project Settings \u203a Pipeline Tracker.'
+      end
+    end
+
+    render json: { branches: branch_names.map { |name| { name: name } }, hint: hint }, status: :ok
   end
 
   # GET /cicd/versions?component_id=X
   #
   # Returns Redmine versions from all projects that have this component linked,
-  # excluding closed versions. Used by the matrix form for the target_version picker.
+  # excluding closed versions. Returns { versions: [...], hint: "..." } — hint is
+  # non-null when versions are empty due to missing project links.
   def versions
     return render json: { error: 'Unauthorized' }, status: :unauthorized unless User.current.logged?
 
     component = CicdTenantComponent.find_by(id: params[:component_id])
-    return render json: [] unless component
+    return render json: { versions: [], hint: nil } unless component
 
     project_ids = CicdProjectComponent
       .where(cicd_tenant_component_id: component.id)
       .pluck(:project_id)
 
-    versions = Version
+    if project_ids.empty?
+      hint = 'No project is linked to this component. Link a project via Project Settings \u203a Pipeline Tracker to enable version selection.'
+      return render json: { versions: [], hint: hint }, status: :ok
+    end
+
+    version_list = Version
       .where(project_id: project_ids, status: %w[open locked])
       .order(:name)
       .map { |v| { id: v.id, name: v.name, status: v.status, project: v.project&.name } }
       .uniq { |v| v[:name] }
 
-    render json: versions, status: :ok
+    render json: { versions: version_list, hint: nil }, status: :ok
   end
 
   # POST /cicd/deployments
@@ -198,8 +214,23 @@ class CicdApiController < ::ApplicationController
     end
   end
 
-  # Collects branch names from all Git repositories linked to a component's projects.
+  # Collects branch names for a component.
+  # Priority: direct repository_id link (for monorepos) > indirect via linked projects.
   def collect_branches_for_component(component)
+    # Direct repository link takes priority — handles monorepos and pre-linked configs
+    if component.repository_id.present?
+      repo = Repository.find_by(id: component.repository_id)
+      if repo.is_a?(Repository::Git)
+        begin
+          return repo.branches.map(&:to_s).uniq.sort
+        rescue => e
+          Rails.logger.warn("PipelineTracker: could not read branches for repo #{repo.id}: #{e.message}")
+          return []
+        end
+      end
+    end
+
+    # Fall back: discover repos via projects linked to this component
     project_ids = CicdProjectComponent
       .where(cicd_tenant_component_id: component.id)
       .pluck(:project_id)

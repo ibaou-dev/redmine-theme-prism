@@ -70,22 +70,26 @@
       var resultRow = row.nextElementSibling;
       var resultDiv = resultRow.querySelector('.cicd-conn-result');
       resultRow.style.display = '';
-      resultDiv.textContent = 'Testing…';
+      resultDiv.textContent = 'Testing\u2026';
       resultDiv.style.color = '#666';
 
       var xhr = new XMLHttpRequest();
       xhr.open('POST', url);
       xhr.setRequestHeader('X-CSRF-Token', document.querySelector('meta[name="csrf-token"]').content);
       xhr.setRequestHeader('Content-Type', 'application/json');
+      xhr.timeout = 25000;
       xhr.onload = function() {
-        var data = JSON.parse(xhr.responseText);
-        resultDiv.textContent = data.message || (data.ok ? 'OK' : 'Failed');
-        resultDiv.style.color = data.ok ? '#2e7d32' : '#c62828';
+        try {
+          var data = JSON.parse(xhr.responseText);
+          resultDiv.textContent = data.message || (data.ok ? 'OK' : 'Failed');
+          resultDiv.style.color = data.ok ? '#2e7d32' : '#c62828';
+        } catch(e) {
+          resultDiv.textContent = 'Unexpected server error (HTTP ' + xhr.status + ')';
+          resultDiv.style.color = '#c62828';
+        }
       };
-      xhr.onerror = function() {
-        resultDiv.textContent = 'Network error';
-        resultDiv.style.color = '#c62828';
-      };
+      xhr.ontimeout = function() { resultDiv.textContent = 'Timed out'; resultDiv.style.color = '#c62828'; };
+      xhr.onerror = function() { resultDiv.textContent = 'Network error'; resultDiv.style.color = '#c62828'; };
       xhr.send('{}');
     });
   });
