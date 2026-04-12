@@ -50,19 +50,51 @@ module RedminePipelineTracker
         # Rule: Find sub-project mapping to this component. Else use parent project.
         target_project = find_target_project(parent_issue.project, component) || parent_issue.project
 
+        # Look up the deployment matrix cell to enrich the subtask description
+        matrix = CicdDeploymentMatrix.find_by(
+          cicd_tenant_component_id:   component.id,
+          cicd_tenant_environment_id: environment_id
+        )
+
         subtask = Issue.new
         subtask.project = target_project
         subtask.subject = "Deploy #{component.name} to #{component.tenant_topology.name}"
         subtask.tracker_id = parent_issue.tracker_id
         subtask.author_id = parent_issue.author_id
         subtask.parent_issue_id = parent_issue.id
-        subtask.description = "Automated subtask for component: #{component.name}"
+        subtask.description = build_subtask_description(component, matrix)
 
         # Set CI/CD context
         subtask.cicd_tenant_component_id = component.id
         subtask.cicd_tenant_environment_id = environment_id
 
         subtask.save!
+      end
+
+      # Build a structured subtask description that includes the deployment matrix
+      # configuration so DevOps can immediately see what branch/version/pipeline to use.
+      def build_subtask_description(component, matrix)
+        lines = []
+
+        if matrix && (matrix.target_branch.present? || matrix.target_version.present? || matrix.pipeline_name.present?)
+          lines << "h4. Deployment Configuration"
+          lines << ""
+          lines << "| *Field* | *Value* |"
+          lines << "| Target Branch  | @#{matrix.target_branch}@ |"   if matrix.target_branch.present?
+          lines << "| Target Version | #{matrix.target_version} |"     if matrix.target_version.present?
+          lines << "| Pipeline       | @#{matrix.pipeline_name}@ |"    if matrix.pipeline_name.present?
+          lines << ""
+          lines << "---"
+          lines << ""
+        elsif matrix.nil?
+          lines << "_Warning: No deployment matrix configured for this component/environment combination._"
+          lines << ""
+          lines << "---"
+          lines << ""
+        end
+
+        lines << "Automated subtask for component: *#{component.name}*"
+        lines.join("\n")
       end
 
       def find_target_project(parent_project, component)

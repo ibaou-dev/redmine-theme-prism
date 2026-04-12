@@ -8,14 +8,16 @@
 # Instead we boot Rails ourselves, disable the schema maintenance, then
 # load only the Rails testing primitives we actually need.
 
-ENV['RAILS_ENV'] = 'test'
+# Use the development environment — the dev container's database.yml only
+# contains a `development` section (no `test` section). Transactional tests
+# ensure all changes are rolled back between test runs, so the dev DB remains
+# unaffected.
+ENV['RAILS_ENV'] = 'development'
 
-# Boot the Rails application (reads config/additional_environment.rb which
-# already sets `config.active_record.maintain_test_schema = false`).
+# Boot the Rails application.
 require File.expand_path('../../../../config/environment', __FILE__)
 
-# Belt-and-suspenders: make sure maintain_test_schema is off before
-# requiring rails/test_help (which calls maintain_test_schema! immediately).
+# Disable schema maintenance to avoid forking rake subprocesses.
 ActiveRecord.maintain_test_schema = false
 
 require 'rails/test_help'
@@ -52,6 +54,11 @@ module PipelineTrackerTestHelper
   #
   # Returns a hash with symbolic keys for every created record.
   def create_test_topology(project: Project.find(1))
+    # Clean up any leftover topology context for this project from previous runs
+    # (only needed when running against the development DB without a separate test DB).
+    CicdProjectComponent.where(project_id: project.id).delete_all
+    CicdProjectTopologyLink.where(project_id: project.id).delete_all
+
     product_type   = CicdProductType.create!(name: "WebApp-#{SecureRandom.hex(4)}")
     backend_type   = CicdComponentType.create!(name: 'Backend',  cicd_product_type_id: product_type.id)
     frontend_type  = CicdComponentType.create!(name: 'Frontend', cicd_product_type_id: product_type.id)

@@ -7,6 +7,7 @@
   <ul>
     <li><%= link_to 'Master Definitions', { action: 'master_definitions' }, class: (action_name == 'master_definitions' ? 'selected' : nil) %></li>
     <li><%= link_to 'Topology Builder', { action: 'topology_builder' }, class: (action_name == 'topology_builder' ? 'selected' : nil) %></li>
+    <li><%= link_to 'Build Servers', cicd_build_servers_path %></li>
   </ul>
 </div>
 

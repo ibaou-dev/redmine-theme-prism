@@ -47,6 +47,74 @@ class CicdApiController < ::ApplicationController
     end
   end
 
+  # GET /cicd/matrix_info?component_id=X&environment_id=Y
+  #
+  # Used by the deployment issue form to show a live preview of what will be
+  # deployed when a BA selects a component + environment combination.
+  # Requires a logged-in Redmine session (not API key auth).
+  def matrix_info
+    return render json: { error: 'Unauthorized' }, status: :unauthorized unless User.current.logged?
+
+    matrix = CicdDeploymentMatrix.find_by(
+      cicd_tenant_component_id:  params[:component_id],
+      cicd_tenant_environment_id: params[:environment_id]
+    )
+
+    unless matrix
+      return render json: { configured: false }, status: :ok
+    end
+
+    last_dep = CicdDeployment.where(cicd_deployment_matrix_id: matrix.id)
+                              .order(updated_at: :desc).first
+
+    render json: {
+      configured:              true,
+      target_branch:           matrix.target_branch.presence,
+      target_version:          matrix.target_version.presence,
+      pipeline_name:           matrix.pipeline_name.presence,
+      last_deployment_status:  last_dep&.status,
+      last_deployment_date:    last_dep ? last_dep.updated_at.strftime('%Y-%m-%d %H:%M') : nil
+    }, status: :ok
+  end
+
+  # GET /cicd/branches?component_id=X
+  #
+  # Returns branch names from the Redmine repository linked to the given
+  # CicdTenantComponent (via projects associated to it). Used by the matrix
+  # form to populate the target_branch picker.
+  def branches
+    return render json: { error: 'Unauthorized' }, status: :unauthorized unless User.current.logged?
+
+    component = CicdTenantComponent.find_by(id: params[:component_id])
+    return render json: [] unless component
+
+    branch_names = collect_branches_for_component(component)
+    render json: branch_names.map { |name| { name: name } }, status: :ok
+  end
+
+  # GET /cicd/versions?component_id=X
+  #
+  # Returns Redmine versions from all projects that have this component linked,
+  # excluding closed versions. Used by the matrix form for the target_version picker.
+  def versions
+    return render json: { error: 'Unauthorized' }, status: :unauthorized unless User.current.logged?
+
+    component = CicdTenantComponent.find_by(id: params[:component_id])
+    return render json: [] unless component
+
+    project_ids = CicdProjectComponent
+      .where(cicd_tenant_component_id: component.id)
+      .pluck(:project_id)
+
+    versions = Version
+      .where(project_id: project_ids, status: %w[open locked])
+      .order(:name)
+      .map { |v| { id: v.id, name: v.name, status: v.status, project: v.project&.name } }
+      .uniq { |v| v[:name] }
+
+    render json: versions, status: :ok
+  end
+
   # POST /cicd/deployments
   #
   # Required params: environment_name, status
@@ -128,6 +196,28 @@ class CicdApiController < ::ApplicationController
         Rails.logger.warn("PipelineTracker [API]: Issue ##{id} not found during linking")
       end
     end
+  end
+
+  # Collects branch names from all Git repositories linked to a component's projects.
+  def collect_branches_for_component(component)
+    project_ids = CicdProjectComponent
+      .where(cicd_tenant_component_id: component.id)
+      .pluck(:project_id)
+
+    branches = []
+    Project.where(id: project_ids).each do |project|
+      project.repositories.select { |r| r.is_a?(Repository::Git) }.each do |repo|
+        begin
+          branches.concat(repo.branches.map(&:to_s))
+        rescue => e
+          Rails.logger.warn("PipelineTracker: could not read branches for repo #{repo.id}: #{e.message}")
+        end
+      end
+    end
+    branches.uniq.sort
+  rescue => e
+    Rails.logger.warn("PipelineTracker: collect_branches_for_component error: #{e.message}")
+    []
   end
 
   def render_not_found(resource)
