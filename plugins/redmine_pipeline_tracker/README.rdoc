@@ -1,16 +1,82 @@
-```rdoc
 = redmine_pipeline_tracker
 
-A Redmine plugin that connects CI/CD builds and deployments with Redmine issues
-via a deployment topology registry.
+Connects CI/CD builds and deployments with Redmine issues via a structured
+deployment topology registry.
 
-== Features
+== Requirements
 
-* Deployment topology registry: define products, component types, environment types,
-  and instantiate deployment topologies with matrices.
-* Link Redmine projects to deployment topologies and map project ownership to components.
-* Automatic subtask generation per component when creating deployment tracker issues.
-* External API for CI/CD systems to push build and deployment events.
-* Real-time build and deployment status badges on Redmine issues.
-* Build and deployment history tabs on issue detail pages.
-```
+* Redmine 5.0 or higher (tested on 6.1.1)
+* Ruby 3.x, Rails 7.x
+
+== Installation
+
+  cd /path/to/redmine
+  git clone https://github.com/ibaou-dev/redmine_pipeline_tracker plugins/redmine_pipeline_tracker
+  bundle exec rake redmine:plugins:migrate RAILS_ENV=production
+  # Restart Redmine
+
+== Quick Setup
+
+1. Go to *Administration → Plugin Settings* and select which trackers create
+   deployment-request issues.
+
+2. Go to *Administration → Pipeline Registry → Master Definitions* and define:
+   - Product types (e.g. "SaaS Platform")
+   - Component types (e.g. "Backend API", "Frontend")
+   - Environment types (e.g. "UAT", "Production")
+
+3. Go to *Topology Builder*, create a topology, add components and environments,
+   then configure the deployment matrix cells.
+
+4. Open a project's *Settings → Pipeline Registry*, link it to a topology and
+   register which component(s) the project owns.
+
+5. Point your CI/CD pipelines at the two webhook endpoints:
+
+   POST /cicd/builds
+   POST /cicd/deployments
+
+   Authenticate with an +X-Redmine-API-Key+ header.
+
+== Webhook Payloads
+
+=== Build event
+
+  {
+    "project_id":     "ecookbook",
+    "build_number":   "1234",
+    "status":         "success",
+    "git_hash":       "abc123",
+    "branch":         "main",
+    "build_url":      "https://ci.example.com/job/api/1234",
+    "component_name": "api",
+    "issue_ids":      [42, 43]
+  }
+
+=== Deployment event
+
+  {
+    "build_id":           99,
+    "environment_name":   "UAT",
+    "status":             "success",
+    "job_url":            "https://ci.example.com/job/deploy-uat/5",
+    "deployment_issue_id": 42
+  }
+
+Both endpoints are idempotent: re-posting an existing +build_number+ / environment
+updates the record in place rather than creating a duplicate.
+
+== Permissions
+
++view_cicd_builds+::     See the CI/CD Builds tab on issue pages.
++view_cicd_deployments+:: See the CI/CD Deployments tab on issue pages.
++manage_cicd_link+::      Configure project topology link (project member only).
+
+== More Documentation
+
+See README.md for the full architecture guide, Mermaid data-model diagrams,
+and a detailed walkthrough of the soft-link resolution algorithm.
+
+== License
+
+GNU General Public License v2.0 — see LICENSE.
