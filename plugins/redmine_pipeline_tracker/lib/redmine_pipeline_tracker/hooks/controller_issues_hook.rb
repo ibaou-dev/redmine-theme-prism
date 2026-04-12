@@ -3,20 +3,22 @@ module RedminePipelineTracker
     class ControllerIssuesHook < Redmine::Hook::ViewListener
       def controller_issues_new_after_save(context={})
         issue = context[:issue]
-        params = context[:params]
 
         return unless deployment_tracker?(issue)
-        return unless params[:issue]
 
-        # Save environment to the parent issue
-        if params[:issue][:cicd_tenant_environment_id].present?
-          issue.update_column(:cicd_tenant_environment_id, params[:issue][:cicd_tenant_environment_id])
-        end
+        # cicd_tenant_environment_id is already persisted via safe_attributes= + save.
+        environment_id = issue.cicd_tenant_environment_id
 
-        # Generate subtasks for each component
-        if params[:issue][:cicd_tenant_component_ids].present?
-          params[:issue][:cicd_tenant_component_ids].each do |component_id|
-            create_deployment_subtask(issue, component_id, params[:issue][:cicd_tenant_environment_id])
+        # cicd_tenant_component_ids is the virtual attr set from params via safe_attributes=.
+        component_ids = Array(issue.cicd_tenant_component_ids).map(&:presence).compact
+
+        if component_ids.size == 1
+          # Single component: write directly on this issue — no subtask needed
+          issue.update_column(:cicd_tenant_component_id, component_ids.first)
+        elsif component_ids.size > 1
+          # Multiple components: one subtask per component
+          component_ids.each do |component_id|
+            create_deployment_subtask(issue, component_id, environment_id)
           end
         end
       end

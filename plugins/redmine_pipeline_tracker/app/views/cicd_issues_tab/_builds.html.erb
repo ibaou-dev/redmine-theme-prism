@@ -3,35 +3,45 @@
     <table class="list issues">
       <thead>
         <tr>
-          <th>Build #</th>
-          <th>Status</th>
-          <th>Branch</th>
-          <th>Commit</th>
-          <th>Date</th>
+          <th><%= l(:label_cicd_build_number) %></th>
+          <th><%= l(:label_cicd_status) %></th>
+          <th><%= l(:label_cicd_component) %></th>
+          <th><%= l(:label_cicd_branch) %></th>
+          <th><%= l(:label_cicd_commit) %></th>
+          <th><%= l(:label_cicd_date) %></th>
         </tr>
       </thead>
       <tbody>
         <% @builds.each do |build| %>
           <tr class="<%= cycle('odd', 'even') %>">
             <td>
-              <%= link_to "\##{build.build_number}", build.build_url, target: '_blank', title: 'Open in CI/CD' %>
+              <% if build.build_url.present? %>
+                <%= link_to "##{build.build_number}", build.build_url, target: '_blank', title: 'Open in CI/CD' %>
+              <% else %>
+                #<%= build.build_number %>
+              <% end %>
             </td>
             <td>
-              <% color = case build.status.downcase 
-                         when 'success', 'passed' then 'green'
-                         when 'failed', 'error' then 'red'
-                         when 'running', 'in_progress' then 'orange'
-                         else 'gray' end %>
-              <span class="badge" style="background-color: <%= color %>; color: white;">
-                <%= build.status.upcase %>
-              </span>
+              <% css = case build.status.to_s.downcase
+                       when 'success', 'passed'        then 'cicd-badge cicd-badge-success'
+                       when 'failed', 'error'          then 'cicd-badge cicd-badge-failed'
+                       when 'running', 'in_progress'   then 'cicd-badge cicd-badge-running'
+                       else 'cicd-badge cicd-badge-neutral' end %>
+              <span class="<%= css %>"><%= build.status.upcase %></span>
+            </td>
+            <td>
+              <% if build.cicd_tenant_component %>
+                <span title="Resolved from topology"><%= build.cicd_tenant_component.name %></span>
+              <% else %>
+                <span class="cicd-unresolved" title="<%= l(:label_cicd_no_topology_match) %>">—</span>
+              <% end %>
             </td>
             <td><%= build.branch %></td>
             <td>
               <% if build.changeset %>
-                <%= link_to_revision(build.changeset, build.changeset.repository, text: build.git_hash.truncate(8)) %>
-              <% else %>
-                <%= build.git_hash.truncate(8) %>
+                <%= link_to_revision(build.changeset, build.changeset.repository, text: build.git_hash.to_s.truncate(8)) %>
+              <% elsif build.git_hash.present? %>
+                <code><%= build.git_hash.truncate(8) %></code>
               <% end %>
             </td>
             <td><%= format_time(build.updated_at) %></td>

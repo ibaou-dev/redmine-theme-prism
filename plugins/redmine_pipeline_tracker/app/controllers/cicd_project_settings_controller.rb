@@ -17,12 +17,15 @@ class CicdProjectSettingsController < ApplicationController
 
     @topologies = CicdTenantTopology.order(:name)
     @selected_components = CicdProjectComponent.where(project_id: @project.id).pluck(:cicd_tenant_component_id)
-    
-    if @topology_link.tenant_topology
-      @available_components = @topology_link.tenant_topology.tenant_components.order(:name)
-    else
-      @available_components = []
+
+    # Onchange navigation: user selected a topology but hasn't saved yet
+    if params[:cicd_tenant_topology_id].present? && !@inherited
+      @topology_link.cicd_tenant_topology_id = params[:cicd_tenant_topology_id]
     end
+
+    active_topology = @topology_link.cicd_tenant_topology_id.present? &&
+                      CicdTenantTopology.find_by(id: @topology_link.cicd_tenant_topology_id)
+    @available_components = active_topology ? active_topology.tenant_components.order(:name) : []
   end
 
   def update
