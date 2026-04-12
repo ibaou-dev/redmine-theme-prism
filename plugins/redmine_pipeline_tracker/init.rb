@@ -4,7 +4,7 @@ Redmine::Plugin.register :redmine_pipeline_tracker do
   name        'Redmine Pipeline Tracker'
   author      'ibaou'
   description 'Connects CI/CD builds and deployments with Redmine issues via a deployment topology registry'
-  version     '0.2.0'
+  version     '0.3.0'
   url         'https://github.com/ibaou-dev/redmine_pipeline_tracker'
   author_url  'https://github.com/ibaou-dev'
 
@@ -27,6 +27,7 @@ end
 
 # Services (must load before controllers that use them)
 require_relative 'lib/redmine_pipeline_tracker/services/soft_link_resolver'
+require_relative 'lib/redmine_pipeline_tracker/services/jenkins_client'
 
 # Hooks (self-register on load)
 require_relative 'lib/redmine_pipeline_tracker/hooks/view_issues_show_details_bottom_hook'
