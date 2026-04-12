@@ -104,6 +104,13 @@ echo "Seeding default data..."
 $COMPOSE_LOCAL exec -T redmine bundle exec rake db:seed RAILS_ENV=development 2>&1 || \
   echo "  Seed already applied or skipped."
 
+# ── 9. Set admin password ─────────────────────────────────────────────────────
+echo ""
+echo "Setting admin password to 'admin_redmine'..."
+$COMPOSE_LOCAL exec -T redmine bundle exec rails runner \
+  "u = User.find_by(login: 'admin'); u.password = 'admin_redmine'; u.password_confirmation = 'admin_redmine'; u.save!" \
+  RAILS_ENV=development 2>&1 && echo "  Admin password set." || echo "  Could not set admin password (may need manual reset)."
+
 # ── Done ─────────────────────────────────────────────────────────────────────
 echo ""
 echo "========================================"
