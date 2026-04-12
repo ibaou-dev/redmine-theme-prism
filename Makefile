@@ -73,6 +73,17 @@ test: ## Run Playwright e2e tests (starts test env, waits, then runs tests)
 	@bash scripts/wait-healthy.sh redmine $${TEST_REDMINE_PORT:-4001}
 	cd e2e && npx playwright test
 
+test-plugin: ## Run plugin unit + functional tests (RAILS_ENV=test, requires local env running)
+	@$(COMPOSE_LOCAL) exec -e RAILS_ENV=test redmine sh -c " \
+	  cd /usr/src/redmine && for f in \
+	    plugins/redmine_pipeline_tracker/test/unit/cicd_build_test.rb \
+	    plugins/redmine_pipeline_tracker/test/unit/cicd_deployment_test.rb \
+	    plugins/redmine_pipeline_tracker/test/unit/cicd_builds_issue_test.rb \
+	    plugins/redmine_pipeline_tracker/test/unit/services/soft_link_resolver_test.rb \
+	    plugins/redmine_pipeline_tracker/test/functional/cicd_api_controller_test.rb; do \
+	    echo '=== '\$\$f' ==='; bundle exec ruby -Itest \$\$f || exit 1; \
+	  done"
+
 # ── Traefik environment (requires external devlocal-net and proxy networks) ───
 
 start-traefik: ## Start with Traefik routing (requires devlocal-net + proxy external networks)
