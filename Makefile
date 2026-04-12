@@ -15,7 +15,7 @@ COMPOSE_TEST    := docker compose -f docker-compose.test.yml
 COMPOSE_TRAEFIK := docker compose -f docker-compose.yml
 
 .PHONY: help setup start start-local stop stop-local restart logs shell \
-        migrate seed test start-test stop-test start-traefik stop-traefik \
+        migrate seed set-admin-password publish test start-test stop-test start-traefik stop-traefik \
         references worktree worktree-remove build lint scaffold-plugin scaffold-theme
 
 help: ## Show available commands
@@ -59,6 +59,14 @@ migrate: ## Run Redmine DB + plugin migrations
 
 seed: ## Seed database with default Redmine data
 	$(COMPOSE_LOCAL) exec redmine bundle exec rake db:seed RAILS_ENV=development
+
+publish: ## Publish plugins/theme to GitHub (use TAG=v1.0.0 to also create releases)
+	@bash scripts/publish-to-github.sh $(if $(TAG),--tag $(TAG),)
+
+set-admin-password: ## Reset admin password to 'admin_redmine'
+	$(COMPOSE_LOCAL) exec redmine bundle exec rails runner \
+	  "u = User.find_by(login: 'admin'); u.password = 'admin_redmine'; u.password_confirmation = 'admin_redmine'; u.save!" \
+	  RAILS_ENV=development
 
 # ── Test / CI / DevContainer environment ─────────────────────────────────────
 

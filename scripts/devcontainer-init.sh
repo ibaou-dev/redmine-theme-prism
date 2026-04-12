@@ -38,6 +38,12 @@ bundle exec rake redmine:plugins:migrate RAILS_ENV=development
 # Seed default data
 echo "Seeding default data..."
 bundle exec rake db:seed RAILS_ENV=development 2>&1 || echo "  Seed already applied."
+
+# Set admin password
+echo "Setting admin password to 'admin_redmine'..."
+bundle exec rails runner \
+  "u = User.find_by(login: 'admin'); u.password = 'admin_redmine'; u.password_confirmation = 'admin_redmine'; u.save!" \
+  RAILS_ENV=development 2>&1 && echo "  Admin password set." || echo "  Could not set admin password."
 cd /workspace
 
 echo ""
