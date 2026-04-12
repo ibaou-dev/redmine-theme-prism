@@ -2,7 +2,7 @@
    PRISM — Theme JavaScript
    Dark mode toggle, avatar dropdown & smooth UX enhancements
    Theme: prism | Companion plugin: redmine_prism
-   Version: 0.2.0
+   Version: 1.0.0
    ============================================================ */
 
 (function () {
