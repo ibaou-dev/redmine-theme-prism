@@ -3,13 +3,13 @@
     <table class="list issues">
       <thead>
         <tr>
-          <th>Environment</th>
-          <th>Status</th>
-          <th>Component</th>
-          <th>Build #</th>
-          <th>Requested by</th>
-          <th>Date</th>
-          <th>Job</th>
+          <th><%= l(:label_cicd_environment) %></th>
+          <th><%= l(:label_cicd_status) %></th>
+          <th><%= l(:label_cicd_component) %></th>
+          <th><%= l(:label_cicd_build_number) %></th>
+          <th><%= l(:label_cicd_requested_by) %></th>
+          <th><%= l(:label_cicd_date) %></th>
+          <th><%= l(:label_cicd_job) %></th>
         </tr>
       </thead>
       <tbody>
@@ -18,27 +18,25 @@
             <td>
               <strong><%= deployment.environment_name.upcase %></strong>
               <% if deployment.cicd_tenant_environment %>
-                <br/><small style="color:#555;"><%= deployment.cicd_tenant_environment.environment_type&.name %></small>
+                <br/><small class="cicd-env-type"><%= deployment.cicd_tenant_environment.environment_type&.name %></small>
               <% end %>
             </td>
             <td>
-              <% color = case deployment.status.to_s.downcase
-                         when 'success', 'passed', 'deployed' then '#2e7d32'
-                         when 'failed', 'error'               then '#c62828'
-                         when 'running', 'in_progress'        then '#e65100'
-                         else '#616161' end %>
-              <span class="badge" style="background-color: <%= color %>; color: white; padding: 2px 6px; border-radius: 3px;">
-                <%= deployment.status.upcase %>
-              </span>
+              <% css = case deployment.status.to_s.downcase
+                       when 'success', 'passed', 'deployed' then 'cicd-badge cicd-badge-success'
+                       when 'failed', 'error'               then 'cicd-badge cicd-badge-failed'
+                       when 'running', 'in_progress'        then 'cicd-badge cicd-badge-running'
+                       else 'cicd-badge cicd-badge-neutral' end %>
+              <span class="<%= css %>"><%= deployment.status.upcase %></span>
               <% if deployment.matrix_resolved? %>
-                <br/><small style="color: #2e7d32; font-size: 0.75em;" title="Linked to topology matrix">&#10003; resolved</small>
+                <span class="cicd-badge-resolved" title="Linked to topology matrix">&#10003; <%= l(:label_cicd_resolved) %></span>
               <% end %>
             </td>
             <td>
               <% if deployment.build.cicd_tenant_component %>
                 <%= deployment.build.cicd_tenant_component.name %>
               <% else %>
-                <span style="color: #999;">—</span>
+                <span class="cicd-unresolved">—</span>
               <% end %>
             </td>
             <td>
@@ -52,7 +50,7 @@
               <% if deployment.cicd_issue %>
                 <%= link_to "##{deployment.cicd_issue.id} #{deployment.cicd_issue.subject.truncate(30)}", issue_path(deployment.cicd_issue), title: deployment.cicd_issue.subject %>
               <% else %>
-                <span style="color: #999;">—</span>
+                <span class="cicd-unresolved">—</span>
               <% end %>
             </td>
             <td><%= format_time(deployment.updated_at) %></td>

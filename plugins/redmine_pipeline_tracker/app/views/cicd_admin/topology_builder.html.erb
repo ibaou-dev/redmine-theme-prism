@@ -69,28 +69,26 @@
                           <div style="font-size: 0.8em; margin-top: 4px; color: #666;"><%= matrix.pipeline_name %></div>
                         <% end %>
                         <% if last_dep %>
-                          <% dep_color = case last_dep.status.to_s.downcase
-                                         when 'success', 'passed', 'deployed' then '#2e7d32'
-                                         when 'failed', 'error'               then '#c62828'
-                                         when 'running', 'in_progress'        then '#e65100'
-                                         else '#616161' end %>
-                          <div style="margin-top: 6px; padding-top: 4px; border-top: 1px solid #ddd;">
-                            <span style="font-size:0.75em; color:#555;">Last deploy:</span><br/>
-                            <span style="font-size:0.8em; font-weight:bold; color: <%= dep_color %>;">
-                              <%= last_dep.status.upcase %>
-                            </span>
-                            <span style="font-size:0.75em; color:#666;">
+                          <% dep_css = case last_dep.status.to_s.downcase
+                                       when 'success', 'passed', 'deployed' then 'cicd-badge cicd-badge-success'
+                                       when 'failed', 'error'               then 'cicd-badge cicd-badge-failed'
+                                       when 'running', 'in_progress'        then 'cicd-badge cicd-badge-running'
+                                       else 'cicd-badge cicd-badge-neutral' end %>
+                          <div class="cicd-matrix-last-deploy">
+                            <span class="cicd-matrix-last-deploy-label"><%= l(:label_cicd_last_deploy) %></span><br/>
+                            <span class="<%= dep_css %>"><%= last_dep.status.upcase %></span>
+                            <span class="cicd-matrix-last-deploy-age">
                               <%= time_ago_in_words(last_dep.updated_at) %> ago
                             </span>
                             <% if last_dep.build.build_url.present? %>
                               <br/><%= link_to "build ##{last_dep.build.build_number}", last_dep.build.build_url,
-                                               target: '_blank', style: 'font-size:0.75em;' %>
+                                               target: '_blank', class: 'cicd-matrix-last-deploy-age' %>
                             <% else %>
-                              <br/><span style="font-size:0.75em; color:#666;">build #<%= last_dep.build.build_number %></span>
+                              <br/><span class="cicd-matrix-last-deploy-age">build #<%= last_dep.build.build_number %></span>
                             <% end %>
                           </div>
                         <% else %>
-                          <div style="margin-top: 6px; font-size: 0.75em; color: #999;">No deployments yet</div>
+                          <div class="cicd-matrix-no-deploys"><%= l(:label_cicd_no_deployments_yet) %></div>
                         <% end %>
                       </div>
                     <% else %>

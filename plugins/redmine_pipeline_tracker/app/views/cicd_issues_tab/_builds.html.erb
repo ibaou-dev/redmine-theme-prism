@@ -3,12 +3,12 @@
     <table class="list issues">
       <thead>
         <tr>
-          <th>Build #</th>
-          <th>Status</th>
-          <th>Component</th>
-          <th>Branch</th>
-          <th>Commit</th>
-          <th>Date</th>
+          <th><%= l(:label_cicd_build_number) %></th>
+          <th><%= l(:label_cicd_status) %></th>
+          <th><%= l(:label_cicd_component) %></th>
+          <th><%= l(:label_cicd_branch) %></th>
+          <th><%= l(:label_cicd_commit) %></th>
+          <th><%= l(:label_cicd_date) %></th>
         </tr>
       </thead>
       <tbody>
@@ -22,20 +22,18 @@
               <% end %>
             </td>
             <td>
-              <% color = case build.status.to_s.downcase
-                         when 'success', 'passed' then '#2e7d32'
-                         when 'failed', 'error'   then '#c62828'
-                         when 'running', 'in_progress' then '#e65100'
-                         else '#616161' end %>
-              <span class="badge" style="background-color: <%= color %>; color: white; padding: 2px 6px; border-radius: 3px;">
-                <%= build.status.upcase %>
-              </span>
+              <% css = case build.status.to_s.downcase
+                       when 'success', 'passed'        then 'cicd-badge cicd-badge-success'
+                       when 'failed', 'error'          then 'cicd-badge cicd-badge-failed'
+                       when 'running', 'in_progress'   then 'cicd-badge cicd-badge-running'
+                       else 'cicd-badge cicd-badge-neutral' end %>
+              <span class="<%= css %>"><%= build.status.upcase %></span>
             </td>
             <td>
               <% if build.cicd_tenant_component %>
                 <span title="Resolved from topology"><%= build.cicd_tenant_component.name %></span>
               <% else %>
-                <span style="color: #999;" title="No topology match">—</span>
+                <span class="cicd-unresolved" title="<%= l(:label_cicd_no_topology_match) %>">—</span>
               <% end %>
             </td>
             <td><%= build.branch %></td>

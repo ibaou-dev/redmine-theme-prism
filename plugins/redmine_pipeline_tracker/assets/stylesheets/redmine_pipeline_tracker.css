@@ -1,0 +1,76 @@
+/* redmine_pipeline_tracker — stylesheet
+   Version: 0.1.0
+   Loaded automatically via Propshaft / Redmine's plugin asset pipeline.
+*/
+
+/* ── Status badges ────────────────────────────────────────────────────────── */
+
+.cicd-badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 3px;
+  font-size: 0.8em;
+  font-weight: bold;
+  color: #fff;
+  line-height: 1.4;
+}
+
+.cicd-badge-success { background-color: #2e7d32; }
+.cicd-badge-failed  { background-color: #c62828; }
+.cicd-badge-running { background-color: #e65100; }
+.cicd-badge-neutral { background-color: #616161; }
+
+.cicd-badge-resolved {
+  color: #2e7d32;
+  font-size: 0.75em;
+  display: block;
+  margin-top: 2px;
+}
+
+.cicd-badge-na {
+  background-color: #f1f1f1;
+  color: #666;
+  padding: 2px 7px;
+  border-radius: 3px;
+  font-size: 0.8em;
+}
+
+/* ── Issues tab tables ────────────────────────────────────────────────────── */
+
+.cicd-unresolved {
+  color: #999;
+}
+
+.cicd-env-type {
+  color: #555;
+  font-size: 0.8em;
+}
+
+/* ── Topology matrix cells ───────────────────────────────────────────────── */
+
+.cicd-matrix-last-deploy {
+  margin-top: 6px;
+  padding-top: 4px;
+  border-top: 1px solid #ddd;
+  font-size: 0.8em;
+}
+
+.cicd-matrix-last-deploy-label {
+  font-size: 0.85em;
+  color: #555;
+}
+
+.cicd-matrix-last-deploy-status {
+  font-weight: bold;
+}
+
+.cicd-matrix-last-deploy-age {
+  color: #666;
+  font-size: 0.85em;
+}
+
+.cicd-matrix-no-deploys {
+  margin-top: 6px;
+  font-size: 0.75em;
+  color: #999;
+}
