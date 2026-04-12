@@ -8,6 +8,7 @@
   <ul>
     <li><%= link_to 'Master Definitions', { action: 'master_definitions' }, class: (action_name == 'master_definitions' ? 'selected' : nil) %></li>
     <li><%= link_to 'Topology Builder', { action: 'topology_builder' }, class: (action_name == 'topology_builder' ? 'selected' : nil) %></li>
+    <li><%= link_to 'Build Servers', cicd_build_servers_path %></li>
   </ul>
 </div>
 
@@ -56,14 +57,70 @@
                   <td style="text-align: center; vertical-align: middle;">
                     <% matrix = comp.deployment_matrices.find_by(cicd_tenant_environment_id: env.id) %>
                     <% if matrix %>
-                      <div class="matrix-cell mapped" title="Pipeline: <%= matrix.pipeline_name %>">
+                      <%# Latest deployment on this matrix cell %>
+                      <% last_dep = CicdDeployment.where(cicd_deployment_matrix_id: matrix.id)
+                                                   .order(updated_at: :desc).first %>
+                      <%# Configuration summary for tooltip %>
+                      <% cell_title = [
+                           matrix.pipeline_name.present? ? "Pipeline: #{matrix.pipeline_name}" : nil,
+                           matrix.target_branch.present?  ? "Branch: #{matrix.target_branch}"   : nil,
+                           matrix.target_version.present? ? "Version: #{matrix.target_version}"  : nil
+                         ].compact.join(' | ') %>
+                      <div class="matrix-cell mapped" title="<%= cell_title.presence || 'No configuration set' %>">
                         <span class="badge badge-success">Mapped</span>
                         <div style="margin-top:2px;">
                           <%= link_to "Edit", edit_cicd_deployment_matrix_path(matrix), class: 'icon icon-edit' %> |
                           <%= link_to "Del", confirm_destroy_cicd_deployment_matrix_path(matrix), class: 'icon icon-del' %>
+                          <% change_count = matrix.matrix_changes.count %>
+                          | <%= link_to "History#{change_count > 0 ? " (#{change_count})" : ''}",
+                                        history_cicd_deployment_matrix_path(matrix),
+                                        class: 'cicd-history-link',
+                                        data: { 'matrix-id': matrix.id },
+                                        title: "View change history for this cell" %>
                         </div>
-                        <% if matrix.pipeline_name.present? %>
-                          <div style="font-size: 0.8em; margin-top: 4px; color: #666;"><%= matrix.pipeline_name %></div>
+                        <% if matrix.target_branch.present? || matrix.target_version.present? || matrix.pipeline_name.present? %>
+                          <div class="cicd-matrix-config">
+                            <% if matrix.target_branch.present? %>
+                              <span class="cicd-matrix-config-item">
+                                <span class="cicd-matrix-config-label">branch</span>
+                                <code><%= matrix.target_branch %></code>
+                              </span>
+                            <% end %>
+                            <% if matrix.target_version.present? %>
+                              <span class="cicd-matrix-config-item">
+                                <span class="cicd-matrix-config-label">version</span>
+                                <strong><%= matrix.target_version %></strong>
+                              </span>
+                            <% end %>
+                            <% if matrix.pipeline_name.present? %>
+                              <span class="cicd-matrix-config-item">
+                                <span class="cicd-matrix-config-label">pipeline</span>
+                                <code><%= matrix.pipeline_name %></code>
+                              </span>
+                            <% end %>
+                          </div>
+                        <% end %>
+                        <% if last_dep %>
+                          <% dep_css = case last_dep.status.to_s.downcase
+                                       when 'success', 'passed', 'deployed' then 'cicd-badge cicd-badge-success'
+                                       when 'failed', 'error'               then 'cicd-badge cicd-badge-failed'
+                                       when 'running', 'in_progress'        then 'cicd-badge cicd-badge-running'
+                                       else 'cicd-badge cicd-badge-neutral' end %>
+                          <div class="cicd-matrix-last-deploy">
+                            <span class="cicd-matrix-last-deploy-label"><%= l(:label_cicd_last_deploy) %></span><br/>
+                            <span class="<%= dep_css %>"><%= last_dep.status.upcase %></span>
+                            <span class="cicd-matrix-last-deploy-age">
+                              <%= time_ago_in_words(last_dep.updated_at) %> ago
+                            </span>
+                            <% if last_dep.build.build_url.present? %>
+                              <br/><%= link_to "build ##{last_dep.build.build_number}", last_dep.build.build_url,
+                                               target: '_blank', class: 'cicd-matrix-last-deploy-age' %>
+                            <% else %>
+                              <br/><span class="cicd-matrix-last-deploy-age">build #<%= last_dep.build.build_number %></span>
+                            <% end %>
+                          </div>
+                        <% else %>
+                          <div class="cicd-matrix-no-deploys"><%= l(:label_cicd_no_deployments_yet) %></div>
                         <% end %>
                       </div>
                     <% else %>
@@ -84,6 +141,65 @@
 <% else %>
   <p class="nodata"><%= l(:label_no_data) %></p>
 <% end %>
+
+<%# ── History panel (hidden, revealed inline below a cell on click) ────── %>
+<div id="cicd-history-panel" style="display:none; position:absolute; z-index:100;
+     background:#fff; border:1px solid #ccc; border-radius:4px; padding:12px 14px;
+     box-shadow: 0 4px 12px rgba(0,0,0,0.15); max-width: 600px;">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+    <strong id="cicd-history-panel-title" style="font-size:0.9em;">Cell History</strong>
+    <a href="#" id="cicd-history-panel-close" style="font-size:0.8em; color:#666;">&times; close</a>
+  </div>
+  <div id="cicd-history-panel-body" style="font-size:0.85em;">Loading&hellip;</div>
+</div>
+
+<script type="text/javascript">
+(function() {
+  var panel     = document.getElementById('cicd-history-panel');
+  var panelBody = document.getElementById('cicd-history-panel-body');
+  var panelTitle = document.getElementById('cicd-history-panel-title');
+  var closeBtn  = document.getElementById('cicd-history-panel-close');
+  if (!panel) return;
+
+  closeBtn.addEventListener('click', function(e) {
+    e.preventDefault();
+    panel.style.display = 'none';
+  });
+
+  document.addEventListener('click', function(e) {
+    var link = e.target.closest('.cicd-history-link');
+    if (!link) return;
+    e.preventDefault();
+
+    var matrixId = link.dataset.matrixId || '';
+    var href = link.href;
+
+    panelTitle.textContent = 'Cell History';
+    panelBody.innerHTML = 'Loading&hellip;';
+
+    // Position the panel below the clicked link
+    var rect = link.getBoundingClientRect();
+    panel.style.display = 'block';
+    panel.style.top  = (window.scrollY + rect.bottom + 6) + 'px';
+    panel.style.left = Math.max(10, window.scrollX + rect.left - 20) + 'px';
+
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', href);
+    xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+    xhr.onload = function() {
+      if (xhr.status === 200) {
+        panelBody.innerHTML = xhr.responseText;
+      } else {
+        panelBody.innerHTML = '<span style="color:#c62828">Failed to load history.</span>';
+      }
+    };
+    xhr.onerror = function() {
+      panelBody.innerHTML = '<span style="color:#c62828">Network error.</span>';
+    };
+    xhr.send();
+  });
+})();
+</script>
 
 <% content_for :sidebar do %>
   <%= render partial: 'cicd_admin/sidebar' %>

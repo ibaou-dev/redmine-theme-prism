@@ -1,51 +1,290 @@
 <%
-  # Check if the current project has a topology linked
   link = @project.cicd_project_topology_link
   topology = link&.tenant_topology
-  
-  # Check if the tracker is among deployment trackers
   deployment_trackers = Setting.plugin_redmine_pipeline_tracker['deployment_tracker_ids'] || []
   is_deployment = deployment_trackers.include?(@issue.tracker_id.to_s)
 %>
 
 <% if topology && is_deployment %>
+  <%
+    project_components = @project.cicd_tenant_components.to_a
+    available_components = project_components.any? ? project_components : topology.tenant_components.to_a
+
+    # Build matrix map: component_id => [env_id, ...] for client-side filtering
+    matrix_pairs = CicdDeploymentMatrix
+                     .where(cicd_tenant_component_id: available_components.map(&:id))
+                     .pluck(:cicd_tenant_component_id, :cicd_tenant_environment_id)
+    matrix_by_comp = matrix_pairs.group_by(&:first)
+                                  .transform_values { |pairs| pairs.map(&:last) }
+  %>
+
   <div id="pipeline_tracker_registry_fields">
     <hr />
     <p>
-      <label><%= l(:label_tenant_environment) %></label>
+      <label>
+        <%= l(:label_tenant_environment) %>
+        <span style="color: red;" title="Required">*</span>
+      </label>
       <%= select_tag 'issue[cicd_tenant_environment_id]',
-                     options_from_collection_for_select(topology.tenant_environments, :id, :specific_name, @issue.id ? nil : nil), # We might need to store this on issue later
-                     include_blank: true %>
+                     options_from_collection_for_select(topology.tenant_environments, :id, :specific_name,
+                                                        @issue.cicd_tenant_environment_id),
+                     prompt: '— select target environment —',
+                     id: 'cicd_pipeline_env_select' %>
     </p>
 
     <p>
-      <label><%= l(:label_tenant_component) %></label>
+      <label>
+        <%= l(:label_tenant_component) %>
+        <span style="color: red;" title="Required">*</span>
+      </label>
       <div style="margin-left: 180px;">
-        <% 
-           # If sub-project with specific components, pre-select them.
-           # If parent project, show all topology components.
-           project_components = @project.cicd_tenant_components.to_a
-           available_components = project_components.any? ? project_components : topology.tenant_components.to_a
-        %>
-        
-        <% available_components.each do |component| %>
-        <p>
-          <label style="display: block;">
-            <%= check_box_tag 'issue[cicd_tenant_component_ids][]', component.id, project_components.include?(component) %>
-            <%= component.name %>
-            <span class="badge"><%= component.component_type.name %></span>
-          </label>
-          </p>
-        <% end %>
+        <div id="cicd_pipeline_components">
+          <% available_components.each do |component| %>
+            <p class="cicd-component-row" data-component-id="<%= component.id %>">
+              <label style="display: block;">
+                <%= check_box_tag 'issue[cicd_tenant_component_ids][]',
+                                  component.id,
+                                  false,
+                                  class: 'cicd-component-checkbox' %>
+                <%= component.name %>
+                <span class="badge"><%= component.component_type.name %></span>
+              </label>
+            </p>
+          <% end %>
+        </div>
+        <div id="cicd_no_components_hint" style="display: none; color: #888; font-style: italic; padding: 4px 0;">
+          No components available for the selected environment.
+          Configure deployment matrices in Admin &rarr; Pipeline Registry.
+        </div>
       </div>
     </p>
+
+    <%# ── Matrix preview panel ─────────────────────────────────────────── %>
+    <div id="cicd_matrix_preview" style="display: none; margin-left: 180px; margin-top: 8px; margin-bottom: 8px;">
+    </div>
   </div>
 
   <script type="text/javascript">
-    // Handle tracker change dynamically
-    $(document).ready(function() {
-      // Redmine refreshes the first part of the form when tracker changes.
-      // We might need to observer tracker changes to hide/show these fields.
-    });
+    (function() {
+      var matrixByComp = <%= raw matrix_by_comp.to_json %>;
+      var matrixInfoUrl = '<%= raw cicd_matrix_info_path %>';
+
+      // ── Component filter ──────────────────────────────────────────────────
+      function filterComponents(envId) {
+        envId = parseInt(envId, 10) || 0;
+        var rows = document.querySelectorAll('#cicd_pipeline_components .cicd-component-row');
+        var hint = document.getElementById('cicd_no_components_hint');
+        var visibleCount = 0;
+
+        rows.forEach(function(row) {
+          var compId  = parseInt(row.dataset.componentId, 10);
+          var cb      = row.querySelector('input[type=checkbox]');
+          var visible;
+
+          if (!envId) {
+            visible = true;
+          } else {
+            var envList = matrixByComp[compId];
+            visible = !!(envList && envList.indexOf(envId) !== -1);
+          }
+
+          row.style.display = visible ? '' : 'none';
+          if (!visible && cb) cb.checked = false;
+          if (visible) visibleCount++;
+        });
+
+        if (hint) {
+          hint.style.display = (envId && visibleCount === 0) ? '' : 'none';
+        }
+      }
+
+      // ── Matrix preview ────────────────────────────────────────────────────
+      var previewEl   = document.getElementById('cicd_matrix_preview');
+      var pendingXHR  = null;
+
+      function statusClass(s) {
+        if (!s) return 'cicd-badge cicd-badge-neutral';
+        switch (s.toLowerCase()) {
+          case 'success': case 'passed': case 'deployed': return 'cicd-badge cicd-badge-success';
+          case 'failed':  case 'error':                    return 'cicd-badge cicd-badge-failed';
+          case 'running': case 'in_progress': case 'deploying': return 'cicd-badge cicd-badge-running';
+          default: return 'cicd-badge cicd-badge-neutral';
+        }
+      }
+
+      function renderSinglePreview(data) {
+        if (!data.configured) {
+          return '<div class="cicd-preview-box cicd-preview-unconfigured">' +
+                 '<span class="icon icon-warning"></span> ' +
+                 '<strong>No deployment matrix configured</strong> for this combination. ' +
+                 'Set it up in <em>Admin &rarr; Pipeline Registry &rarr; Topology Builder</em>.' +
+                 '</div>';
+        }
+        var html = '<div class="cicd-preview-box">';
+        html += '<div class="cicd-preview-title">Deployment Target</div>';
+        html += '<table class="cicd-preview-table">';
+        if (data.target_branch) {
+          html += '<tr><td class="cicd-preview-label">Branch</td>' +
+                  '<td><code class="cicd-preview-value">' + escHtml(data.target_branch) + '</code></td></tr>';
+        }
+        if (data.target_version) {
+          html += '<tr><td class="cicd-preview-label">Version</td>' +
+                  '<td><strong class="cicd-preview-value">' + escHtml(data.target_version) + '</strong></td></tr>';
+        }
+        if (data.pipeline_name) {
+          html += '<tr><td class="cicd-preview-label">Pipeline</td>' +
+                  '<td><code class="cicd-preview-value">' + escHtml(data.pipeline_name) + '</code></td></tr>';
+        }
+        if (data.last_deployment_status) {
+          html += '<tr><td class="cicd-preview-label">Last deploy</td><td>' +
+                  '<span class="' + statusClass(data.last_deployment_status) + '">' +
+                  escHtml(data.last_deployment_status.toUpperCase()) + '</span>' +
+                  (data.last_deployment_date ? ' <span class="cicd-preview-date">' + escHtml(data.last_deployment_date) + '</span>' : '') +
+                  '</td></tr>';
+        }
+        html += '</table>';
+        // Phase 4.2: advisory warning when target_branch is not set
+        if (data.configured && !data.target_branch) {
+          html += '<div style="margin-top:8px; padding:6px 10px; background:#fff3cd; border:1px solid #ffc107; border-radius:3px; font-size:0.85em;">' +
+                  '<strong>No target branch configured</strong> for this matrix cell. ' +
+                  'If the release branch has not been created yet, consider raising a <em>Branch Request</em> issue first.' +
+                  '</div>';
+        }
+        html += '</div>';
+        return html;
+      }
+
+      function renderMultiPreview(results) {
+        // results: array of {compId, compName, data}
+        var html = '<div class="cicd-preview-box">';
+        html += '<div class="cicd-preview-title">Deployment Targets</div>';
+        html += '<table class="cicd-preview-table cicd-preview-multi">';
+        html += '<thead><tr><th>Component</th><th>Branch</th><th>Version</th><th>Pipeline</th><th>Last deploy</th></tr></thead><tbody>';
+        results.forEach(function(r) {
+          var d = r.data;
+          html += '<tr>';
+          html += '<td><strong>' + escHtml(r.compName) + '</strong></td>';
+          if (d.configured) {
+            html += '<td>' + (d.target_branch  ? '<code>'   + escHtml(d.target_branch)  + '</code>'   : '<span class="cicd-unresolved">—</span>') + '</td>';
+            html += '<td>' + (d.target_version ? '<strong>' + escHtml(d.target_version) + '</strong>' : '<span class="cicd-unresolved">—</span>') + '</td>';
+            html += '<td>' + (d.pipeline_name  ? '<code>'   + escHtml(d.pipeline_name)  + '</code>'   : '<span class="cicd-unresolved">—</span>') + '</td>';
+            html += '<td>' + (d.last_deployment_status
+              ? '<span class="' + statusClass(d.last_deployment_status) + '">' + escHtml(d.last_deployment_status.toUpperCase()) + '</span>'
+              : '<span class="cicd-unresolved">—</span>') + '</td>';
+          } else {
+            html += '<td colspan="4"><span class="cicd-unresolved">Not configured</span></td>';
+          }
+          html += '</tr>';
+        });
+        html += '</tbody></table></div>';
+        return html;
+      }
+
+      function escHtml(s) {
+        return String(s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function fetchPreview() {
+        var envId = parseInt(document.getElementById('cicd_pipeline_env_select').value, 10) || 0;
+        var checkedBoxes = Array.from(
+          document.querySelectorAll('#cicd_pipeline_components .cicd-component-checkbox:checked')
+        );
+
+        if (!envId || checkedBoxes.length === 0) {
+          previewEl.style.display = 'none';
+          previewEl.innerHTML = '';
+          return;
+        }
+
+        if (pendingXHR) { pendingXHR.abort(); }
+
+        var compIds = checkedBoxes.map(function(cb) { return parseInt(cb.value, 10); });
+
+        if (compIds.length === 1) {
+          // Single component — one request
+          var xhr = new XMLHttpRequest();
+          pendingXHR = xhr;
+          xhr.open('GET', matrixInfoUrl + '?component_id=' + compIds[0] + '&environment_id=' + envId);
+          xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+          xhr.onload = function() {
+            if (xhr.status === 200) {
+              try {
+                var data = JSON.parse(xhr.responseText);
+                previewEl.innerHTML = renderSinglePreview(data);
+                previewEl.style.display = '';
+              } catch(e) {}
+            }
+          };
+          xhr.send();
+        } else {
+          // Multiple components — one request per component, collect and render table
+          previewEl.innerHTML = '<div class="cicd-preview-box"><em>Loading&hellip;</em></div>';
+          previewEl.style.display = '';
+
+          var pending = compIds.length;
+          var results = new Array(compIds.length);
+
+          // Collect component names from the DOM
+          var compNames = {};
+          document.querySelectorAll('#cicd_pipeline_components .cicd-component-row').forEach(function(row) {
+            var id = parseInt(row.dataset.componentId, 10);
+            var label = row.querySelector('label');
+            if (label) {
+              // First text node of the label (skip the checkbox and badge elements)
+              var text = Array.from(label.childNodes)
+                .filter(function(n) { return n.nodeType === 3; })
+                .map(function(n) { return n.textContent.trim(); })
+                .join(' ').trim();
+              compNames[id] = text;
+            }
+          });
+
+          compIds.forEach(function(compId, idx) {
+            var xhr = new XMLHttpRequest();
+            xhr.open('GET', matrixInfoUrl + '?component_id=' + compId + '&environment_id=' + envId);
+            xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+            xhr.onload = function() {
+              try {
+                results[idx] = { compId: compId, compName: compNames[compId] || compId, data: JSON.parse(xhr.responseText) };
+              } catch(e) {
+                results[idx] = { compId: compId, compName: compNames[compId] || compId, data: { configured: false } };
+              }
+              pending--;
+              if (pending === 0) {
+                previewEl.innerHTML = renderMultiPreview(results);
+                previewEl.style.display = '';
+              }
+            };
+            xhr.onerror = function() {
+              results[idx] = { compId: compId, compName: compNames[compId] || compId, data: { configured: false } };
+              pending--;
+              if (pending === 0) {
+                previewEl.innerHTML = renderMultiPreview(results);
+                previewEl.style.display = '';
+              }
+            };
+            xhr.send();
+          });
+        }
+      }
+
+      // ── Wire up events ────────────────────────────────────────────────────
+      var sel = document.getElementById('cicd_pipeline_env_select');
+      if (sel) {
+        filterComponents(sel.value);
+        sel.addEventListener('change', function() {
+          filterComponents(this.value);
+          fetchPreview();
+        });
+      }
+
+      document.querySelectorAll('#cicd_pipeline_components .cicd-component-checkbox').forEach(function(cb) {
+        cb.addEventListener('change', fetchPreview);
+      });
+    })();
   </script>
 <% end %>

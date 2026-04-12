@@ -1,36 +1,3 @@
-<%
-  # For Redmine settings tab, we might need to fetch data here if not provided by controller
-  @topology_link ||= CicdProjectTopologyLink.find_or_initialize_by(project_id: @project.id)
-  
-  def find_inherited_topology(project)
-    return nil unless project.parent
-    link = CicdProjectTopologyLink.find_by(project_id: project.parent_id)
-    return link.tenant_topology if link&.tenant_topology
-    find_inherited_topology(project.parent)
-  end
-
-  parent_topology = find_inherited_topology(@project)
-  if parent_topology
-    @inherited_topology = parent_topology
-    @topology_link.tenant_topology = @inherited_topology
-    @inherited = true
-  else
-    @inherited = false
-  end
-
-  @topologies ||= CicdTenantTopology.order(:name)
-  @selected_components ||= CicdProjectComponent.where(project_id: @project.id).pluck(:cicd_tenant_component_id)
-  
-<% if params[:cicd_tenant_topology_id].present? %>
-  <% @topology_link.cicd_tenant_topology_id = params[:cicd_tenant_topology_id] %>
-<% end %>
-<% if @topology_link.cicd_tenant_topology_id.present? %>
-  <% @active_topology = CicdTenantTopology.find_by(id: @topology_link.cicd_tenant_topology_id) %>
-  <% @available_components = @active_topology ? @active_topology.tenant_components.order(:name) : [] %>
-<% else %>
-  <% @active_topology = nil %>
-  <% @available_components = [] %>
-<% end %>
 
 <%= form_tag({ controller: 'cicd_project_settings', action: 'update', project_id: @project.id }, method: :post, id: 'cicd-link-form') do %>
   <div class="box tabular">

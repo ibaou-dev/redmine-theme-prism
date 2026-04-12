@@ -1,0 +1,8 @@
+<h2>Delete Build Server</h2>
+<p>Are you sure you want to delete <strong><%= @server.name %></strong>?</p>
+<p>Any topology or matrix cells that reference this server will have their link cleared.</p>
+<%= link_to l(:button_delete), cicd_build_server_path(@server), method: :delete,
+      class: 'button-negative', data: { confirm: nil } %>
+&nbsp;
+<%= link_to l(:button_cancel), cicd_build_servers_path %>
+<% content_for :sidebar do %><%= render partial: 'cicd_admin/sidebar' %><% end %>

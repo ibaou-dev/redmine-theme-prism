@@ -1,0 +1,257 @@
+/* redmine_pipeline_tracker — stylesheet
+   Version: 0.1.0
+   Loaded automatically via Propshaft / Redmine's plugin asset pipeline.
+*/
+
+/* ── Status badges ────────────────────────────────────────────────────────── */
+
+.cicd-badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 3px;
+  font-size: 0.8em;
+  font-weight: bold;
+  color: #fff;
+  line-height: 1.4;
+}
+
+.cicd-badge-success { background-color: #2e7d32; }
+.cicd-badge-failed  { background-color: #c62828; }
+.cicd-badge-running { background-color: #e65100; }
+.cicd-badge-neutral { background-color: #616161; }
+
+.cicd-badge-resolved {
+  color: #2e7d32;
+  font-size: 0.75em;
+  display: block;
+  margin-top: 2px;
+}
+
+.cicd-badge-na {
+  background-color: #f1f1f1;
+  color: #666;
+  padding: 2px 7px;
+  border-radius: 3px;
+  font-size: 0.8em;
+}
+
+/* ── Issues tab tables ────────────────────────────────────────────────────── */
+
+.cicd-unresolved {
+  color: #999;
+}
+
+.cicd-env-type {
+  color: #555;
+  font-size: 0.8em;
+}
+
+/* ── Topology matrix cells ───────────────────────────────────────────────── */
+
+.cicd-matrix-last-deploy {
+  margin-top: 6px;
+  padding-top: 4px;
+  border-top: 1px solid #ddd;
+  font-size: 0.8em;
+}
+
+.cicd-matrix-last-deploy-label {
+  font-size: 0.85em;
+  color: #555;
+}
+
+.cicd-matrix-last-deploy-status {
+  font-weight: bold;
+}
+
+.cicd-matrix-last-deploy-age {
+  color: #666;
+  font-size: 0.85em;
+}
+
+.cicd-matrix-no-deploys {
+  margin-top: 6px;
+  font-size: 0.75em;
+  color: #999;
+}
+
+/* ── Topology matrix — cell configuration display ───────────────────────── */
+
+.cicd-matrix-config {
+  margin-top: 5px;
+  padding-top: 4px;
+  border-top: 1px solid #ddd;
+  font-size: 0.78em;
+  line-height: 1.6;
+}
+
+.cicd-matrix-config-item {
+  display: block;
+}
+
+.cicd-matrix-config-label {
+  display: inline-block;
+  width: 46px;
+  color: #888;
+  font-style: italic;
+}
+
+.cicd-history-link {
+  font-size: 0.8em;
+  color: #777;
+}
+
+.cicd-history-link:hover {
+  color: #1a7acc;
+}
+
+/* ── Deployment issue form — matrix preview panel ───────────────────────── */
+
+.cicd-preview-box {
+  background: #f8f8f8;
+  border: 1px solid #ddd;
+  border-left: 3px solid #1a7acc;
+  border-radius: 3px;
+  padding: 10px 14px;
+  font-size: 0.9em;
+  max-width: 560px;
+}
+
+.cicd-preview-box.cicd-preview-unconfigured {
+  border-left-color: #e65100;
+  background: #fff8f5;
+  color: #555;
+}
+
+.cicd-preview-title {
+  font-weight: bold;
+  font-size: 0.95em;
+  color: #333;
+  margin-bottom: 6px;
+}
+
+.cicd-preview-table {
+  border: none;
+  width: 100%;
+}
+
+.cicd-preview-table td,
+.cicd-preview-table th {
+  border: none;
+  padding: 2px 8px 2px 0;
+  vertical-align: middle;
+  background: transparent;
+}
+
+.cicd-preview-table th {
+  font-weight: bold;
+  font-size: 0.85em;
+  color: #555;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #ddd;
+}
+
+.cicd-preview-label {
+  color: #666;
+  font-size: 0.85em;
+  white-space: nowrap;
+  width: 90px;
+}
+
+.cicd-preview-value {
+  font-size: 0.9em;
+}
+
+.cicd-preview-date {
+  font-size: 0.8em;
+  color: #888;
+  margin-left: 4px;
+}
+
+.cicd-preview-empty {
+  font-style: italic;
+  color: #888;
+  font-size: 0.85em;
+}
+
+.cicd-preview-multi td {
+  font-size: 0.85em;
+  padding: 3px 6px 3px 0;
+}
+
+/* ── Matrix form — pipeline name row ──────────────────────────────────────── */
+
+.cicd-pipeline-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cicd-pipeline-row select {
+  max-width: 220px;
+  font-size: 0.9em;
+  flex-shrink: 0;
+}
+
+.cicd-pipeline-row input[type="text"] {
+  flex: 1;
+  min-width: 200px;
+}
+
+/* ── Matrix form — Jenkins pipeline browser panel ──────────────────────────── */
+
+.cicd-pipeline-browser {
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  padding: 10px 14px;
+  margin: 6px 0 10px;
+  background: #fafafa;
+}
+
+.cicd-pipeline-browser-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 0.9em;
+}
+
+.cicd-pipeline-browser-header a {
+  font-size: 0.85em;
+  color: #666;
+}
+
+.cicd-pipeline-breadcrumb {
+  font-size: 0.8em;
+  color: #666;
+  margin-bottom: 6px;
+}
+
+.cicd-pipeline-browser-body {
+  font-size: 0.85em;
+  min-height: 40px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+/* ── Shared hint / muted text ───────────────────────────────────────────────── */
+
+/* Field-level guidance shown below a form input.
+   Uses prism theme variable with a safe fallback for non-prism contexts. */
+.cicd-field-hint {
+  display: block;
+  font-size: 0.8em;
+  color: var(--prism-text-muted, #94a3b8);
+  font-style: italic;
+  margin-top: 3px;
+  max-width: 520px;
+  line-height: 1.4;
+}
+
+/* Inline muted status / placeholder text (e.g. browser panel empty states).
+   Same colour family, no italic. */
+.cicd-muted {
+  color: var(--prism-text-muted, #94a3b8);
+  font-size: 0.85em;
+}

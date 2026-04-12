@@ -1,6 +1,8 @@
 <%= labelled_form_for @record, url: @record.new_record? ? cicd_deployment_matrices_path : cicd_deployment_matrix_path(@record) do |f| %>
   <%= error_messages_for @record %>
   <div class="box tabular">
+
+    <%# ── Environment (locked once set) ──────────────────────────────────── %>
     <% if @record.cicd_tenant_environment_id.present? %>
       <p>
         <label>Environment</label>
@@ -8,9 +10,12 @@
         <%= f.hidden_field :cicd_tenant_environment_id %>
       </p>
     <% else %>
-      <p><%= f.select :cicd_tenant_environment_id, CicdTenantEnvironment.all.map {|c| [c.specific_name, c.id]} %></p>
+      <p><%= f.select :cicd_tenant_environment_id,
+               CicdTenantEnvironment.all.map { |e| [e.specific_name, e.id] },
+               { prompt: '— select environment —' } %></p>
     <% end %>
-    
+
+    <%# ── Component (locked once set) ────────────────────────────────────── %>
     <% if @record.cicd_tenant_component_id.present? %>
       <p>
         <label>Component</label>
@@ -18,12 +23,297 @@
         <%= f.hidden_field :cicd_tenant_component_id %>
       </p>
     <% else %>
-      <p><%= f.select :cicd_tenant_component_id, CicdTenantComponent.all.map {|c| [c.name, c.id]} %></p>
+      <p><%= f.select :cicd_tenant_component_id,
+               CicdTenantComponent.all.map { |c| [c.name, c.id] },
+               { prompt: '— select component —' },
+               id: 'cicd_matrix_component_id' %></p>
     <% end %>
 
-    <p><%= f.text_field :target_branch, size: 40 %></p>
-    <p><%= f.text_field :target_version, size: 40 %></p>
-    <p><%= f.text_field :pipeline_name, size: 60 %></p>
+    <%# ── Target Branch (picker + manual) ────────────────────────────────── %>
+    <p>
+      <%= f.label :target_branch, 'Target Branch' %>
+      <span id="cicd-branch-picker-wrap">
+        <select id="cicd-branch-select" style="display:none; max-width:300px;">
+          <option value="">(loading…)</option>
+        </select>
+        <span id="cicd-branch-manual-wrap">
+          <%= f.text_field :target_branch, size: 40, id: 'cicd_matrix_target_branch',
+                no_label: true,
+                placeholder: 'e.g. release/2026.04 or feature/xyz' %>
+        </span>
+        <a href="#" id="cicd-branch-toggle" style="font-size:0.8em; margin-left:6px;"></a>
+      </span>
+      <span id="cicd-branch-hint" class="cicd-field-hint"></span>
+    </p>
+
+    <%# ── Target Version (picker + manual) ───────────────────────────────── %>
+    <p>
+      <%= f.label :target_version, 'Target Version' %>
+      <span id="cicd-version-picker-wrap">
+        <select id="cicd-version-select" style="display:none; max-width:300px;">
+          <option value="">(loading…)</option>
+        </select>
+        <span id="cicd-version-manual-wrap">
+          <%= f.text_field :target_version, size: 40, id: 'cicd_matrix_target_version',
+                no_label: true,
+                placeholder: 'e.g. v2.4.1' %>
+        </span>
+        <a href="#" id="cicd-version-toggle" style="font-size:0.8em; margin-left:6px;"></a>
+      </span>
+      <span id="cicd-version-hint" class="cicd-field-hint"></span>
+    </p>
+
+    <%# ── Build Server ────────────────────────────────────────────────────── %>
+    <p>
+      <%= f.select :cicd_build_server_id,
+            [['— use topology default —', '']] +
+              CicdBuildServer.active.order(:name).map { |s| [s.display_label, s.id] },
+            { label: 'Build Server' },
+            id: 'cicd_matrix_build_server_id' %>
+    </p>
+
+    <%# ── Pipeline Name (browser + manual) ───────────────────────────────── %>
+    <p>
+      <%= f.text_field :pipeline_name, id: 'cicd_matrix_pipeline_name',
+            label: 'Pipeline Name',
+            placeholder: 'e.g. IRISH/test/epps-base-wildfly' %>
+      <button type="button" id="cicd-pipeline-browse-btn" style="margin-left:6px;">Browse</button>
+    </p>
+
+    <%# ── Pipeline browser panel (inside .box.tabular) ───────────────────── %>
+    <div id="cicd-pipeline-browser" class="cicd-pipeline-browser" style="display:none;">
+      <div class="cicd-pipeline-browser-header">
+        <strong>Browse Jenkins Jobs</strong>
+        <a href="#" id="cicd-pipeline-browser-close">&times; close</a>
+      </div>
+      <div id="cicd-pipeline-breadcrumb" class="cicd-pipeline-breadcrumb">Root</div>
+      <div id="cicd-pipeline-browser-body" class="cicd-pipeline-browser-body">
+        <em class="cicd-muted">Select a server and click Browse.</em>
+      </div>
+    </div>
+
   </div>
+
   <%= submit_tag l(:button_save) %>
 <% end %>
+
+<script type="text/javascript">
+(function() {
+  // ── Branch picker ──────────────────────────────────────────────────────
+  var componentField = document.getElementById('cicd_matrix_component_id') ||
+                       document.querySelector('[name="cicd_deployment_matrix[cicd_tenant_component_id]"]');
+  var branchInput    = document.getElementById('cicd_matrix_target_branch');
+  var branchSelect   = document.getElementById('cicd-branch-select');
+  var branchToggle   = document.getElementById('cicd-branch-toggle');
+  var branchManual   = document.getElementById('cicd-branch-manual-wrap');
+  var branchHint     = document.getElementById('cicd-branch-hint');
+  var usingBranchPicker = false;
+
+  function loadBranches(componentId) {
+    if (!componentId || !branchSelect) return;
+    branchSelect.innerHTML = '<option value="">(loading\u2026)</option>';
+    fetch('<%= cicd_branches_path %>?component_id=' + componentId, {
+      headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    }).then(function(r) { return r.json(); }).then(function(resp) {
+      var branches = resp.branches || [];
+      var hint     = resp.hint || null;
+      if (branchHint) branchHint.textContent = hint || '';
+      if (!branches.length) { hideBranchPicker(); return; }
+      branchSelect.innerHTML = '<option value="">\u2014 select branch \u2014</option>';
+      branches.forEach(function(b) {
+        var opt = document.createElement('option');
+        opt.value = b.name; opt.textContent = b.name;
+        if (branchInput && b.name === branchInput.value) opt.selected = true;
+        branchSelect.appendChild(opt);
+      });
+      showBranchPicker();
+    }).catch(function() { hideBranchPicker(); });
+  }
+
+  function showBranchPicker() {
+    usingBranchPicker = true;
+    branchSelect.style.display = '';
+    if (branchManual) branchManual.style.display = 'none';
+    if (branchToggle) branchToggle.textContent = 'type manually';
+    branchSelect.addEventListener('change', function() {
+      if (branchInput) branchInput.value = branchSelect.value;
+    });
+  }
+
+  function hideBranchPicker() {
+    usingBranchPicker = false;
+    branchSelect.style.display = 'none';
+    if (branchManual) branchManual.style.display = '';
+    if (branchToggle) branchToggle.textContent = 'pick from repo';
+  }
+
+  if (branchToggle) {
+    branchToggle.addEventListener('click', function(e) {
+      e.preventDefault();
+      if (usingBranchPicker) { hideBranchPicker(); }
+      else {
+        var cid = componentField ? componentField.value : null;
+        if (cid) loadBranches(cid); else showBranchPicker();
+      }
+    });
+  }
+
+  if (componentField) {
+    componentField.addEventListener('change', function() { loadBranches(componentField.value); });
+    if (componentField.value) loadBranches(componentField.value);
+  }
+
+  // ── Version picker ────────────────────────────────────────────────────
+  var versionInput  = document.getElementById('cicd_matrix_target_version');
+  var versionSelect = document.getElementById('cicd-version-select');
+  var versionToggle = document.getElementById('cicd-version-toggle');
+  var versionManual = document.getElementById('cicd-version-manual-wrap');
+  var versionHint   = document.getElementById('cicd-version-hint');
+  var usingVersionPicker = false;
+
+  function loadVersions(componentId) {
+    if (!componentId || !versionSelect) return;
+    versionSelect.innerHTML = '<option value="">(loading\u2026)</option>';
+    fetch('<%= cicd_versions_path %>?component_id=' + componentId, {
+      headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    }).then(function(r) { return r.json(); }).then(function(resp) {
+      var versions = resp.versions || [];
+      var hint     = resp.hint || null;
+      if (versionHint) versionHint.textContent = hint || '';
+      if (!versions.length) { hideVersionPicker(); return; }
+      versionSelect.innerHTML = '<option value="">\u2014 select version \u2014</option>';
+      versions.forEach(function(v) {
+        var opt = document.createElement('option');
+        opt.value = v.name;
+        opt.textContent = v.name + (v.project ? ' (' + v.project + ')' : '');
+        if (versionInput && v.name === versionInput.value) opt.selected = true;
+        versionSelect.appendChild(opt);
+      });
+      showVersionPicker();
+    }).catch(function() { hideVersionPicker(); });
+  }
+
+  function showVersionPicker() {
+    usingVersionPicker = true;
+    versionSelect.style.display = '';
+    if (versionManual) versionManual.style.display = 'none';
+    if (versionToggle) versionToggle.textContent = 'type manually';
+    versionSelect.addEventListener('change', function() {
+      if (versionInput) versionInput.value = versionSelect.value;
+    });
+  }
+
+  function hideVersionPicker() {
+    usingVersionPicker = false;
+    versionSelect.style.display = 'none';
+    if (versionManual) versionManual.style.display = '';
+    if (versionToggle) versionToggle.textContent = 'pick from project';
+  }
+
+  if (versionToggle) {
+    versionToggle.addEventListener('click', function(e) {
+      e.preventDefault();
+      if (usingVersionPicker) { hideVersionPicker(); }
+      else {
+        var cid = componentField ? componentField.value : null;
+        if (cid) loadVersions(cid); else showVersionPicker();
+      }
+    });
+  }
+
+  if (componentField) {
+    componentField.addEventListener('change', function() { loadVersions(componentField.value); });
+    if (componentField.value) loadVersions(componentField.value);
+  }
+
+  // ── Pipeline browser ──────────────────────────────────────────────────
+  var browseBtn    = document.getElementById('cicd-pipeline-browse-btn');
+  var browserPanel = document.getElementById('cicd-pipeline-browser');
+  var browserBody  = document.getElementById('cicd-pipeline-browser-body');
+  var browserCrumb = document.getElementById('cicd-pipeline-breadcrumb');
+  var closeBtn     = document.getElementById('cicd-pipeline-browser-close');
+  var pipelineInput = document.getElementById('cicd_matrix_pipeline_name');
+  var serverSelect  = document.getElementById('cicd_matrix_build_server_id');
+
+  function browseJobs(path) {
+    var serverId = serverSelect ? serverSelect.value : '';
+    if (!serverId) {
+      browserBody.innerHTML = '<em style="color:#c62828;">Select a build server first.</em>';
+      return;
+    }
+    browserBody.innerHTML = '<em class="cicd-muted">Loading\u2026</em>';
+    browserCrumb.textContent = path ? path : 'Root';
+
+    var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = controller ? setTimeout(function() { controller.abort(); }, 20000) : null;
+    fetch('/cicd_build_servers/' + serverId + '/browse_jobs' + (path ? '?path=' + encodeURIComponent(path) : ''), {
+      headers: { 'X-Requested-With': 'XMLHttpRequest' },
+      signal: controller ? controller.signal : undefined
+    }).then(function(r) {
+      if (timer) clearTimeout(timer);
+      return r.text().then(function(text) {
+        try { return JSON.parse(text); }
+        catch(e) { throw new Error('Server returned non-JSON response (HTTP ' + r.status + ')'); }
+      });
+    }).then(function(jobs) {
+      if (jobs.error) {
+        browserBody.innerHTML = '<span style="color:#c62828;">' + jobs.error + '</span>';
+        return;
+      }
+      if (!jobs.length) {
+        browserBody.innerHTML = '<em class="cicd-muted">No jobs found at this level.</em>';
+        return;
+      }
+      var html = '<ul style="list-style:none; padding:0; margin:0;">';
+      if (path) {
+        var parent = path.indexOf('/') >= 0 ? path.substring(0, path.lastIndexOf('/')) : '';
+        html += '<li><a href="#" class="cicd-job-link" data-path="' + escHtml(parent) +
+                '" data-type="folder" style="color:#888;">&#8593; ..</a></li>';
+      }
+      jobs.forEach(function(job) {
+        var icon = job.type === 'folder' ? '\uD83D\uDCC1' : (job.type === 'multibranch' ? '\uD83C\uDF3F' : '\u25B6');
+        html += '<li style="padding:2px 0;">' + icon + ' ';
+        if (job.type === 'folder' || job.type === 'multibranch') {
+          html += '<a href="#" class="cicd-job-link" data-path="' + escHtml(job.full_path) +
+                  '" data-type="' + job.type + '">' + escHtml(job.name) + '</a>';
+        } else {
+          html += '<a href="#" class="cicd-pipeline-select" data-path="' + escHtml(job.full_path) +
+                  '" style="font-weight:bold;">' + escHtml(job.name) + '</a>';
+        }
+        html += '</li>';
+      });
+      html += '</ul>';
+      browserBody.innerHTML = html;
+
+      browserBody.querySelectorAll('.cicd-job-link').forEach(function(a) {
+        a.addEventListener('click', function(e) { e.preventDefault(); browseJobs(a.dataset.path); });
+      });
+      browserBody.querySelectorAll('.cicd-pipeline-select').forEach(function(a) {
+        a.addEventListener('click', function(e) {
+          e.preventDefault();
+          if (pipelineInput) pipelineInput.value = a.dataset.path;
+          browserPanel.style.display = 'none';
+        });
+      });
+    }).catch(function(err) {
+      if (timer) clearTimeout(timer);
+      var msg = (err.name === 'AbortError') ? 'Request timed out' : err.message;
+      browserBody.innerHTML = '<span style="color:#c62828;">Error: ' + escHtml(msg) + '</span>';
+    });
+  }
+
+  if (browseBtn && browserPanel) {
+    browseBtn.addEventListener('click', function() {
+      browserPanel.style.display = browserPanel.style.display === 'none' ? '' : 'none';
+      if (browserPanel.style.display !== 'none') browseJobs('');
+    });
+    closeBtn.addEventListener('click', function(e) {
+      e.preventDefault(); browserPanel.style.display = 'none';
+    });
+  }
+
+  function escHtml(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+})();
+</script>

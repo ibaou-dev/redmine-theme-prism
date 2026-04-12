@@ -1,6 +1,16 @@
 <%= labelled_form_for @record, url: @record.new_record? ? cicd_tenant_topologies_path : cicd_tenant_topology_path(@record) do |f| %>
   <%= error_messages_for @record %>
   <div class="box tabular">
-  <p><%= f.text_field :name, required: true %></p>  <p><%= f.select :cicd_product_type_id, CicdProductType.order(:name).map {|c| [c.name, c.id]}, include_blank: true %></p>  </div>
+    <p><%= f.text_field :name, required: true %></p>
+    <p><%= f.select :cicd_product_type_id,
+             CicdProductType.order(:name).map { |c| [c.name, c.id] },
+             include_blank: true %></p>
+    <p>
+      <%= f.select :cicd_build_server_id,
+            [['— none —', '']] + CicdBuildServer.active.order(:name).map { |s| [s.display_label, s.id] },
+            { label: 'Default Build Server' } %>
+      <em class="cicd-field-hint">Used for pipeline browsing unless overridden per matrix cell.</em>
+    </p>
+  </div>
   <%= submit_tag l(:button_save) %>
 <% end %>

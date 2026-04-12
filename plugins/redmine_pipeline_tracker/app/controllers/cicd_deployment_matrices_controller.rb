@@ -42,7 +42,12 @@ class CicdDeploymentMatricesController < ApplicationController
   def confirm_destroy
     @record = CicdDeploymentMatrix.find(params[:id])
     @dependent_counts = {}
-    
+  end
+
+  def history
+    @record  = CicdDeploymentMatrix.find(params[:id])
+    @changes = @record.matrix_changes.includes(:user).order(created_at: :desc).limit(50)
+    render layout: false
   end
   private
 

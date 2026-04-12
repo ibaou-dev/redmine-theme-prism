@@ -1,7 +1,10 @@
 # Plugin's routes
 # See: http://guides.rubyonrails.org/routing.html
-post 'cicd/builds', to: 'cicd_api#create_build'
-post 'cicd/deployments', to: 'cicd_api#create_deployment'
+post 'cicd/builds',       to: 'cicd_api#create_build'
+post 'cicd/deployments',  to: 'cicd_api#create_deployment'
+get  'cicd/matrix_info',  to: 'cicd_api#matrix_info',  as: 'cicd_matrix_info'
+get  'cicd/branches',     to: 'cicd_api#branches',     as: 'cicd_branches'
+get  'cicd/versions',     to: 'cicd_api#versions',     as: 'cicd_versions'
 
 # Routes for JS issue tabs
 get 'issues/:id/cicd_builds', to: 'cicd_issues_tab#builds', as: 'plugin_redmine_pipeline_tracker_builds_tab'
@@ -33,6 +36,14 @@ resources :cicd_tenant_environments do
 end
 resources :cicd_deployment_matrices do
   get :confirm_destroy, on: :member
+  get :history,         on: :member
+end
+
+# Build Server Registry
+resources :cicd_build_servers do
+  get  :confirm_destroy, on: :member
+  post :test_connection, on: :member
+  get  :browse_jobs,     on: :member
 end
 
 # Project Settings routes

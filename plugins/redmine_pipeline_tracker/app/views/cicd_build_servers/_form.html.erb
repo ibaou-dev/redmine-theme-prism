@@ -1,0 +1,72 @@
+<%= labelled_form_for @server,
+      url: @server.new_record? ? cicd_build_servers_path : cicd_build_server_path(@server) do |f| %>
+  <%= error_messages_for @server %>
+  <div class="box tabular">
+    <p><%= f.text_field :name, size: 40, required: true %></p>
+
+    <p>
+      <%= f.select :server_type,
+            CicdBuildServer::SERVER_TYPES.map { |t| [t.capitalize, t] },
+            { label: 'Type' }, id: 'cicd_build_server_type' %>
+    </p>
+
+    <p><%= f.text_field :base_url, size: 60, required: true,
+             placeholder: 'https://jenkins.example.com' %></p>
+
+    <p><%= f.text_field :auth_user, size: 30, placeholder: 'cicd-bot' %></p>
+
+    <p>
+      <%= f.password_field :auth_token, size: 50,
+            label: 'API Token / Password',
+            placeholder: @server.new_record? ? '' : '(unchanged)' %>
+      <em class="cicd-field-hint">Leave blank to keep existing token.</em>
+    </p>
+
+    <p>
+      <%= f.check_box :active %>
+    </p>
+  </div>
+
+  <% unless @server.new_record? %>
+    <p>
+      <button type="button" id="cicd-test-conn-btn" style="margin-right:8px;">
+        Test Connection
+      </button>
+      <span id="cicd-test-conn-result" style="font-size:0.9em;"></span>
+    </p>
+  <% end %>
+
+  <%= submit_tag l(:button_save) %>
+<% end %>
+
+<% unless @server.new_record? %>
+  <script type="text/javascript">
+  (function() {
+    var btn    = document.getElementById('cicd-test-conn-btn');
+    var result = document.getElementById('cicd-test-conn-result');
+    if (!btn) return;
+    btn.addEventListener('click', function() {
+      result.textContent = 'Testing\u2026';
+      result.style.color = '#666';
+      var xhr = new XMLHttpRequest();
+      xhr.open('POST', '<%= test_connection_cicd_build_server_path(@server) %>');
+      xhr.setRequestHeader('X-CSRF-Token', document.querySelector('meta[name="csrf-token"]').content);
+      xhr.setRequestHeader('Content-Type', 'application/json');
+      xhr.timeout = 25000;
+      xhr.onload = function() {
+        try {
+          var data = JSON.parse(xhr.responseText);
+          result.textContent = data.message || (data.ok ? 'OK' : 'Failed');
+          result.style.color = data.ok ? '#2e7d32' : '#c62828';
+        } catch(e) {
+          result.textContent = 'Unexpected server error (HTTP ' + xhr.status + ')';
+          result.style.color = '#c62828';
+        }
+      };
+      xhr.ontimeout = function() { result.textContent = 'Timed out'; result.style.color = '#c62828'; };
+      xhr.onerror = function() { result.textContent = 'Network error'; result.style.color = '#c62828'; };
+      xhr.send('{}');
+    });
+  })();
+  </script>
+<% end %>

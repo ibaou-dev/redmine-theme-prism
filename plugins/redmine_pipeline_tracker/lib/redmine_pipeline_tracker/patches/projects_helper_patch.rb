@@ -10,11 +10,10 @@ module RedminePipelineTracker
           tabs = super
           if @project.module_enabled?(:redmine_pipeline_tracker) && User.current.allowed_to?(:manage_cicd_link, @project)
             tabs << {
-              name: 'cicd_link',
-              controller: 'cicd_project_settings',
-              action: 'show',
+              name:    'cicd_link',
+              action:  :manage_cicd_link,
               partial: 'cicd_project_settings/show',
-              label: :label_cicd_registry
+              label:   :label_cicd_registry
             }
           end
           tabs

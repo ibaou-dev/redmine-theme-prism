@@ -1,0 +1,101 @@
+<div class="contextual">
+  <%= link_to l(:label_cicd_build_server_new), new_cicd_build_server_path, class: 'icon icon-add' %>
+</div>
+
+<h2><%= l(:label_cicd_registry) %></h2>
+
+<div class="tabs">
+  <ul>
+    <li><%= link_to 'Master Definitions', { controller: 'cicd_admin', action: 'master_definitions' } %></li>
+    <li><%= link_to 'Topology Builder',   { controller: 'cicd_admin', action: 'topology_builder' } %></li>
+    <li><%= link_to 'Build Servers', cicd_build_servers_path, class: 'selected' %></li>
+  </ul>
+</div>
+
+<h3><%= l(:label_cicd_build_servers) %></h3>
+
+<% if @servers.any? %>
+  <table class="list">
+    <thead>
+      <tr>
+        <th><%= l(:field_name) %></th>
+        <th>Type</th>
+        <th>URL</th>
+        <th>User</th>
+        <th>Active</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @servers.each do |server| %>
+        <tr class="<%= cycle('odd', 'even') %>">
+          <td><strong><%= server.name %></strong></td>
+          <td><%= server.server_type.capitalize %></td>
+          <td><code style="font-size:0.85em;"><%= server.base_url %></code></td>
+          <td><%= server.auth_user.presence || '—' %></td>
+          <td>
+            <% if server.active? %>
+              <span class="cicd-badge cicd-badge-success">Yes</span>
+            <% else %>
+              <span class="cicd-badge cicd-badge-neutral">No</span>
+            <% end %>
+          </td>
+          <td style="text-align:right; white-space:nowrap;">
+            <button class="cicd-test-conn-btn" style="font-size:0.85em; margin-right:6px;"
+                    data-url="<%= test_connection_cicd_build_server_path(server) %>">
+              Test
+            </button>
+            <%= link_to l(:button_edit), edit_cicd_build_server_path(server), class: 'icon icon-edit' %>
+            <%= link_to l(:button_delete), confirm_destroy_cicd_build_server_path(server), class: 'icon icon-del' %>
+          </td>
+        </tr>
+        <tr id="conn-result-<%= server.id %>" style="display:none;">
+          <td colspan="6">
+            <div class="cicd-conn-result" style="padding:4px 8px; font-size:0.85em;"></div>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p class="nodata"><%= l(:label_no_data) %></p>
+<% end %>
+
+<script type="text/javascript">
+(function() {
+  document.querySelectorAll('.cicd-test-conn-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var url = btn.dataset.url;
+      var row = btn.closest('tr');
+      var resultRow = row.nextElementSibling;
+      var resultDiv = resultRow.querySelector('.cicd-conn-result');
+      resultRow.style.display = '';
+      resultDiv.textContent = 'Testing\u2026';
+      resultDiv.style.color = '#666';
+
+      var xhr = new XMLHttpRequest();
+      xhr.open('POST', url);
+      xhr.setRequestHeader('X-CSRF-Token', document.querySelector('meta[name="csrf-token"]').content);
+      xhr.setRequestHeader('Content-Type', 'application/json');
+      xhr.timeout = 25000;
+      xhr.onload = function() {
+        try {
+          var data = JSON.parse(xhr.responseText);
+          resultDiv.textContent = data.message || (data.ok ? 'OK' : 'Failed');
+          resultDiv.style.color = data.ok ? '#2e7d32' : '#c62828';
+        } catch(e) {
+          resultDiv.textContent = 'Unexpected server error (HTTP ' + xhr.status + ')';
+          resultDiv.style.color = '#c62828';
+        }
+      };
+      xhr.ontimeout = function() { resultDiv.textContent = 'Timed out'; resultDiv.style.color = '#c62828'; };
+      xhr.onerror = function() { resultDiv.textContent = 'Network error'; resultDiv.style.color = '#c62828'; };
+      xhr.send('{}');
+    });
+  });
+})();
+</script>
+
+<% content_for :sidebar do %>
+  <%= render partial: 'cicd_admin/sidebar' %>
+<% end %>
