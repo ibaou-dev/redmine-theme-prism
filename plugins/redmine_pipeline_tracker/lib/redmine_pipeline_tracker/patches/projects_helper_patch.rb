@@ -8,7 +8,7 @@ module RedminePipelineTracker
       module InstanceMethods
         def project_settings_tabs
           tabs = super
-          if @project.module_enabled?(:redmine_pipeline_tracker)
+          if @project.module_enabled?(:redmine_pipeline_tracker) && User.current.allowed_to?(:manage_cicd_link, @project)
             tabs << {
               name:    'cicd_link',
               action:  :manage_cicd_link,

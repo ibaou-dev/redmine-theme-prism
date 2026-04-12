@@ -176,3 +176,63 @@ When overriding Redmine's default styles, check `.references/redmine/app/assets/
 - **Forms**: `#content form`, `p.buttons`, `div.box`
 - **Sidebar boxes**: `div#sidebar div.box`
 - **Contextual buttons**: `a.icon`, `a.icon-add`, `a.icon-edit`, `a.icon-del`
+
+---
+
+## Scaffolding a New Theme
+
+When a developer asks to create or scaffold a new theme, follow this workflow:
+
+### Required Information (prompt if not provided)
+
+1. **Theme directory name** — lowercase, hyphenated (e.g. `my-theme`)
+2. **Include `theme.js`?** — for DOM manipulation (yes/no)
+3. **Color scheme** — optional, used to seed initial CSS custom properties
+
+### Generated Structure
+
+```
+themes/<theme_name>/
+├── stylesheets/
+│   └── application.css     # Main stylesheet — imports base, then overrides
+└── javascripts/
+    └── theme.js             # Optional DOM manipulation (loaded after DOMContentLoaded)
+```
+
+### `stylesheets/application.css` Template
+
+```css
+/* Import Redmine's base stylesheet — ALWAYS first */
+@import url("../../../stylesheets/application.css");
+
+:root {
+  /* Override Redmine colour tokens here */
+  /* --primary:    #3b82f6; */
+  /* --header-bg:  #1e3a5f; */
+}
+```
+
+**Important:** The `@import` path is relative to where Propshaft serves the file. Use exactly `../../../stylesheets/application.css` for themes in the standard location.
+
+### `javascripts/theme.js` Template
+
+```javascript
+document.addEventListener('DOMContentLoaded', () => {
+  document.body.classList.add('theme-<name>');
+  // Light DOM manipulation here — no jQuery dependency
+});
+```
+
+### Post-Scaffold Steps
+
+1. Hard-refresh browser (Ctrl+Shift+R)
+2. Activate: **Administration > Settings > Display > Theme**
+3. Verify CSS loads by checking DevTools Network tab
+
+### Quick Scaffold
+
+```bash
+bash scripts/scaffold-theme.sh my-theme
+# or interactively:
+make scaffold-theme
+```

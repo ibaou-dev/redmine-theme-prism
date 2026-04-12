@@ -16,3 +16,9 @@ postgres-data/
 tmp/
 # Git worktrees placed inside the repo dir (non-standard; standard is sibling dirs)
 worktrees/
+.image-analysis
+.screenshots
+# Agent notes (may contain credentials, never commit)
+.agents/notes/
+# Ruby LSP cache
+.ruby-lsp/
