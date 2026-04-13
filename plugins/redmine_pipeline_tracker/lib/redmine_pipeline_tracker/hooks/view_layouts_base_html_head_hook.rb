@@ -1,0 +1,8 @@
+module RedminePipelineTracker
+  module Hooks
+    class ViewLayoutsBaseHtmlHeadHook < Redmine::Hook::ViewListener
+      render_on :view_layouts_base_html_head,
+                partial: 'hooks/redmine_pipeline_tracker/view_layouts_base_html_head'
+    end
+  end
+end

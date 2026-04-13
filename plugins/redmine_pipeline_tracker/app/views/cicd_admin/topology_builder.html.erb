@@ -4,199 +4,283 @@
 
 <h2><%= l(:label_cicd_registry) %></h2>
 
-<div class="tabs">
-  <ul>
-    <li><%= link_to 'Master Definitions', { action: 'master_definitions' }, class: (action_name == 'master_definitions' ? 'selected' : nil) %></li>
-    <li><%= link_to 'Topology Builder', { action: 'topology_builder' }, class: (action_name == 'topology_builder' ? 'selected' : nil) %></li>
-    <li><%= link_to 'Build Servers', cicd_build_servers_path %></li>
-  </ul>
+<%# ── Filter bar ──────────────────────────────────────────────────────────── %>
+<div class="cicd-filter-bar">
+  <%= form_tag cicd_admin_topology_builder_path, method: :get do %>
+    <label for="cicd-pt-filter">Product:</label>
+    <%= select_tag :product_type_id,
+          options_from_collection_for_select(@all_product_types, :id, :name, @product_type_filter),
+          id: 'cicd-pt-filter',
+          include_blank: '— all —',
+          onchange: 'this.form.submit()' %>
+    <% if @product_type_filter %>
+      <%= link_to '× clear', cicd_admin_topology_builder_path, class: 'cicd-filter-clear' %>
+    <% end %>
+  <% end %>
+  <span class="cicd-filter-count"><%= pluralize(@topologies.size, 'topology', 'topologies') %></span>
 </div>
 
-<h3>Tenant Topologies</h3>
 <% if @topologies.any? %>
   <% @topologies.each do |topology| %>
-    <div class="box">
-      <div class="contextual">
-        <%= link_to "Add Component", new_cicd_tenant_component_path(cicd_tenant_topology_id: topology.id), class: 'icon icon-add' %>
-        |
-        <%= link_to "Add Environment", new_cicd_tenant_environment_path(cicd_tenant_topology_id: topology.id), class: 'icon icon-add' %>
-        |
-        <%= link_to "Edit Topology", edit_cicd_tenant_topology_path(topology), class: 'icon icon-edit' %>
-        <%= link_to "Delete", confirm_destroy_cicd_tenant_topology_path(topology), class: 'icon icon-del' %>
+    <div class="box cicd-topology-box" id="topology-<%= topology.id %>">
+
+      <%# ── Topology header ──────────────────────────────────────────────── %>
+      <div class="cicd-topology-header">
+        <span class="cicd-topology-name"
+              data-topology-id="<%= topology.id %>"
+              data-original-name="<%= h(topology.name) %>"
+              title="Double-click to rename"><%= topology.name %></span>
+        <% if topology.product_type %>
+          <span class="cicd-type-badge"><%= topology.product_type.name %></span>
+        <% end %>
+        <div class="cicd-topology-actions">
+          <button type="button" class="cicd-topology-menu-btn">⚙ Actions ▾</button>
+          <div class="cicd-topology-dropdown">
+            <%= link_to '+ Add Component',  new_cicd_tenant_component_path(cicd_tenant_topology_id: topology.id),  class: 'icon icon-add' %>
+            <%= link_to '+ Add Environment', new_cicd_tenant_environment_path(cicd_tenant_topology_id: topology.id), class: 'icon icon-add' %>
+            <div class="cicd-dd-divider"></div>
+            <%= link_to 'Edit Topology', edit_cicd_tenant_topology_path(topology), class: 'icon icon-edit' %>
+            <div class="cicd-dd-divider"></div>
+            <%= link_to 'Delete', confirm_destroy_cicd_tenant_topology_path(topology), class: 'icon icon-del danger' %>
+          </div>
+        </div>
       </div>
-      <h4><%= topology.name %></h4>
-      
-      <div class="autoscroll">
-        <table class="list cicd-matrix">
-          <thead>
-            <tr>
-              <th width="30%">Component</th>
-              <% topology.tenant_environments.each do |env| %>
-                <th style="text-align: center;">
-                  <%= env.specific_name %> <br/> <small>(<%= env.environment_type&.name %>)</small>
-                  <div style="font-weight:normal; margin-top:4px;">
-                    <%= link_to "Edit", edit_cicd_tenant_environment_path(env), class: 'icon icon-edit' %> |
-                    <%= link_to "Del", confirm_destroy_cicd_tenant_environment_path(env), class: 'icon icon-del' %>
-                  </div>
-                </th>
-              <% end %>
-            </tr>
-          </thead>
-          <tbody>
-            <% topology.tenant_components.each do |comp| %>
-              <tr class="<%= cycle('odd', 'even') %>">
-                <td>
-                  <strong><%= comp.name %></strong> <br/>
-                  <small><%= comp.component_type&.name %></small>
-                  <div style="margin-top:4px;">
-                    <%= link_to "Edit", edit_cicd_tenant_component_path(comp), class: 'icon icon-edit' %> | 
-                    <%= link_to "Delete", confirm_destroy_cicd_tenant_component_path(comp), class: 'icon icon-del' %>
-                  </div>
-                </td>
+
+      <%# ── Matrix table ─────────────────────────────────────────────────── %>
+      <% if topology.tenant_environments.any? && topology.tenant_components.any? %>
+        <div class="cicd-matrix-wrap">
+          <table class="cicd-matrix">
+            <thead>
+              <tr>
+                <th class="cicd-comp-header">Component</th>
                 <% topology.tenant_environments.each do |env| %>
-                  <td style="text-align: center; vertical-align: middle;">
-                    <% matrix = comp.deployment_matrices.find_by(cicd_tenant_environment_id: env.id) %>
-                    <% if matrix %>
-                      <%# Latest deployment on this matrix cell %>
-                      <% last_dep = CicdDeployment.where(cicd_deployment_matrix_id: matrix.id)
-                                                   .order(updated_at: :desc).first %>
-                      <%# Configuration summary for tooltip %>
-                      <% cell_title = [
-                           matrix.pipeline_name.present? ? "Pipeline: #{matrix.pipeline_name}" : nil,
-                           matrix.target_branch.present?  ? "Branch: #{matrix.target_branch}"   : nil,
-                           matrix.target_version.present? ? "Version: #{matrix.target_version}"  : nil
-                         ].compact.join(' | ') %>
-                      <div class="matrix-cell mapped" title="<%= cell_title.presence || 'No configuration set' %>">
-                        <span class="badge badge-success">Mapped</span>
-                        <div style="margin-top:2px;">
-                          <%= link_to "Edit", edit_cicd_deployment_matrix_path(matrix), class: 'icon icon-edit' %> |
-                          <%= link_to "Del", confirm_destroy_cicd_deployment_matrix_path(matrix), class: 'icon icon-del' %>
-                          <% change_count = matrix.matrix_changes.count %>
-                          | <%= link_to "History#{change_count > 0 ? " (#{change_count})" : ''}",
-                                        history_cicd_deployment_matrix_path(matrix),
-                                        class: 'cicd-history-link',
-                                        data: { 'matrix-id': matrix.id },
-                                        title: "View change history for this cell" %>
-                        </div>
-                        <% if matrix.target_branch.present? || matrix.target_version.present? || matrix.pipeline_name.present? %>
-                          <div class="cicd-matrix-config">
-                            <% if matrix.target_branch.present? %>
-                              <span class="cicd-matrix-config-item">
-                                <span class="cicd-matrix-config-label">branch</span>
-                                <code><%= matrix.target_branch %></code>
-                              </span>
-                            <% end %>
-                            <% if matrix.target_version.present? %>
-                              <span class="cicd-matrix-config-item">
-                                <span class="cicd-matrix-config-label">version</span>
-                                <strong><%= matrix.target_version %></strong>
-                              </span>
-                            <% end %>
-                            <% if matrix.pipeline_name.present? %>
-                              <span class="cicd-matrix-config-item">
-                                <span class="cicd-matrix-config-label">pipeline</span>
-                                <code><%= matrix.pipeline_name %></code>
-                              </span>
-                            <% end %>
-                          </div>
-                        <% end %>
-                        <% if last_dep %>
-                          <% dep_css = case last_dep.status.to_s.downcase
-                                       when 'success', 'passed', 'deployed' then 'cicd-badge cicd-badge-success'
-                                       when 'failed', 'error'               then 'cicd-badge cicd-badge-failed'
-                                       when 'running', 'in_progress'        then 'cicd-badge cicd-badge-running'
-                                       else 'cicd-badge cicd-badge-neutral' end %>
-                          <div class="cicd-matrix-last-deploy">
-                            <span class="cicd-matrix-last-deploy-label"><%= l(:label_cicd_last_deploy) %></span><br/>
-                            <span class="<%= dep_css %>"><%= last_dep.status.upcase %></span>
-                            <span class="cicd-matrix-last-deploy-age">
-                              <%= time_ago_in_words(last_dep.updated_at) %> ago
-                            </span>
-                            <% if last_dep.build.build_url.present? %>
-                              <br/><%= link_to "build ##{last_dep.build.build_number}", last_dep.build.build_url,
-                                               target: '_blank', class: 'cicd-matrix-last-deploy-age' %>
-                            <% else %>
-                              <br/><span class="cicd-matrix-last-deploy-age">build #<%= last_dep.build.build_number %></span>
-                            <% end %>
-                          </div>
-                        <% else %>
-                          <div class="cicd-matrix-no-deploys"><%= l(:label_cicd_no_deployments_yet) %></div>
-                        <% end %>
-                      </div>
-                    <% else %>
-                      <span class="badge" style="background-color: #f1f1f1; color: #666;">N/A</span>
-                      <div style="margin-top:4px;">
-                        <%= link_to "+ Config", new_cicd_deployment_matrix_path(env_id: env.id, comp_id: comp.id), style: 'font-size:0.9em; font-weight:normal;' %>
-                      </div>
+                  <th class="cicd-env-header">
+                    <div class="cicd-env-name"><%= env.specific_name %></div>
+                    <% if env.environment_type %>
+                      <div class="cicd-env-type-name"><%= env.environment_type.name %></div>
                     <% end %>
-                  </td>
+                    <div class="cicd-env-actions">
+                      <%= link_to 'Edit', edit_cicd_tenant_environment_path(env), class: 'icon icon-edit' %>
+                      <%= link_to 'Del',  confirm_destroy_cicd_tenant_environment_path(env), class: 'icon icon-del' %>
+                    </div>
+                  </th>
                 <% end %>
               </tr>
-            <% end %>
-          </tbody>
-        </table>
-      </div>
-    </div>
+            </thead>
+            <tbody>
+              <% topology.tenant_components.each do |comp| %>
+                <tr class="<%= cycle('odd', 'even') %>">
+                  <td class="cicd-comp-cell">
+                    <span class="cicd-comp-name"><%= comp.name %></span>
+                    <div class="cicd-comp-meta">
+                      <% if comp.component_type %>
+                        <span class="cicd-type-badge cicd-type-badge-sm"><%= comp.component_type.name %></span>
+                      <% end %>
+                      <span class="cicd-comp-actions">
+                        <%= link_to nil, edit_cicd_tenant_component_path(comp),            class: 'icon icon-edit', title: 'Edit' %>
+                        <%= link_to nil, confirm_destroy_cicd_tenant_component_path(comp), class: 'icon icon-del',  title: 'Delete' %>
+                      </span>
+                    </div>
+                  </td>
+
+                  <% topology.tenant_environments.each do |env| %>
+                    <td class="cicd-matrix-td">
+                      <% matrix   = @matrix_map[[comp.id, env.id]] %>
+                      <% last_dep = matrix ? @last_dep_map[matrix.id] : nil %>
+                      <% if matrix %>
+                        <% dep_css = last_dep ? (case last_dep.status.to_s.downcase
+                            when 'success', 'passed', 'deployed' then 'cicd-badge cicd-badge-success'
+                            when 'failed', 'error'               then 'cicd-badge cicd-badge-failed'
+                            when 'running', 'in_progress'        then 'cicd-badge cicd-badge-running'
+                            else                                       'cicd-badge cicd-badge-neutral'
+                            end) : nil %>
+                        <% cell_title = [
+                             matrix.pipeline_name.present?  ? "Pipeline: #{matrix.pipeline_name}" : nil,
+                             matrix.target_branch.present?  ? "Branch: #{matrix.target_branch}"   : nil,
+                             matrix.target_version.present? ? "Version: #{matrix.target_version}"  : nil
+                           ].compact.join(' | ') %>
+                        <div class="cicd-cell cicd-cell-mapped"
+                             title="<%= cell_title.presence || 'Mapped — no config set' %>">
+
+                          <div class="cicd-cell-config">
+                            <%= content_tag :span, matrix.target_branch,  class: 'cicd-pill cicd-pill-branch'  if matrix.target_branch.present? %>
+                            <%= content_tag :span, matrix.target_version, class: 'cicd-pill cicd-pill-version' if matrix.target_version.present? %>
+                            <% unless matrix.target_branch.present? || matrix.target_version.present? %>
+                              <em class="cicd-muted">mapped</em>
+                            <% end %>
+                          </div>
+
+                          <% if last_dep %>
+                            <div class="cicd-cell-deploy">
+                              <span class="<%= dep_css %>"><%= last_dep.status.upcase %></span>
+                              <span class="cicd-deploy-age"><%= time_ago_in_words(last_dep.updated_at) %> ago</span>
+                            </div>
+                          <% else %>
+                            <div class="cicd-matrix-no-deploys"><%= l(:label_cicd_no_deployments_yet) %></div>
+                          <% end %>
+
+                          <div class="cicd-cell-actions">
+                            <%= link_to 'Edit', edit_cicd_deployment_matrix_path(matrix) %>
+                            <%= link_to 'Del',  confirm_destroy_cicd_deployment_matrix_path(matrix), class: 'danger' %>
+                            <% n = @change_count_map[matrix.id].to_i %>
+                            <%= link_to "History#{n > 0 ? " (#{n})" : ''}",
+                                  history_cicd_deployment_matrix_path(matrix),
+                                  class: 'cicd-history-link',
+                                  data: { 'matrix-id': matrix.id,
+                                          'cell-title': "#{comp.name} → #{env.specific_name}" } %>
+                          </div>
+                        </div>
+
+                      <% else %>
+                        <div class="cicd-cell cicd-cell-empty"
+                             title="Set up: #{comp.name} → #{env.specific_name}">
+                          <%= link_to '+',
+                                new_cicd_deployment_matrix_path(env_id: env.id, comp_id: comp.id),
+                                title: "Map #{comp.name} to #{env.specific_name}" %>
+                        </div>
+                      <% end %>
+                    </td>
+                  <% end %>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+
+      <% elsif topology.tenant_environments.none? && topology.tenant_components.none? %>
+        <p class="nodata" style="padding: 14px;">
+          No components or environments yet.
+          <%= link_to 'Add a component', new_cicd_tenant_component_path(cicd_tenant_topology_id: topology.id) %> or
+          <%= link_to 'add an environment', new_cicd_tenant_environment_path(cicd_tenant_topology_id: topology.id) %> to get started.
+        </p>
+      <% elsif topology.tenant_environments.none? %>
+        <p class="nodata" style="padding: 14px;">No environments defined.
+          <%= link_to 'Add one', new_cicd_tenant_environment_path(cicd_tenant_topology_id: topology.id) %>.
+        </p>
+      <% else %>
+        <p class="nodata" style="padding: 14px;">No components defined.
+          <%= link_to 'Add one', new_cicd_tenant_component_path(cicd_tenant_topology_id: topology.id) %>.
+        </p>
+      <% end %>
+
+    </div><%# end .cicd-topology-box %>
   <% end %>
 <% else %>
   <p class="nodata"><%= l(:label_no_data) %></p>
 <% end %>
 
-<%# ── History panel (hidden, revealed inline below a cell on click) ────── %>
-<div id="cicd-history-panel" style="display:none; position:absolute; z-index:100;
-     background:#fff; border:1px solid #ccc; border-radius:4px; padding:12px 14px;
-     box-shadow: 0 4px 12px rgba(0,0,0,0.15); max-width: 600px;">
-  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-    <strong id="cicd-history-panel-title" style="font-size:0.9em;">Cell History</strong>
-    <a href="#" id="cicd-history-panel-close" style="font-size:0.8em; color:#666;">&times; close</a>
+<%# ── History side drawer ──────────────────────────────────────────────────── %>
+<div class="cicd-history-overlay" id="cicd-history-overlay"></div>
+<div class="cicd-history-drawer"  id="cicd-history-drawer">
+  <div class="cicd-history-drawer-header">
+    <span class="cicd-history-drawer-title" id="cicd-history-drawer-title">Cell History</span>
+    <a href="#" class="cicd-history-drawer-close" id="cicd-history-drawer-close" title="Close">✕</a>
   </div>
-  <div id="cicd-history-panel-body" style="font-size:0.85em;">Loading&hellip;</div>
+  <div class="cicd-history-drawer-body" id="cicd-history-drawer-body">
+    <em class="cicd-muted">Loading&hellip;</em>
+  </div>
 </div>
 
 <script type="text/javascript">
 (function() {
-  var panel     = document.getElementById('cicd-history-panel');
-  var panelBody = document.getElementById('cicd-history-panel-body');
-  var panelTitle = document.getElementById('cicd-history-panel-title');
-  var closeBtn  = document.getElementById('cicd-history-panel-close');
-  if (!panel) return;
+  var drawer  = document.getElementById('cicd-history-drawer');
+  var overlay = document.getElementById('cicd-history-overlay');
+  var title   = document.getElementById('cicd-history-drawer-title');
+  var body    = document.getElementById('cicd-history-drawer-body');
+  var closeBtn = document.getElementById('cicd-history-drawer-close');
+  if (!drawer) return;
 
-  closeBtn.addEventListener('click', function(e) {
-    e.preventDefault();
-    panel.style.display = 'none';
-  });
-
-  document.addEventListener('click', function(e) {
-    var link = e.target.closest('.cicd-history-link');
-    if (!link) return;
-    e.preventDefault();
-
-    var matrixId = link.dataset.matrixId || '';
-    var href = link.href;
-
-    panelTitle.textContent = 'Cell History';
-    panelBody.innerHTML = 'Loading&hellip;';
-
-    // Position the panel below the clicked link
-    var rect = link.getBoundingClientRect();
-    panel.style.display = 'block';
-    panel.style.top  = (window.scrollY + rect.bottom + 6) + 'px';
-    panel.style.left = Math.max(10, window.scrollX + rect.left - 20) + 'px';
+  function openDrawer(href, cellTitle) {
+    title.textContent = cellTitle || 'Cell History';
+    body.innerHTML = '<em class="cicd-muted">Loading&hellip;</em>';
+    drawer.classList.add('open');
+    overlay.classList.add('open');
 
     var xhr = new XMLHttpRequest();
     xhr.open('GET', href);
     xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
     xhr.onload = function() {
-      if (xhr.status === 200) {
-        panelBody.innerHTML = xhr.responseText;
-      } else {
-        panelBody.innerHTML = '<span style="color:#c62828">Failed to load history.</span>';
-      }
+      body.innerHTML = xhr.status === 200
+        ? xhr.responseText
+        : '<span class="cicd-error">Failed to load (HTTP ' + xhr.status + ').</span>';
     };
     xhr.onerror = function() {
-      panelBody.innerHTML = '<span style="color:#c62828">Network error.</span>';
+      body.innerHTML = '<span class="cicd-error">Network error.</span>';
     };
     xhr.send();
+  }
+
+  function closeDrawer() {
+    drawer.classList.remove('open');
+    overlay.classList.remove('open');
+  }
+
+  closeBtn.addEventListener('click', function(e) { e.preventDefault(); closeDrawer(); });
+  overlay.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeDrawer(); });
+
+  document.addEventListener('click', function(e) {
+    var link = e.target.closest('.cicd-history-link');
+    if (!link) return;
+    e.preventDefault();
+    openDrawer(link.href, link.dataset.cellTitle || 'Cell History');
+  });
+
+  // ── Gear dropdown toggle ─────────────────────────────────────────────────
+  document.addEventListener('click', function(e) {
+    var btn = e.target.closest('.cicd-topology-menu-btn');
+    if (btn) {
+      e.stopPropagation();
+      var dd = btn.parentElement.querySelector('.cicd-topology-dropdown');
+      document.querySelectorAll('.cicd-topology-dropdown.open').forEach(function(d) {
+        if (d !== dd) d.classList.remove('open');
+      });
+      dd.classList.toggle('open');
+      return;
+    }
+    document.querySelectorAll('.cicd-topology-dropdown.open').forEach(function(d) {
+      d.classList.remove('open');
+    });
+  });
+
+  // ── Inline topology rename (double-click) ────────────────────────────────
+  document.querySelectorAll('.cicd-topology-name[data-topology-id]').forEach(function(el) {
+    el.setAttribute('title', 'Double-click to rename');
+    el.addEventListener('dblclick', function() {
+      if (el.contentEditable === 'true') return;
+      el.contentEditable = 'true';
+      el.focus();
+      var range = document.createRange();
+      range.selectNodeContents(el);
+      window.getSelection().removeAllRanges();
+      window.getSelection().addRange(range);
+
+      function commit() {
+        el.contentEditable = 'false';
+        var newName = el.textContent.trim();
+        if (!newName) { el.textContent = el.dataset.originalName; return; }
+        if (newName === el.dataset.originalName) return;
+        var csrf = document.querySelector('meta[name="csrf-token"]').content;
+        fetch('/cicd_tenant_topologies/' + el.dataset.topologyId + '.json', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+          body: JSON.stringify({ cicd_tenant_topology: { name: newName } })
+        }).then(function(r) {
+          if (r.ok) {
+            el.dataset.originalName = newName;
+            el.title = 'Double-click to rename';
+          } else {
+            el.textContent = el.dataset.originalName;
+          }
+        }).catch(function() { el.textContent = el.dataset.originalName; });
+      }
+
+      el.addEventListener('blur', commit, { once: true });
+      el.addEventListener('keydown', function handler(e) {
+        if (e.key === 'Enter')  { e.preventDefault(); el.removeEventListener('keydown', handler); el.blur(); }
+        if (e.key === 'Escape') { el.textContent = el.dataset.originalName; el.removeEventListener('keydown', handler); el.blur(); }
+      });
+    });
   });
 })();
 </script>

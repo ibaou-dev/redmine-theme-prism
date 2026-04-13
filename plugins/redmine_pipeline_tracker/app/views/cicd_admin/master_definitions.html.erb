@@ -1,32 +1,28 @@
-<div class="contextual">
-</div>
+<div class="contextual"></div>
 
 <h2><%= l(:label_cicd_registry) %></h2>
 
-<div class="tabs">
-  <ul>
-    <li><%= link_to 'Master Definitions', { action: 'master_definitions' }, class: (action_name == 'master_definitions' ? 'selected' : nil) %></li>
-    <li><%= link_to 'Topology Builder', { action: 'topology_builder' }, class: (action_name == 'topology_builder' ? 'selected' : nil) %></li>
-    <li><%= link_to 'Build Servers', cicd_build_servers_path %></li>
-  </ul>
-</div>
-
 <div class="splitcontent">
+  <%# ── Left column: Product Types + Environment Types ────────────────────── %>
   <div class="splitcontentleft">
+
     <div class="contextual">
       <%= link_to "New Product Type", new_cicd_product_type_path, class: 'icon icon-add' %>
     </div>
     <h3>Product Types</h3>
     <% if @product_types.any? %>
-      <table class="list">
+      <input type="text" class="cicd-list-search" placeholder="Filter product types…"
+             id="cicd-pt-search" autocomplete="off">
+      <table class="list" id="cicd-pt-list">
         <thead><tr><th>Name</th><th></th></tr></thead>
         <tbody>
-          <% @product_types.each do |product_type| %>
-            <tr class="<%= cycle('odd', 'even', name: 'pt') %>">
-              <td><%= product_type.name %></td>
+          <% @product_types.each do |pt| %>
+            <tr class="<%= cycle('odd', 'even', name: 'pt') %>"
+                data-name="<%= h(pt.name.downcase) %>">
+              <td><%= pt.name %></td>
               <td class="buttons">
-                <%= link_to l(:button_edit), edit_cicd_product_type_path(product_type), class: 'icon icon-edit' %>
-                <%= link_to l(:button_delete), confirm_destroy_cicd_product_type_path(product_type), class: 'icon icon-del' %>
+                <%= link_to l(:button_edit),   edit_cicd_product_type_path(pt),            class: 'icon icon-edit' %>
+                <%= link_to l(:button_delete), confirm_destroy_cicd_product_type_path(pt), class: 'icon icon-del'  %>
               </td>
             </tr>
           <% end %>
@@ -36,22 +32,25 @@
       <p class="nodata"><%= l(:label_no_data) %></p>
     <% end %>
 
-    <hr />
+    <hr>
 
     <div class="contextual">
       <%= link_to "New Environment Type", new_cicd_environment_type_path, class: 'icon icon-add' %>
     </div>
     <h3>Environment Types</h3>
     <% if @environment_types.any? %>
-      <table class="list">
+      <input type="text" class="cicd-list-search" placeholder="Filter environment types…"
+             id="cicd-et-search" autocomplete="off">
+      <table class="list" id="cicd-et-list">
         <thead><tr><th>Name</th><th></th></tr></thead>
         <tbody>
-          <% @environment_types.each do |env_type| %>
-            <tr class="<%= cycle('odd', 'even', name: 'et') %>">
-              <td><%= env_type.name %></td>
+          <% @environment_types.each do |et| %>
+            <tr class="<%= cycle('odd', 'even', name: 'et') %>"
+                data-name="<%= h(et.name.downcase) %>">
+              <td><%= et.name %></td>
               <td class="buttons">
-                <%= link_to l(:button_edit), edit_cicd_environment_type_path(env_type), class: 'icon icon-edit' %>
-                <%= link_to l(:button_delete), confirm_destroy_cicd_environment_type_path(env_type), class: 'icon icon-del' %>
+                <%= link_to l(:button_edit),   edit_cicd_environment_type_path(et),            class: 'icon icon-edit' %>
+                <%= link_to l(:button_delete), confirm_destroy_cicd_environment_type_path(et), class: 'icon icon-del'  %>
               </td>
             </tr>
           <% end %>
@@ -60,34 +59,126 @@
     <% else %>
       <p class="nodata"><%= l(:label_no_data) %></p>
     <% end %>
+
   </div>
 
+  <%# ── Right column: Component Types grouped by product ───────────────────── %>
   <div class="splitcontentright">
+
     <div class="contextual">
       <%= link_to "New Component Type", new_cicd_component_type_path, class: 'icon icon-add' %>
     </div>
     <h3>Component Types</h3>
     <% if @component_types.any? %>
-      <table class="list">
-        <thead><tr><th>Name</th><th>Product Type</th><th></th></tr></thead>
-        <tbody>
-          <% @component_types.each do |comp_type| %>
-            <tr class="<%= cycle('odd', 'even', name: 'ct') %>">
-              <td><%= comp_type.name %></td>
-              <td><%= comp_type.product_type&.name %></td>
-              <td class="buttons">
-                <%= link_to l(:button_edit), edit_cicd_component_type_path(comp_type), class: 'icon icon-edit' %>
-                <%= link_to l(:button_delete), confirm_destroy_cicd_component_type_path(comp_type), class: 'icon icon-del' %>
-              </td>
-            </tr>
-          <% end %>
-        </tbody>
-      </table>
+      <input type="text" class="cicd-list-search" placeholder="Filter component types…"
+             id="cicd-ct-search" autocomplete="off">
+
+      <% grouped = @component_types.group_by { |ct| ct.product_type&.name } %>
+      <% sorted_groups = grouped.sort_by { |name, _| name || "\xFF" } %>
+
+      <div id="cicd-ct-groups">
+        <% sorted_groups.each do |group_name, types| %>
+          <%# Use a slug safe for data attributes %>
+          <% slug = (group_name || 'none').downcase.gsub(/[^a-z0-9]+/, '-') %>
+          <div class="cicd-group"
+               data-group="<%= h((group_name || 'none').downcase) %>"
+               id="cicd-group-<%= slug %>">
+            <div class="cicd-group-header">
+              <span class="cicd-group-toggle">▾</span>
+              <%= group_name || '— No product type —' %>
+              <span class="cicd-group-count">(<%= types.size %>)</span>
+            </div>
+            <table class="list cicd-group-table">
+              <thead>
+                <tr><th>Name</th><th>Product Type</th><th></th></tr>
+              </thead>
+              <tbody>
+                <% types.each do |ct| %>
+                  <tr class="<%= cycle('odd', 'even', name: "ct-#{slug}") %>"
+                      data-name="<%= h(ct.name.downcase) %>"
+                      data-group="<%= h((group_name || '').downcase) %>">
+                    <td><%= ct.name %></td>
+                    <td><%= ct.product_type&.name %></td>
+                    <td class="buttons">
+                      <%= link_to l(:button_edit),   edit_cicd_component_type_path(ct),            class: 'icon icon-edit' %>
+                      <%= link_to l(:button_delete), confirm_destroy_cicd_component_type_path(ct), class: 'icon icon-del'  %>
+                    </td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        <% end %>
+      </div>
     <% else %>
       <p class="nodata"><%= l(:label_no_data) %></p>
     <% end %>
+
   </div>
 </div>
+
+<script type="text/javascript">
+(function() {
+  // ── Simple list filter (product types + environment types) ────────────────
+  [['cicd-pt-search', 'cicd-pt-list'], ['cicd-et-search', 'cicd-et-list']].forEach(function(pair) {
+    var input = document.getElementById(pair[0]);
+    var list  = document.getElementById(pair[1]);
+    if (!input || !list) return;
+    input.addEventListener('input', function() {
+      var q = this.value.toLowerCase();
+      list.querySelectorAll('tbody tr[data-name]').forEach(function(row) {
+        row.style.display = (!q || row.dataset.name.includes(q)) ? '' : 'none';
+      });
+    });
+  });
+
+  // ── Component types grouped search ───────────────────────────────────────
+  var ctSearch = document.getElementById('cicd-ct-search');
+  if (ctSearch) {
+    ctSearch.addEventListener('input', function() {
+      var q = this.value.toLowerCase();
+      document.querySelectorAll('#cicd-ct-groups .cicd-group').forEach(function(group) {
+        var matchGroup = !q || group.dataset.group.includes(q);
+        var anyVisible = 0;
+        group.querySelectorAll('tbody tr[data-name]').forEach(function(row) {
+          var match = matchGroup || row.dataset.name.includes(q);
+          row.style.display = match ? '' : 'none';
+          if (match) anyVisible++;
+        });
+        group.style.display = (anyVisible > 0 || matchGroup) ? '' : 'none';
+        // Auto-expand groups that have matches when typing
+        if (q && anyVisible > 0) {
+          var table  = group.querySelector('.cicd-group-table');
+          var toggle = group.querySelector('.cicd-group-toggle');
+          if (table && table.style.display === 'none') {
+            table.style.display = '';
+            if (toggle) toggle.textContent = '▾';
+          }
+        }
+      });
+    });
+  }
+
+  // ── Group collapse / expand ───────────────────────────────────────────────
+  document.querySelectorAll('.cicd-group-header').forEach(function(header) {
+    var group  = header.parentElement;
+    var table  = group.querySelector('.cicd-group-table');
+    var toggle = header.querySelector('.cicd-group-toggle');
+    var key    = 'cicd-group-' + group.dataset.group;
+
+    // Restore saved state (only collapse if explicitly saved as such)
+    try { if (localStorage.getItem(key) === 'collapsed' && table) { table.style.display = 'none'; toggle.textContent = '▸'; } } catch(e) {}
+
+    header.addEventListener('click', function() {
+      if (!table) return;
+      var isCollapsed = table.style.display === 'none';
+      table.style.display   = isCollapsed ? '' : 'none';
+      toggle.textContent    = isCollapsed ? '▾' : '▸';
+      try { localStorage.setItem(key, isCollapsed ? 'expanded' : 'collapsed'); } catch(e) {}
+    });
+  });
+})();
+</script>
 
 <% content_for :sidebar do %>
   <%= render partial: 'cicd_admin/sidebar' %>

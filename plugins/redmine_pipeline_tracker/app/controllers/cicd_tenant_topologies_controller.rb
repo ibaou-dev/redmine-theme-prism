@@ -25,9 +25,15 @@ class CicdTenantTopologiesController < ApplicationController
   def update
     @record = CicdTenantTopology.find(params[:id])
     if @record.update(allowed_params)
-      redirect_to cicd_admin_topology_builder_path, notice: l(:notice_successful_update)
+      respond_to do |format|
+        format.html { redirect_to cicd_admin_topology_builder_path, notice: l(:notice_successful_update) }
+        format.json { render json: { ok: true, name: @record.name } }
+      end
     else
-      render :edit
+      respond_to do |format|
+        format.html { render :edit }
+        format.json { render json: { ok: false, errors: @record.errors.full_messages }, status: :unprocessable_entity }
+      end
     end
   end
 
@@ -48,6 +54,6 @@ class CicdTenantTopologiesController < ApplicationController
   private
 
   def allowed_params
-    params.require(:cicd_tenant_topology).permit(:name, :cicd_product_type_id)
+    params.require(:cicd_tenant_topology).permit(:name, :cicd_product_type_id, :cicd_build_server_id)
   end
 end
