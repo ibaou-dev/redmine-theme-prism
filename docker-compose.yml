@@ -19,6 +19,7 @@ services:
       - ./plugins:/usr/src/redmine/plugins
       - ./themes:/usr/src/redmine/themes
       - ./config/additional_environment.rb:/usr/src/redmine/config/additional_environment.rb
+      - ./config/database.yml:/usr/src/redmine/config/database.yml
       - redmine-repos:/usr/src/redmine/repos
     depends_on:
       - postgres

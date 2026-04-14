@@ -52,6 +52,6 @@ class CicdDeploymentMatricesController < ApplicationController
   private
 
   def allowed_params
-    params.require(:cicd_deployment_matrix).permit(:cicd_tenant_environment_id, :cicd_tenant_component_id, :target_branch, :target_version, :pipeline_name)
+    params.require(:cicd_deployment_matrix).permit(:cicd_tenant_environment_id, :cicd_tenant_component_id, :target_branch, :target_version, :pipeline_name, :cicd_build_server_id)
   end
 end

@@ -30,6 +30,7 @@ require_relative 'lib/redmine_pipeline_tracker/services/soft_link_resolver'
 require_relative 'lib/redmine_pipeline_tracker/services/jenkins_client'
 
 # Hooks (self-register on load)
+require_relative 'lib/redmine_pipeline_tracker/hooks/view_layouts_base_html_head_hook'
 require_relative 'lib/redmine_pipeline_tracker/hooks/view_issues_show_details_bottom_hook'
 require_relative 'lib/redmine_pipeline_tracker/hooks/view_issues_form_details_bottom_hook'
 require_relative 'lib/redmine_pipeline_tracker/hooks/controller_issues_hook'
