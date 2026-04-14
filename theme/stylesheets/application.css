@@ -1,0 +1,2608 @@
+/* ============================================================
+   PRISM — Modern Configurable Redmine Theme
+   Redmine 6.1.x | CSS-only overrides on default stylesheet
+   Theme: prism | Companion plugin: redmine_prism
+   Version: 1.0.0
+   ============================================================ */
+
+@import url(../../../stylesheets/application.css);
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+/* ==========================================================
+   1a. DESIGN TOKENS — Light Mode (default)
+   ========================================================== */
+:root {
+    color-scheme: light;
+
+    /* — Brand — */
+    --prism-primary: #1a1f36;
+    --prism-primary-light: color-mix(in srgb, var(--prism-primary) 75%, white);
+    --prism-primary-hover: color-mix(in srgb, var(--prism-primary) 82%, white);
+    --prism-accent: #4c6ef5;
+    --prism-accent-hover: color-mix(in srgb, var(--prism-accent) 85%, black);
+    --prism-accent-light: color-mix(in srgb, var(--prism-accent) 12%, white);
+
+    /* — Surfaces — */
+    --prism-surface: #ffffff;
+    --prism-bg: #f1f3f5;
+    --prism-bg-alt: #f8f9fa;
+    --prism-header-bg: var(--prism-surface);    /* independently configurable */
+
+    /* — Borders — */
+    --prism-border: #e2e8f0;
+    --prism-border-light: #edf0f4;
+
+    /* — Text — */
+    --prism-text: #1e293b;
+    --prism-text-secondary: #64748b;
+    --prism-text-muted: #94a3b8;
+    --prism-text-on-dark: #cbd5e1;
+    --prism-text-on-dark-h: #f1f5f9;
+
+    /* — Status — */
+    --prism-success: #12b886;
+    --prism-success-bg: #e6fcf5;
+    --prism-success-border: #96f2d7;
+    --prism-success-text: #087f5b;
+    --prism-error: #e03131;
+    --prism-error-bg: #fff5f5;
+    --prism-error-border: #ffc9c9;
+    --prism-warning: #f59f00;
+    --prism-warning-bg: #fff9db;
+    --prism-warning-border: #ffe066;
+    --prism-warning-text: #e67700;
+
+    /* — Semantic Utility — */
+    --prism-progress-done: #b2f2bb;
+    --prism-highlight-bg: #fef3c7;
+    --prism-inline-code-bg: rgba(76, 110, 245, 0.08);
+    --prism-focus-ring: rgba(76, 110, 245, 0.15);
+
+    /* — Shadows — */
+    --prism-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+    --prism-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
+    --prism-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.04);
+    --prism-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+
+    /* — Radii — */
+    --prism-radius-xs: 4px;
+    --prism-radius-sm: 6px;
+    --prism-radius: 8px;
+    --prism-radius-lg: 12px;
+    --prism-radius-xl: 16px;
+
+    /* — Spacing — */
+    --prism-space-xs: 4px;
+    --prism-space-sm: 8px;
+    --prism-space-md: 16px;
+    --prism-space-lg: 24px;
+    --prism-space-xl: 32px;
+
+    /* — Typography — */
+    --prism-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --prism-font-mono: 'JetBrains Mono', Consolas, Menlo, 'Liberation Mono', monospace;
+
+    /* — Transitions — */
+    --prism-transition: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+
+/* ==========================================================
+   1b. DESIGN TOKENS — Dark Mode
+   ========================================================== */
+[data-theme="dark"] {
+    color-scheme: dark;
+
+    /* — Brand — */
+    --prism-primary: #0d1117;
+    /* primary-light, primary-hover, accent-hover, accent-light auto-derived via color-mix() */
+    --prism-accent: #79c0ff;
+
+    /* — Surfaces — */
+    --prism-surface: #1c1f26;
+    --prism-bg: #13151a;
+    --prism-bg-alt: #181b22;
+
+    /* — Borders — */
+    --prism-border: #30363d;
+    --prism-border-light: #21262d;
+
+    /* — Text — */
+    --prism-text: #e6edf3;
+    --prism-text-secondary: #8b949e;
+    --prism-text-muted: #6e7681;
+    --prism-text-on-dark: #8b949e;
+    --prism-text-on-dark-h: #c9d1d9;
+
+    /* — Status — */
+    --prism-success: #3fb950;
+    --prism-success-bg: #0d2113;
+    --prism-success-border: #1a4323;
+    --prism-success-text: #3fb950;
+    --prism-error: #f85149;
+    --prism-error-bg: #2d0d0d;
+    --prism-error-border: #5a1a1a;
+    --prism-warning: #e3b341;
+    --prism-warning-bg: #2a1f00;
+    --prism-warning-border: #4a3700;
+    --prism-warning-text: #e3b341;
+
+    /* — Semantic Utility — */
+    --prism-progress-done: #1a4d2a;
+    --prism-highlight-bg: #3a2e00;
+    --prism-inline-code-bg: rgba(121, 192, 255, 0.12);
+    --prism-focus-ring: rgba(121, 192, 255, 0.2);
+
+    /* — Shadows (stronger in dark) — */
+    --prism-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --prism-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.4);
+    --prism-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.6), 0 1px 3px rgba(0, 0, 0, 0.5);
+    --prism-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.7);
+}
+
+/* ==========================================================
+   1c. LEGACY TOKEN ALIASES — Maps --em-* tokens (ibaou-modern theme)
+   to --prism-* equivalents so companion plugins (kanban, etc.) work
+   without modification. Dark mode flows through automatically since
+   --prism-* vars are already overridden in [data-theme="dark"].
+   ========================================================== */
+:root,
+[data-theme="dark"] {
+    --em-accent:          var(--prism-accent);
+    --em-accent-light:    var(--prism-accent-light);
+    --em-accent-hover:    var(--prism-accent-hover);
+    --em-bg:              var(--prism-bg);
+    --em-bg-alt:          var(--prism-bg-alt);
+    --em-border:          var(--prism-border);
+    --em-border-light:    var(--prism-border-light);
+    --em-error:           var(--prism-error);
+    --em-font:            var(--prism-font);
+    --em-font-mono:       var(--prism-font-mono);
+    --em-highlight-bg:    var(--prism-highlight-bg);
+    --em-primary:         var(--prism-primary);
+    --em-primary-light:   var(--prism-primary-light);
+    --em-primary-hover:   var(--prism-primary-hover);
+    --em-radius:          var(--prism-radius);
+    --em-radius-sm:       var(--prism-radius-sm);
+    --em-radius-xs:       var(--prism-radius-xs);
+    --em-shadow-lg:       var(--prism-shadow-lg);
+    --em-shadow-md:       var(--prism-shadow-md);
+    --em-shadow-sm:       var(--prism-shadow-sm);
+    --em-shadow-xs:       var(--prism-shadow-xs);
+    --em-space-lg:        var(--prism-space-lg);
+    --em-space-md:        var(--prism-space-md);
+    --em-space-sm:        var(--prism-space-sm);
+    --em-space-xs:        var(--prism-space-xs);
+    --em-success:         var(--prism-success);
+    --em-surface:         var(--prism-surface);
+    --em-text:            var(--prism-text);
+    --em-text-muted:      var(--prism-text-muted);
+    --em-text-secondary:  var(--prism-text-secondary);
+    --em-text-on-dark:    var(--prism-text-on-dark);
+    --em-text-on-dark-h:  var(--prism-text-on-dark-h);
+    --em-transition:      var(--prism-transition);
+    --em-warning:         var(--prism-warning);
+}
+
+
+/* ==========================================================
+   2. GLOBAL TYPOGRAPHY & RESETS
+   ========================================================== */
+body {
+    font-family: var(--prism-font) !important;
+    font-size: var(--prism-font-size-base, 0.875rem);
+    color: var(--prism-text);
+    background-color: var(--prism-bg);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: var(--prism-font) !important;
+    color: var(--prism-text);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+#content h1, #content h2, #content h3,
+#content h4, #content h5, #content h6 {
+    color: var(--prism-text);
+}
+
+h1 { font-size: 1.5rem; }
+h2 { font-size: 1.25rem; font-weight: 600; }
+h3 { font-size: 1.0625rem; font-weight: 600; }
+h4 { font-size: 0.9375rem; font-weight: 500; border-bottom-color: var(--prism-border); }
+
+a, a:link, a:visited {
+    color: var(--prism-accent);
+    text-decoration: none;
+    transition: color var(--prism-transition);
+}
+
+a:hover, a:active {
+    color: var(--prism-accent-hover);
+    text-decoration: none;
+}
+
+pre, code {
+    font-family: var(--prism-font-mono);
+}
+
+
+/* ==========================================================
+   3. WRAPPER & PAGE BACKGROUND
+   ========================================================== */
+html, body {
+    margin: 0;
+    padding: 0;
+}
+
+#wrapper {
+    background: var(--prism-bg);
+}
+
+
+/* ==========================================================
+   4. TOP MENU BAR — Dark navigation bar
+   ========================================================== */
+#top-menu {
+    background: var(--prism-primary);
+    color: var(--prism-text-on-dark);
+    font-size: 0.8125rem;
+    padding: 0 var(--prism-space-lg);
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    border: none;
+    border-top: none;
+    margin-top: 0;
+    position: relative;
+    z-index: 50;
+}
+
+#top-menu > ul:first-child {
+    display: flex;
+    align-items: center;
+    margin-left: auto;
+}
+
+#top-menu ul {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+}
+
+#top-menu li {
+    float: none;
+    display: flex;
+    align-items: center;
+}
+
+#top-menu a {
+    color: var(--prism-text-on-dark);
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: var(--prism-radius-xs);
+    transition: all var(--prism-transition);
+    margin-right: 0;
+    font-size: 0.8125rem;
+}
+
+#top-menu a:hover {
+    background: var(--prism-primary-hover);
+    color: var(--prism-text-on-dark-h);
+    text-decoration: none;
+}
+
+#top-menu #loggedas {
+    float: none;
+    color: var(--prism-text-muted);
+    font-size: 0.8125rem;
+    margin-right: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--prism-space-sm);
+}
+
+#top-menu #loggedas a {
+    color: var(--prism-text-on-dark-h);
+    font-weight: 600;
+}
+
+#account {
+    display: flex;
+    align-items: center;
+    order: 10;
+}
+
+#account ul {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+#account ul li {
+    list-style: none;
+}
+
+/* Hide the original ul once the dropdown wrapper replaces it */
+#account ul[data-prism-original] {
+    display: none;
+}
+
+#account a {
+    padding: 4px 10px;
+    border-radius: var(--prism-radius-xs);
+}
+
+#account.prism-not-logged-in ul {
+    display: flex;
+    gap: var(--prism-space-md);
+}
+
+#account.prism-not-logged-in a {
+    color: var(--prism-text-on-dark);
+    font-weight: 600;
+    font-size: 0.8125rem;
+    padding: 4px 8px;
+    border-radius: var(--prism-radius-xs);
+    transition: all var(--prism-transition);
+}
+
+#account.prism-not-logged-in a:hover {
+    background: var(--prism-primary-hover);
+    color: #fff;
+}
+
+
+/* ==========================================================
+   4b. THEME TOGGLE BUTTON (injected by theme.js)
+   ========================================================== */
+.prism-theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: var(--prism-text-on-dark);
+    cursor: pointer;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--prism-radius-xs);
+    padding: 0;
+    font-family: var(--prism-font);
+    transition: all var(--prism-transition);
+    flex-shrink: 0;
+    margin-right: 4px;
+}
+
+.prism-theme-toggle:hover {
+    background: var(--prism-primary-hover);
+    border-color: rgba(255, 255, 255, 0.25);
+    color: var(--prism-text-on-dark-h);
+}
+
+.prism-theme-toggle svg {
+    width: 14px;
+    height: 14px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.prism-theme-toggle[title]:hover::after {
+    content: attr(title);
+    position: absolute;
+    bottom: -28px;
+    right: 0;
+    font-size: 0.75rem;
+    background: var(--prism-primary-light);
+    color: var(--prism-text-on-dark-h);
+    padding: 3px 8px;
+    border-radius: var(--prism-radius-xs);
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 100;
+}
+
+
+/* Flyout theme toggle — appears inside the mobile flyout menu */
+.prism-flyout-theme-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    height: 48px;
+    padding: 0 20px;
+    background: rgba(255, 255, 255, 0.06);
+    border: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 0;
+    color: var(--prism-text-on-dark-h);
+    cursor: pointer;
+    font-family: var(--prism-font);
+    font-size: 0.875rem;
+    font-weight: 500;
+    margin: 0;
+    text-align: left;
+    transition: background var(--prism-transition);
+}
+
+.prism-flyout-theme-toggle::after {
+    content: attr(title);
+    font-size: 0.875rem;
+    opacity: 0.9;
+}
+
+.prism-flyout-theme-toggle:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.15);
+}
+
+.prism-flyout-theme-toggle svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+
+
+
+/* ==========================================================
+   4c. UNIFIED HEADER BAR (desktop ≥ 900px)
+   Built by initUnifiedHeader() in theme.js.
+   Merges #top-menu + #header into one 48px light bar.
+   ========================================================== */
+
+/* Collapse original bars once the unified bar is active */
+#top-menu.prism-merged {
+    height: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    border: none !important;
+}
+
+#header.prism-merged {
+    height: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+/* The bar itself */
+#prism-unified-bar {
+    display: flex;
+    align-items: center;
+    height: 48px;
+    padding: 0 var(--prism-space-lg);
+    background: var(--prism-surface);
+    border-bottom: 1px solid var(--prism-border);
+    box-shadow: var(--prism-shadow-xs);
+    position: relative;
+    z-index: 50;
+}
+
+/* Left group: logo + context + nav */
+.prism-bar-left {
+    display: flex;
+    align-items: center;
+    gap: var(--prism-space-sm);
+    flex-shrink: 0;
+    min-width: 0;
+}
+
+/* Flex spacer */
+.prism-bar-spacer {
+    flex: 1;
+    min-width: var(--prism-space-md);
+}
+
+/* Right group: toggle + search + jump + account */
+.prism-bar-right {
+    display: flex;
+    align-items: center;
+    gap: var(--prism-space-sm);
+    flex-shrink: 0;
+}
+
+/* h1 in the bar — brand/logo text */
+#prism-unified-bar h1 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--prism-text);
+    margin: 0;
+    padding: 0;
+    line-height: 1;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+#prism-unified-bar h1 a {
+    color: var(--prism-text);
+    text-decoration: none;
+}
+
+#prism-unified-bar h1 a:hover {
+    color: var(--prism-accent);
+    text-decoration: none;
+}
+
+/* Logo image variant */
+#prism-unified-bar h1.has-logo {
+    font-size: 0;
+    color: transparent;
+    min-width: 100px;
+    height: 32px;
+    background-image: var(--prism-logo-url);
+    background-repeat: no-repeat;
+    background-size: contain;
+    background-position: left center;
+}
+
+/* #main-menu rescued from #header — sits as a second row below the bar */
+#main-menu.prism-rescued {
+    padding: 0 var(--prism-space-lg);
+    border-bottom: 1px solid var(--prism-border);
+    /* No background: inherits var(--prism-surface) from the page */
+}
+
+/* Nav wrapper */
+.prism-bar-nav {
+    display: flex;
+    align-items: center;
+}
+
+.prism-bar-nav ul {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.prism-bar-nav li {
+    display: flex;
+    align-items: center;
+    float: none;
+}
+
+.prism-bar-nav a {
+    color: var(--prism-text-secondary);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: var(--prism-radius-xs);
+    transition: all var(--prism-transition);
+    white-space: nowrap;
+    text-decoration: none;
+}
+
+.prism-bar-nav a:hover {
+    background: var(--prism-bg-alt);
+    color: var(--prism-text);
+    text-decoration: none;
+}
+
+.prism-bar-nav li.current > a {
+    color: var(--prism-accent);
+    font-weight: 600;
+    background: var(--prism-accent-light);
+}
+
+/* Theme toggle: override on-dark colours for the light bar */
+#prism-unified-bar .prism-theme-toggle {
+    border-color: var(--prism-border);
+    color: var(--prism-text-secondary);
+}
+
+#prism-unified-bar .prism-theme-toggle:hover {
+    background: var(--prism-bg-alt);
+    border-color: var(--prism-border);
+    color: var(--prism-text);
+}
+
+/* Account trigger: override on-dark colours */
+#prism-unified-bar .prism-account-trigger {
+    color: var(--prism-text);
+    border-color: transparent;
+}
+
+#prism-unified-bar .prism-account-trigger:hover {
+    background: var(--prism-bg-alt);
+    border-color: var(--prism-border);
+}
+
+/* Not-logged-in links in unified bar */
+#prism-unified-bar #account.prism-not-logged-in a {
+    color: var(--prism-text-secondary);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+#prism-unified-bar #account.prism-not-logged-in a:hover {
+    background: var(--prism-bg-alt);
+    color: var(--prism-text);
+}
+
+
+/* ==========================================================
+   5. HEADER — Project title + Quick search
+   ========================================================== */
+#header {
+    background: var(--prism-header-bg, var(--prism-surface));
+    color: var(--prism-text);
+    padding: 12px var(--prism-space-lg) 0;
+    position: relative;
+    border-bottom: 1px solid var(--prism-border);
+    box-shadow: var(--prism-shadow-xs);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.prism-header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    margin-bottom: var(--prism-space-sm);
+    gap: var(--prism-space-md);
+}
+
+#header a {
+    color: var(--prism-accent);
+}
+
+#header h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--prism-text);
+    letter-spacing: -0.015em;
+    padding: 0;
+    margin: 0;
+    line-height: 1.2;
+    flex-shrink: 0;
+}
+
+/* Logo from companion plugin — shown when --prism-logo-url is set */
+#header h1.has-logo {
+    font-size: 0;            /* hide text */
+    color: transparent;
+    min-width: 120px;
+    min-height: 40px;
+    background-image: var(--prism-logo-url);
+    background-repeat: no-repeat;
+    background-size: contain;
+    background-position: left center;
+}
+
+#header h1 .current-project {
+    display: block;
+}
+
+.prism-header-widgets {
+    display: flex;
+    align-items: center;
+    gap: var(--prism-space-md);
+    margin-left: auto;
+}
+
+#quick-search {
+    display: flex;
+    align-items: center;
+    margin: 0;
+}
+
+#project-jump {
+    margin: 0;
+}
+
+#header h1 .breadcrumbs {
+    font-size: 0.75rem;
+    color: var(--prism-text-secondary);
+    font-weight: 400;
+}
+
+#header h1 .breadcrumbs a {
+    color: var(--prism-text-secondary);
+}
+
+#header h1 .breadcrumbs a:hover {
+    color: var(--prism-accent);
+}
+
+#quick-search {
+    display: flex;
+    align-items: center;
+    gap: var(--prism-space-sm);
+}
+
+#quick-search form {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 200px;
+    justify-content: flex-end;
+}
+
+#quick-search .prism-search-icon {
+    position: absolute;
+    left: 10px;
+    z-index: 5;
+    color: var(--prism-text-muted);
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+}
+
+#quick-search #q {
+    height: 34px;
+    width: 200px;
+    padding: 4px 12px 4px 34px;
+    border: 1px solid var(--prism-border);
+    border-radius: var(--prism-radius);
+    background: var(--prism-bg);
+    font-family: var(--prism-font);
+    font-size: 0.8125rem;
+    color: var(--prism-text);
+    transition: all var(--prism-transition);
+}
+
+#quick-search #q:focus {
+    border-color: var(--prism-accent);
+    box-shadow: 0 4px 12px var(--prism-focus-ring);
+    background: var(--prism-surface);
+    outline: none;
+}
+
+
+/* ==========================================================
+   6. MAIN MENU — Horizontal tabs
+   ========================================================== */
+#main-menu {
+    position: relative;
+    bottom: auto;
+    left: auto;
+    margin: 0;
+    width: 100%;
+    padding: 0;
+}
+
+#main-menu ul {
+    display: flex;
+    gap: 0;
+    border-bottom: none;
+    padding: 0;
+    margin: 0;
+}
+
+#main-menu li {
+    margin: 0;
+    display: inline-flex;
+}
+
+#main-menu li a {
+    display: flex;
+    align-items: center;
+    gap: var(--prism-space-xs);
+    color: var(--prism-text-secondary);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    padding: 10px 14px;
+    border-radius: 0;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all var(--prism-transition);
+}
+
+#main-menu li a:hover {
+    color: var(--prism-text);
+    background: transparent;
+    border-bottom-color: var(--prism-border);
+}
+
+#main-menu li a.selected,
+#main-menu li a.selected:hover {
+    color: var(--prism-accent);
+    background: transparent;
+    font-weight: 600;
+    border-bottom: 2px solid var(--prism-accent);
+}
+
+#main-menu li a.new-object {
+    color: var(--prism-surface);
+    background: var(--prism-accent);
+    border-radius: var(--prism-radius-sm);
+    margin: 4px 0 4px 4px;
+    padding: 6px 12px;
+    border-bottom: 2px solid transparent;
+    font-weight: 600;
+}
+
+#main-menu li a.new-object:hover {
+    background: var(--prism-accent-hover);
+    border-bottom-color: transparent;
+}
+
+#main-menu .menu-children {
+    background: var(--prism-surface);
+    border: 1px solid var(--prism-border);
+    border-radius: var(--prism-radius);
+    box-shadow: var(--prism-shadow-md);
+    overflow: hidden;
+    margin-top: 1px;
+    padding: 4px 0;
+}
+
+#main-menu .menu-children li {
+    display: block;
+    width: 100%;
+}
+
+#main-menu .menu-children li a {
+    display: block;
+    color: var(--prism-text);
+    background: var(--prism-surface);
+    font-weight: 500;
+    padding: 8px 16px;
+    border-bottom: none;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+#main-menu .menu-children li a:hover {
+    background: var(--prism-bg-alt);
+    color: var(--prism-accent);
+}
+
+#main-menu .tabs-buttons {
+    background-color: var(--prism-surface);
+    border-bottom-color: transparent;
+}
+
+
+/* ==========================================================
+   7. MAIN CONTENT AREA
+   ========================================================== */
+#main {
+    background: var(--prism-bg);
+    padding: 0;
+}
+
+/* Login page — collapse the content card wrapper so the login form card takes over */
+body.action-login #content {
+    min-height: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    margin: 0;
+}
+
+#content {
+    background: var(--prism-surface);
+    margin: var(--prism-space-md) var(--prism-space-lg);
+    margin-right: var(--prism-space-md);
+    padding: var(--prism-space-lg);
+    border-radius: var(--prism-radius-lg);
+    border: 1px solid var(--prism-border-light);
+    box-shadow: var(--prism-shadow-sm);
+    min-height: 500px;
+}
+
+#main.nosidebar #content {
+    margin-right: var(--prism-space-lg);
+}
+
+
+/* ==========================================================
+   8. SIDEBAR
+   ========================================================== */
+#sidebar {
+    background: var(--prism-surface);
+    border: 1px solid var(--prism-border-light);
+    padding: var(--prism-space-lg) var(--prism-space-md);
+    margin: var(--prism-space-md) var(--prism-space-lg) var(--prism-space-md) 0;
+    width: 300px;
+    flex-shrink: 0;
+    border-radius: var(--prism-radius-lg);
+    box-shadow: var(--prism-shadow-sm);
+    font-size: 0.8125rem;
+    box-sizing: border-box;
+    position: relative;
+}
+
+#sidebar h3 {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--prism-text-secondary);
+    margin-top: var(--prism-space-md);
+    padding-bottom: var(--prism-space-sm);
+    border-bottom: 1px solid var(--prism-border-light);
+}
+
+#sidebar h3:first-child {
+    margin-top: 0;
+}
+
+#sidebar hr {
+    background: var(--prism-border-light);
+}
+
+#sidebar a.selected {
+    background-color: var(--prism-accent-light);
+    color: var(--prism-accent);
+    border-radius: var(--prism-radius-xs);
+    padding: 3px 8px;
+}
+
+#sidebar a.selected:hover {
+    background-color: var(--prism-accent-light);
+}
+
+#sidebar a.selected svg.icon-svg {
+    stroke: var(--prism-accent) !important;
+}
+
+/* ==========================================================
+   8b. SIDEBAR POSITION (class: prism-sidebar-left on <html>)
+   ========================================================== */
+html.prism-sidebar-left #main {
+    flex-direction: row-reverse;
+}
+
+/* ==========================================================
+   11d. STICKY TABLE HEADERS (class: prism-sticky-headers on <html>)
+   Injected by companion plugin when sticky_headers = '1'.
+   ========================================================== */
+html.prism-sticky-headers table.list th {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background-color: var(--prism-bg-alt);
+    box-shadow: 0 1px 0 var(--prism-border);
+}
+
+/* Ensure the group header rows don't conflict */
+html.prism-sticky-headers table.list tr.group td {
+    position: relative;
+    z-index: 5;
+}
+
+/* Query filter collapse area */
+#query_form_content {
+    font-size: 0.8125rem;
+}
+
+#query_form .toggle-multiselect {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.75rem;
+    color: var(--prism-accent);
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: var(--prism-radius-xs);
+    transition: background var(--prism-transition);
+}
+
+#query_form .toggle-multiselect:hover {
+    background: var(--prism-accent-light);
+}
+
+
+/* ==========================================================
+   9. FOOTER
+   ========================================================== */
+#footer {
+    border-top: 1px solid var(--prism-border-light);
+    background: var(--prism-bg);
+    color: var(--prism-text-muted);
+    font-size: 0.75rem;
+    padding: var(--prism-space-md);
+}
+
+
+/* ==========================================================
+   10. ISSUE VIEW / DETAIL CARDS
+   ========================================================== */
+div.issue {
+    background: var(--prism-surface);
+    border: 1px solid var(--prism-border);
+    border-left: 4px solid var(--prism-accent);
+    border-radius: var(--prism-radius);
+    box-shadow: var(--prism-shadow-sm);
+    padding: var(--prism-space-md) var(--prism-space-lg);
+}
+
+div.issue .attributes .attribute .label {
+    color: var(--prism-text-secondary);
+    font-weight: 600;
+    font-size: 0.8125rem;
+}
+
+div.issue span.private,
+div.journal span.private {
+    font-size: 0.6875rem;
+    background: var(--prism-error);
+    color: white;
+    padding: 1px 6px;
+    border-radius: var(--prism-radius-xs);
+}
+
+div.issue p.author {
+    color: var(--prism-text-secondary);
+    font-size: 0.8125rem;
+}
+
+div#sticky-issue-header {
+    background-color: var(--prism-surface);
+    border-bottom: 1px solid var(--prism-border);
+    box-shadow: var(--prism-shadow-md);
+}
+
+
+/* ==========================================================
+   11. TABLES & LISTS
+   ========================================================== */
+table.list,
+.table-list {
+    border: 1px solid var(--prism-border);
+    border-radius: var(--prism-radius);
+    overflow: hidden;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+table.list th,
+.table-list-header {
+    background-color: var(--prism-bg-alt);
+    color: var(--prism-text-secondary);
+    font-weight: 600;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 10px 12px;
+    border-bottom: 2px solid var(--prism-border);
+}
+
+table.list td {
+    padding: 8px 12px;
+    border-top: 1px solid var(--prism-border-light);
+    color: var(--prism-text);
+    font-size: 0.8125rem;
+}
+
+table.list:not(.odd-even) tbody tr:nth-child(odd),
+.odd {
+    background-color: var(--prism-surface);
+}
+
+table.list:not(.odd-even) tbody tr:nth-child(even),
+.even {
+    background-color: var(--prism-bg-alt);
+}
+
+table.list:not(.odd-even) tbody tr:nth-child(odd):hover,
+table.list:not(.odd-even) tbody tr:nth-child(even):hover,
+.odd:hover,
+.even:hover {
+    background-color: var(--prism-accent-light) !important;
+}
+
+tr.group td {
+    background-color: var(--prism-surface);
+    border-bottom: 2px solid var(--prism-border);
+    padding: 10px 8px 8px;
+}
+
+tr.group span.name {
+    font-weight: 700;
+    color: var(--prism-text);
+}
+
+tr.group span.totals {
+    color: var(--prism-text-muted);
+}
+
+/* ==========================================================
+   11b. DYNAMIC ISSUE COLORING (companion plugin: redmine_prism)
+   The plugin injects class-scoped CSS custom properties:
+     .priority-N { --prism-priority-color: #hex; }
+     .tracker-N  { --prism-tracker-color:  #hex; }
+     .status-N   { --prism-status-color:   #hex; }
+   These cascade to all child elements via normal inheritance.
+   ========================================================== */
+
+/* Priority: thin left accent as row-level hint (visible when priority column absent) */
+table.list.issues tr {
+    border-left: 3px solid var(--prism-priority-color, transparent);
+}
+
+/* Priority pill badge in td.priority cell */
+table.list.issues td.priority span,
+table.list.issues td.priority a {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
+    background-color: color-mix(in srgb, var(--prism-priority-color, var(--prism-bg)) 15%, transparent);
+    color: var(--prism-priority-color, var(--prism-text));
+    border: 1px solid color-mix(in srgb, var(--prism-priority-color, transparent) 30%, transparent);
+    text-decoration: none;
+}
+
+/* High/critical priorities — solid fill, white text for maximum visibility */
+table.list.issues tr.priority-highest td.priority span,
+table.list.issues tr.priority-highest td.priority a,
+table.list.issues tr.priority-high2 td.priority span,
+table.list.issues tr.priority-high2 td.priority a {
+    background-color: var(--prism-priority-color);
+    color: #fff;
+    border-color: transparent;
+}
+
+/* Default/normal priority — very subtle tint */
+table.list.issues tr.priority-default td.priority span,
+table.list.issues tr.priority-default td.priority a {
+    background-color: color-mix(in srgb, var(--prism-priority-color, var(--prism-text-muted)) 12%, var(--prism-bg));
+    color: var(--prism-text-secondary);
+    border-color: var(--prism-border-light);
+}
+
+/* Low priorities — barely-there tint */
+table.list.issues tr.priority-lowest td.priority span,
+table.list.issues tr.priority-lowest td.priority a,
+table.list.issues tr.priority-low2 td.priority span,
+table.list.issues tr.priority-low2 td.priority a,
+table.list.issues tr.priority-low3 td.priority span,
+table.list.issues tr.priority-low3 td.priority a {
+    background-color: color-mix(in srgb, var(--prism-priority-color, var(--prism-text-muted)) 10%, transparent);
+    color: var(--prism-priority-color, var(--prism-text-muted));
+}
+
+/* Tracker column: small coloured dot before text, not colored text */
+table.list.issues td.tracker {
+    font-weight: 600;
+}
+table.list.issues td.tracker::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--prism-tracker-color, transparent);
+    margin-right: 6px;
+    vertical-align: middle;
+    flex-shrink: 0;
+    /* Only show dot when a tracker color is actually configured */
+    opacity: var(--prism-tracker-color-set, 0);
+}
+
+/* Status column: full pill badge */
+table.list.issues td.status span,
+table.list.issues td.status a {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--prism-status-color, transparent) 30%, transparent);
+    background-color: color-mix(in srgb, var(--prism-status-color, var(--prism-bg)) 15%, transparent);
+    color: color-mix(in srgb, var(--prism-status-color, var(--prism-text)) 80%, var(--prism-text));
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.6;
+    text-decoration: none;
+}
+
+/* Issue detail view: left border accent tied to priority */
+div.issue {
+    border-left: 5px solid var(--prism-priority-color, var(--prism-border));
+    padding-left: 12px;
+}
+
+/* Show tracker dot only when color is set (via JS-enhanced class or direct attr check) */
+.tracker-1::before, .tracker-2::before, .tracker-3::before,
+.tracker-4::before, .tracker-5::before, .tracker-6::before,
+.tracker-7::before, .tracker-8::before, .tracker-9::before,
+.tracker-10::before {
+    opacity: 1; /* always show; transparent color = invisible dot */
+}
+
+/* ==========================================================
+   11c. COMPACT VIEW  (class: prism-compact on <html>)
+   Injected by the companion plugin when user enables compact view.
+   ========================================================== */
+html.prism-compact table.list td,
+html.prism-compact table.list th {
+    padding: 5px 10px;
+    font-size: calc(var(--prism-font-size-base, 0.875rem) - 0.0625rem);
+}
+
+html.prism-compact .sidebar .sidebar-content,
+html.prism-compact .sidebar ul li,
+html.prism-compact #sidebar ul li {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+}
+
+html.prism-compact div.issue .attributes .attribute {
+    padding: 4px 0;
+}
+
+html.prism-compact .journal,
+html.prism-compact .changeset {
+    padding: 10px 0;
+}
+
+
+/* ==========================================================
+   12. FORMS & INPUTS
+   ========================================================== */
+input,
+select,
+textarea,
+button {
+    font-family: var(--prism-font);
+    color: var(--prism-text);
+    border: 1px solid var(--prism-border);
+    border-radius: var(--prism-radius-sm);
+    background: var(--prism-surface);
+    transition: all var(--prism-transition);
+}
+
+input,
+select,
+button {
+    height: 34px;
+    padding: 0 10px;
+}
+
+textarea {
+    padding: 8px 10px;
+}
+
+input[type="text"]:focus,
+input[type="text"]:active,
+input[type="password"]:focus,
+input[type="password"]:active,
+input[type="date"]:focus,
+input[type="date"]:active,
+input[type="number"]:focus,
+input[type="number"]:active,
+select:focus,
+select:active,
+textarea:focus,
+textarea:active {
+    border-color: var(--prism-accent);
+    box-shadow: 0 0 0 3px var(--prism-focus-ring);
+    outline: none;
+}
+
+input[type="submit"],
+button[type="submit"] {
+    background: var(--prism-accent);
+    color: white;
+    border: 1px solid var(--prism-accent);
+    font-weight: 600;
+    height: 36px;
+    padding: 0 20px;
+    border-radius: var(--prism-radius-sm);
+    cursor: pointer;
+    transition: all var(--prism-transition);
+}
+
+input[type="submit"]:hover,
+button[type="submit"]:hover {
+    background: var(--prism-accent-hover);
+    border-color: var(--prism-accent-hover);
+    box-shadow: var(--prism-shadow-sm);
+}
+
+select {
+    background-image: url(/chevron-down.svg);
+    background-repeat: no-repeat;
+    background-position: calc(100% - 6px) 50%;
+    padding-right: 24px;
+}
+
+fieldset {
+    border: 1px solid var(--prism-border);
+    border-radius: var(--prism-radius-sm);
+}
+
+legend {
+    color: var(--prism-text);
+    font-weight: 600;
+    font-size: 0.875rem;
+    padding: 0 6px;
+}
+
+/* Collapsible fieldset headers (Filters, Options sections) */
+fieldset > legend > a,
+fieldset legend a {
+    color: var(--prism-text) !important;
+    font-weight: 600;
+}
+
+fieldset > legend > a:hover,
+fieldset legend a:hover {
+    color: var(--prism-accent) !important;
+    text-decoration: none;
+}
+
+/* Dark mode — boost legend readability */
+[data-theme="dark"] legend,
+[data-theme="dark"] fieldset > legend > a,
+[data-theme="dark"] fieldset legend a {
+    color: var(--prism-text) !important;
+}
+
+
+/* ==========================================================
+   13. BOX (generic card component)
+   ========================================================== */
+.box {
+    background: var(--prism-bg-alt);
+    border: 1px solid var(--prism-border);
+    border-radius: var(--prism-radius);
+    box-shadow: var(--prism-shadow-xs);
+    color: var(--prism-text);
+    padding: var(--prism-space-md);
+}
+
+
+/* ==========================================================
+   14. FLASH MESSAGES
+   ========================================================== */
+#errorExplanation,
+div.flash,
+.nodata,
+.warning,
+.conflict {
+    border-radius: var(--prism-radius);
+    font-size: 0.875rem;
+    padding: 12px 16px 12px 40px;
+    border-width: 1px;
+    border-style: solid;
+}
+
+div.flash.error,
+#errorExplanation {
+    background-color: var(--prism-error-bg);
+    border-color: var(--prism-error-border);
+    color: var(--prism-error);
+    border-left: 4px solid var(--prism-error);
+}
+
+div.flash.notice {
+    background-color: var(--prism-success-bg);
+    border-color: var(--prism-success-border);
+    color: var(--prism-success-text);
+    border-left: 4px solid var(--prism-success);
+}
+
+div.flash.warning,
+.conflict {
+    background-color: var(--prism-warning-bg);
+    border-color: var(--prism-warning-border);
+    color: var(--prism-warning-text);
+    border-left: 4px solid var(--prism-warning);
+}
+
+.nodata,
+.warning {
+    background-color: var(--prism-warning-bg);
+    border-color: var(--prism-warning-border);
+    color: var(--prism-warning-text);
+}
+
+/* In dark mode, "No data" is more neutral — the yellow warning bg is harsh */
+[data-theme="dark"] .nodata {
+    background-color: var(--prism-bg-alt);
+    border-color: var(--prism-border);
+    color: var(--prism-text-secondary);
+}
+
+
+/* ==========================================================
+   15. LOGIN FORM — Modern card
+   ========================================================== */
+#login-form {
+    background: var(--prism-surface);
+    border: 1px solid var(--prism-border);
+    border-radius: var(--prism-radius-lg);
+    box-shadow: var(--prism-shadow-lg);
+    padding: var(--prism-space-xl) var(--prism-space-lg);
+    width: 380px;
+    margin: 6em auto 2em auto;
+}
+
+#login-form h3 {
+    color: var(--prism-text);
+    font-weight: 700;
+    font-size: 1.25rem;
+    margin-bottom: var(--prism-space-lg);
+}
+
+#login-form label {
+    color: var(--prism-text-secondary);
+    font-weight: 600;
+    font-size: 0.8125rem;
+}
+
+#login-form input[type=text],
+#login-form input[type=password] {
+    height: 40px;
+    border-radius: var(--prism-radius-sm);
+    font-size: 0.875rem;
+}
+
+#login-form input[type=submit] {
+    height: 42px;
+    font-size: 0.9375rem;
+    border-radius: var(--prism-radius-sm);
+    margin-top: var(--prism-space-sm);
+}
+
+
+/* ==========================================================
+   16. JOURNALS / ACTIVITY — Clean timeline
+   ========================================================== */
+.journals h4.journal-header {
+    background-color: var(--prism-bg-alt);
+    border-bottom: none;
+    border-radius: var(--prism-radius-sm);
+    padding: 10px 12px;
+    font-size: 0.8125rem;
+}
+
+.journals div:target h4.journal-header {
+    background-color: var(--prism-accent-light);
+}
+
+.journals .journal-content {
+    padding-left: 12px;
+    border-left: 2px solid var(--prism-border-light);
+    margin-left: 12px;
+}
+
+.journals .journal-details,
+ul.revision-info {
+    color: var(--prism-text-muted);
+    font-size: 0.8125rem;
+}
+
+.journals .journal-details a,
+ul.revision-info a {
+    color: var(--prism-accent);
+}
+
+
+/* ==========================================================
+   17. BADGES
+   ========================================================== */
+.badge {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    border-radius: var(--prism-radius-xs);
+    letter-spacing: 0.03em;
+}
+
+.badge-private {
+    background: var(--prism-error);
+    border-color: var(--prism-error);
+}
+
+.badge-count {
+    background: var(--prism-accent);
+    color: white;
+}
+
+.badge-status-open {
+    color: var(--prism-accent);
+    border-color: var(--prism-accent);
+}
+
+.badge-status-closed {
+    color: var(--prism-success);
+    border-color: var(--prism-success);
+}
+
+.badge-status-locked {
+    color: var(--prism-text-muted);
+    border-color: var(--prism-text-muted);
+}
+
+
+/* ==========================================================
+   18. PAGINATION
+   ========================================================== */
+span.pagination {
+    color: var(--prism-text-secondary);
+}
+
+.pagination ul.pages li {
+    border: 1px solid var(--prism-border);
+    border-radius: 0;
+}
+
+.pagination ul.pages li:first-child {
+    border-top-left-radius: var(--prism-radius-sm);
+    border-bottom-left-radius: var(--prism-radius-sm);
+}
+
+.pagination ul.pages li:last-child {
+    border-top-right-radius: var(--prism-radius-sm);
+    border-bottom-right-radius: var(--prism-radius-sm);
+}
+
+.pagination ul.pages li.current {
+    background-color: var(--prism-accent);
+    border-color: var(--prism-accent);
+    color: white;
+}
+
+.pagination ul.pages li.page:hover {
+    background-color: var(--prism-accent-light);
+}
+
+
+/* ==========================================================
+   19. TABS (content tabs)
+   ========================================================== */
+#content .tabs ul {
+    border-bottom: 1px solid var(--prism-border);
+}
+
+#content .tabs ul li a {
+    border: 1px solid transparent;
+    border-bottom: 2px solid transparent;
+    color: var(--prism-text-secondary);
+    font-weight: 500;
+    border-radius: 0;
+    border-top-left-radius: var(--prism-radius-xs);
+    border-top-right-radius: var(--prism-radius-xs);
+    transition: all var(--prism-transition);
+}
+
+#content .tabs ul li a:hover {
+    color: var(--prism-text);
+    border-bottom-color: var(--prism-border);
+}
+
+#content .tabs ul li a.selected {
+    color: var(--prism-accent);
+    background-color: var(--prism-surface);
+    border: 1px solid var(--prism-border);
+    border-bottom: 2px solid var(--prism-accent);
+    font-weight: 600;
+}
+
+#content .tabs ul li a.selected:hover {
+    background-color: var(--prism-surface);
+}
+
+
+/* ==========================================================
+   20. DROPDOWNS
+   ========================================================== */
+.drdn-content {
+    background-color: var(--prism-surface);
+    border: 1px solid var(--prism-border);
+    border-radius: var(--prism-radius);
+    box-shadow: var(--prism-shadow-lg);
+    overflow: hidden;
+    padding: 4px 0;
+}
+
+.drdn-items > a,
+.drdn-items > span {
+    display: block;
+    padding: 8px 16px;
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 0.8125rem;
+}
+
+.drdn-items > a:hover {
+    text-decoration: none;
+    background-color: var(--prism-bg-alt);
+    color: var(--prism-accent) !important;
+}
+
+.drdn-items > *:focus {
+    outline: none;
+    background-color: var(--prism-bg-alt);
+}
+
+.drdn-items > span {
+    color: var(--prism-text-muted);
+    font-weight: 600;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding-top: 12px;
+}
+
+#project-jump .drdn-trigger {
+    border: 1px solid var(--prism-border);
+    border-radius: var(--prism-radius);
+    color: var(--prism-text);
+    height: 34px;
+    padding: 0 12px;
+    background: var(--prism-bg);
+    font-weight: 500;
+    transition: all var(--prism-transition);
+    display: flex;
+    align-items: center;
+}
+
+#project-jump .drdn-trigger:hover {
+    border-color: var(--prism-accent);
+    background: var(--prism-surface);
+}
+
+#project-jump .drdn-items > a:hover {
+    background-color: var(--prism-bg-alt);
+    color: var(--prism-accent) !important;
+}
+
+
+/* ==========================================================
+   21. PROGRESS BAR
+   ========================================================== */
+table.progress td.closed {
+    background: var(--prism-success);
+}
+
+table.progress td.done {
+    background: var(--prism-progress-done);
+}
+
+table.progress td.todo {
+    background: var(--prism-bg);
+}
+
+p.progress-info {
+    color: var(--prism-text-secondary);
+}
+
+
+/* ==========================================================
+   22. TOOLTIPS
+   ========================================================== */
+div.tooltip:hover span.tip {
+    background-color: var(--prism-surface);
+    border: 1px solid var(--prism-border);
+    border-radius: var(--prism-radius);
+    box-shadow: var(--prism-shadow-md);
+    color: var(--prism-text);
+}
+
+.ui-tooltip {
+    background: var(--prism-primary);
+    border-radius: var(--prism-radius-sm);
+}
+
+
+/* ==========================================================
+   22b. JSTOOLBAR (wiki editor) — theme overrides for jstoolbar.css
+   ========================================================== */
+
+/* Toolbar buttons */
+.jstElements button {
+    border-color: var(--prism-border);
+    background-color: var(--prism-bg-alt);
+}
+
+.jstElements button:hover {
+    border-color: var(--prism-accent);
+    background-color: var(--prism-accent-light);
+}
+
+/* Preview pane */
+.wiki-preview {
+    background-color: var(--prism-surface) !important;
+    border-color: var(--prism-border) !important;
+    color: var(--prism-text);
+}
+
+.wiki-preview p.empty-preview {
+    color: var(--prism-text-muted);
+}
+
+/* Edit/Preview tab strip */
+#content .jstTabs.tabs li a {
+    color: var(--prism-text-secondary);
+    border-bottom-color: transparent;
+}
+
+#content .jstTabs.tabs li a:hover {
+    color: var(--prism-text);
+    text-decoration: none;
+}
+
+#content .jstTabs.tabs li a.selected,
+#content .jstTabs.tabs li a.tabactive {
+    color: var(--prism-accent);
+    border-bottom-color: var(--prism-accent);
+    font-weight: 600;
+}
+
+/* Table generator popup */
+.table-generator td {
+    border-color: var(--prism-border);
+    background-color: var(--prism-surface);
+}
+
+.table-generator td.selected-cell,
+.table-generator td:hover {
+    background-color: var(--prism-accent-light);
+}
+
+/* ==========================================================
+   23. WIKI CONTENT
+   ========================================================== */
+div.wiki ul.toc {
+    background-color: var(--prism-bg-alt);
+    border: 1px solid var(--prism-border);
+    border-radius: var(--prism-radius);
+    padding: var(--prism-space-md);
+}
+
+div.wiki pre {
+    background-color: var(--prism-bg-alt);
+    border: 1px solid var(--prism-border);
+    border-radius: var(--prism-radius-sm);
+}
+
+div.wiki *:not(pre) > code,
+div.wiki > code {
+    background: var(--prism-inline-code-bg);
+    border-radius: var(--prism-radius-xs);
+    padding: 1px 5px;
+}
+
+
+/* ==========================================================
+   24. MY PAGE BLOCKS
+   ========================================================== */
+.mypage-box {
+    border: 1px solid var(--prism-border);
+    border-radius: var(--prism-radius);
+    box-shadow: var(--prism-shadow-sm);
+    padding: var(--prism-space-md);
+}
+
+
+/* ==========================================================
+   25. PROJECTS INDEX
+   ========================================================== */
+#projects-index ul.projects li.root {
+    border: 1px solid var(--prism-border);
+    border-radius: var(--prism-radius);
+    box-shadow: var(--prism-shadow-sm);
+    padding: var(--prism-space-lg);
+    transition: box-shadow var(--prism-transition);
+}
+
+#projects-index ul.projects li.root:hover {
+    box-shadow: var(--prism-shadow-md);
+}
+
+#projects-index ul.projects div.root a.project {
+    font-family: var(--prism-font);
+    color: var(--prism-text);
+    font-weight: 700;
+}
+
+
+/* ==========================================================
+   26. CONTEXTUAL ACTIONS
+   ========================================================== */
+.contextual {
+    font-size: 0.8125rem;
+}
+
+
+/* ==========================================================
+   27. AVATAR
+   ========================================================== */
+.avatar {
+    border-radius: 50%;
+}
+
+
+/* ==========================================================
+   28. SVG ICONS — Match accent color
+   ========================================================== */
+a.icon .icon-svg,
+a.icon-only .icon-svg,
+span.icon-actions .icon-svg {
+    stroke: var(--prism-accent);
+}
+
+a.icon:hover .icon-svg,
+a.icon-only:hover .icon-svg,
+span.icon-actions:hover .icon-svg {
+    stroke: var(--prism-accent-hover);
+}
+
+svg.icon-svg {
+    stroke: var(--prism-text-secondary);
+}
+
+
+
+/* ==========================================================
+   29. AUTOCOMPLETE & JQUERY UI
+   ========================================================== */
+.ui-autocomplete,
+.ui-menu {
+    border: 1px solid var(--prism-border);
+    border-radius: var(--prism-radius-sm);
+    box-shadow: var(--prism-shadow-md);
+    background: var(--prism-surface);
+}
+
+.ui-menu .ui-menu-item-wrapper {
+    color: var(--prism-text);
+}
+
+.ui-state-active,
+.ui-widget-content .ui-state-active,
+.ui-widget-header .ui-state-active {
+    border-color: var(--prism-accent);
+    background: var(--prism-accent);
+}
+
+.tribute-container ul {
+    background-color: var(--prism-surface);
+    border: 1px solid var(--prism-border);
+    border-radius: var(--prism-radius-sm);
+    box-shadow: var(--prism-shadow-md);
+}
+
+.tribute-container li.highlight {
+    background-color: var(--prism-accent);
+    color: white;
+}
+
+
+/* ==========================================================
+   30. GANTT CHART
+   ========================================================== */
+.gantt_subjects div.issue-subject:hover {
+    background-color: var(--prism-accent-light);
+}
+
+
+/* ==========================================================
+   31. CALENDAR
+   ========================================================== */
+ul.cal {
+    border: 1px solid var(--prism-border);
+    border-radius: var(--prism-radius);
+    box-shadow: var(--prism-shadow-sm);
+}
+
+.cal .calhead {
+    background-color: var(--prism-bg-alt);
+    color: var(--prism-text);
+}
+
+.cal .week-number {
+    background-color: var(--prism-bg-alt);
+    color: var(--prism-text-muted);
+}
+
+.cal .calbody.this-month {
+    background-color: var(--prism-surface);
+}
+
+.cal .calbody.other-month {
+    background-color: var(--prism-bg-alt);
+}
+
+.cal .calbody.today {
+    background: var(--prism-accent-light);
+}
+
+.cal .calbody.nwday:not(.other-month) {
+    background-color: var(--prism-bg);
+}
+
+
+/* ==========================================================
+   32. DIFF
+   ========================================================== */
+.text-diff {
+    background-color: var(--prism-bg-alt);
+    border: 1px solid var(--prism-border);
+    color: var(--prism-text);
+    border-radius: var(--prism-radius-sm);
+}
+
+
+/* ==========================================================
+   33. MODAL
+   ========================================================== */
+div.modal {
+    background: var(--prism-surface);
+    border-radius: var(--prism-radius-lg);
+    box-shadow: var(--prism-shadow-lg);
+}
+
+
+/* ==========================================================
+   34. HIGHLIGHT COLORS (search results)
+   ========================================================== */
+.highlight {
+    background-color: var(--prism-highlight-bg);
+}
+
+
+/* ==========================================================
+   35. USER MENTIONS
+   ========================================================== */
+a.user.user-mention {
+    background-color: var(--prism-accent-light);
+    color: var(--prism-accent);
+    padding: 1px 4px;
+    border-radius: var(--prism-radius-xs);
+}
+
+
+/* ==========================================================
+   36. ISSUE DESCRIPTION & FORM
+   ========================================================== */
+#issue-changesets div.changeset {
+    border-bottom: 1px solid var(--prism-border-light);
+}
+
+#query_form_content {
+    font-size: 0.8125rem;
+}
+
+.tabular label {
+    color: var(--prism-text-secondary);
+    font-weight: 600;
+    font-size: 0.8125rem;
+}
+
+
+/* ==========================================================
+   37. THUMBNAILS
+   ========================================================== */
+div.thumbnail {
+    border: 1px solid var(--prism-border);
+    border-radius: var(--prism-radius-sm);
+    overflow: hidden;
+}
+
+
+/* ==========================================================
+   38. REACTIONS
+   ========================================================== */
+.reaction-button.has-reactions .icon-svg {
+    stroke: var(--prism-accent);
+}
+
+
+/* ==========================================================
+   39. FILECONTENT
+   ========================================================== */
+.filecontent.wiki {
+    border: 1px solid var(--prism-border);
+    border-radius: var(--prism-radius);
+    box-shadow: var(--prism-shadow-sm);
+}
+
+
+/* ==========================================================
+   40. ACCOUNT AVATAR DROPDOWN (theme.js driven)
+   ========================================================== */
+/* Hide the original #account <ul> that we preserve for flyout compatibility */
+#account ul[data-prism-original] {
+    display: none;
+}
+
+.prism-account-dropdown {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+.prism-account-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--prism-text-on-dark);
+    cursor: pointer;
+    padding: 4px 10px;
+    border-radius: var(--prism-radius-sm);
+    font-family: var(--prism-font);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    height: auto;
+    transition: all var(--prism-transition);
+}
+
+.prism-account-trigger:hover {
+    background: var(--prism-primary-hover);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+.prism-avatar-circle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--prism-accent);
+    color: white;
+    font-weight: 700;
+    font-size: 0.75rem;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+.prism-account-name {
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.prism-account-trigger svg {
+    opacity: 0.6;
+    flex-shrink: 0;
+    transition: transform var(--prism-transition);
+}
+
+.prism-account-trigger:hover svg,
+.prism-account-trigger[aria-expanded="true"] svg {
+    opacity: 1;
+}
+
+.prism-account-trigger[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+}
+
+.prism-account-panel {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    min-width: 200px;
+    background: var(--prism-surface);
+    border: 1px solid var(--prism-border);
+    border-radius: var(--prism-radius);
+    box-shadow: var(--prism-shadow-lg);
+    z-index: 999;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-4px);
+    transition: opacity var(--prism-transition), transform var(--prism-transition), visibility var(--prism-transition);
+    padding: 4px 0;
+}
+
+.prism-account-panel.prism-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.prism-account-panel ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.prism-account-panel li {
+    float: none;
+    margin: 0;
+    padding: 0;
+    display: block;
+    width: 100%;
+}
+
+.prism-account-panel li a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 20px;
+    color: var(--prism-text) !important;
+    font-weight: 500;
+    font-size: 0.8125rem;
+    border-radius: 0;
+    transition: all var(--prism-transition);
+    margin: 0;
+    white-space: nowrap;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.prism-account-panel li a:hover {
+    background: var(--prism-bg-alt) !important;
+    color: var(--prism-accent) !important;
+    text-decoration: none;
+}
+
+.prism-account-panel li a svg.icon-svg {
+    stroke: var(--prism-text-secondary);
+}
+
+.prism-account-panel li a:hover svg.icon-svg {
+    stroke: var(--prism-accent);
+}
+
+.tooltip span.tip a {
+    color: var(--prism-accent) !important;
+}
+
+
+/* ==========================================================
+   41. PRINT OVERRIDES
+   ========================================================== */
+@media print {
+    #content {
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .prism-theme-toggle {
+        display: none !important;
+    }
+}
+
+
+/* ==========================================================
+   42. MOBILE OVERRIDES (supplement Redmine's responsive.css)
+   ========================================================== */
+
+/* Style the flyout menu with our dark primary color */
+@media screen and (max-width: 899px) {
+    /* Fixed header on mobile — use our primary color */
+    #header {
+        background-color: var(--prism-primary);
+        border-bottom: none;
+        box-shadow: var(--prism-shadow-md);
+        padding: 0;
+        height: 56px;
+    }
+
+    /* Mobile toggle button — style with our theme */
+    .mobile-toggle-button {
+        color: var(--prism-text-on-dark-h);
+        border-left-color: rgba(255, 255, 255, 0.15);
+        line-height: 56px;
+        height: 56px;
+        width: 56px;
+    }
+
+    .mobile-toggle-button:hover {
+        background: var(--prism-primary-hover);
+        text-decoration: none;
+    }
+
+    /* Project jump — mobile style */
+    #project-jump.drdn {
+        height: 56px;
+        padding: 8px 64px 8px 16px;
+    }
+
+    #project-jump .drdn-trigger {
+        color: var(--prism-text-on-dark-h);
+        background: transparent;
+        border: none;
+        font-size: 1rem;
+        height: 40px;
+        line-height: 40px;
+        font-weight: 600;
+    }
+
+    #project-jump .drdn-content {
+        top: 56px;
+        background: var(--prism-surface);
+        border-top: 1px solid var(--prism-border);
+    }
+
+    /* Flyout menu — theme colors */
+    .flyout-menu {
+        background-color: var(--prism-primary-light);
+        color: var(--prism-text-on-dark);
+    }
+
+    .flyout-menu a {
+        color: var(--prism-text-on-dark-h);
+    }
+
+    .flyout-menu h3 {
+        color: var(--prism-text-on-dark);
+        background-color: var(--prism-primary);
+        border-color: rgba(255, 255, 255, 0.1);
+        font-family: var(--prism-font);
+    }
+
+    .flyout-menu h4 {
+        color: var(--prism-text-on-dark-h);
+    }
+
+    .flyout-menu ul li a {
+        border-top-color: rgba(255, 255, 255, 0.08);
+        font-family: var(--prism-font);
+    }
+
+    .flyout-menu ul li a:hover {
+        background: var(--prism-primary-hover);
+    }
+
+    .flyout-menu .icon svg,
+    .flyout-menu .icon-only svg {
+        stroke: var(--prism-text-on-dark);
+    }
+
+    .flyout-menu__avatar {
+        border-top-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .flyout-menu__avatar a {
+        color: var(--prism-text-on-dark-h);
+    }
+
+    /* Reset main content padding */
+    #main {
+        padding-top: 56px;
+    }
+
+    /* Full-width content on mobile */
+    #main.nosidebar #content,
+    div#content {
+        margin: var(--prism-space-sm);
+        border-radius: var(--prism-radius);
+        padding: var(--prism-space-md);
+        min-height: 0;
+    }
+
+    /* Contextual buttons — more touch-friendly */
+    #content > .contextual > a,
+    #content > .contextual .drdn,
+    p.buttons a {
+        border-color: var(--prism-border);
+        border-radius: var(--prism-radius-sm);
+        color: var(--prism-accent);
+        min-height: 36px;
+    }
+
+    /* Login form — full width on mobile */
+    #login-form {
+        width: calc(100% - 32px);
+        margin: 2em auto;
+        padding: var(--prism-space-lg);
+    }
+
+    /* Issue list table — horizontal scroll */
+    .list-container,
+    #content > div > table.list {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        display: block;
+        width: 100%;
+    }
+
+    /* Tables — ensure they don't overflow */
+    table.list {
+        min-width: 500px;
+    }
+
+    /* Filter form on mobile */
+    #filters-table {
+        width: 100%;
+        float: none;
+    }
+
+    .add-filter {
+        width: 100%;
+        float: none;
+        text-align: left;
+        margin-top: 8px;
+    }
+
+    /* Search form in flyout */
+    .flyout-menu__search input[type='text'] {
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--prism-text-on-dark-h);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: var(--prism-radius-sm);
+        font-family: var(--prism-font);
+    }
+
+    .flyout-menu__search input[type='text']::placeholder {
+        color: var(--prism-text-muted);
+    }
+}
+
+/* Tablet tweaks — between 600px and 899px */
+@media screen and (min-width: 600px) and (max-width: 899px) {
+    div#content {
+        margin: var(--prism-space-md);
+        padding: var(--prism-space-lg);
+    }
+}
+
+
+/* ==========================================================
+   PRISM TYPEAHEAD SELECT WIDGET
+   ========================================================== */
+
+.prism-ta-wrapper {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-width: 8rem;
+    max-width: 100%;
+}
+
+.prism-ta-input {
+    flex: 1;
+    padding: 4px 28px 4px 8px;  /* right pad leaves room for chevron */
+    border: 1px solid var(--prism-border);
+    border-radius: var(--prism-radius-sm);
+    background: var(--prism-surface);
+    color: var(--prism-text);
+    font-family: var(--prism-font);
+    font-size: inherit;
+    line-height: 1.4;
+    text-align: left;
+    cursor: text;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    width: 100%;
+    box-sizing: border-box;
+    /* Chevron rendered inside the border via background-image — never outside */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    background-size: 12px 12px;
+}
+
+.prism-ta-input:focus {
+    outline: none;
+    border-color: var(--prism-accent);
+    box-shadow: 0 0 0 2px var(--prism-accent-light);
+}
+
+/* Rotate chevron when dropdown is open */
+.prism-ta-wrapper[aria-expanded="true"] .prism-ta-input {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 15l-6-6-6 6'/%3E%3C/svg%3E");
+}
+
+/* Dark mode — lighter chevron stroke */
+[data-theme="dark"] .prism-ta-input {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+}
+
+[data-theme="dark"] .prism-ta-wrapper[aria-expanded="true"] .prism-ta-input {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 15l-6-6-6 6'/%3E%3C/svg%3E");
+}
+
+.prism-ta-list {
+    /* Position and size are set entirely by JS (positionList).
+       Fixed positioning escapes overflow:hidden ancestors (e.g. .tabular p). */
+    position: absolute;   /* overridden to fixed by JS at open time */
+    z-index: 99999;
+    max-height: 220px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    margin: 0;
+    padding: 4px 0;
+    list-style: none;
+    text-align: left;
+    background: var(--prism-surface);
+    border: 1px solid var(--prism-border);
+    border-radius: var(--prism-radius);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    scrollbar-width: thin;
+}
+
+.prism-ta-option {
+    padding: 6px 12px;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--prism-text);
+    font-size: 0.875rem;
+    line-height: 1.4;
+    transition: background 0.1s;
+}
+
+.prism-ta-option:hover,
+.prism-ta-option.prism-ta-active {
+    background: var(--prism-accent-light);
+    color: var(--prism-accent);
+}
+
+.prism-ta-option.prism-ta-selected {
+    font-weight: 600;
+    color: var(--prism-accent);
+}
+
+.prism-ta-option.prism-ta-disabled {
+    opacity: 0.45;
+    cursor: default;
+    pointer-events: none;
+}
+
+.prism-ta-empty {
+    padding: 8px 12px;
+    color: var(--prism-text-muted);
+    font-size: 0.8125rem;
+    font-style: italic;
+}
+
+.prism-ta-match {
+    background: var(--prism-accent-light);
+    color: var(--prism-accent);
+    font-weight: 600;
+    border-radius: 2px;
+    padding: 0 1px;
+}
+
+/* Dark mode — deeper list shadow */
+[data-theme="dark"] .prism-ta-list {
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+
+
+/* ==========================================================
+   PRISM ISSUE EDIT SHORTCUT (theme.js driven)
+   ========================================================== */
+
+/* Direct edit pencil icon injected before the context-menu button */
+.prism-edit-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: var(--prism-radius-xs);
+    color: var(--prism-text-muted);
+    transition: color var(--prism-transition), background var(--prism-transition);
+    vertical-align: middle;
+    margin-right: 2px;
+    flex-shrink: 0;
+}
+
+.prism-edit-link:hover {
+    color: var(--prism-accent);
+    background: var(--prism-accent-light);
+    text-decoration: none;
+}
+
+.prism-edit-link svg {
+    stroke: currentColor;
+}
+
+/* Buttons cell: prevent wrapping when both icons are visible */
+table.list.issues td.buttons {
+    white-space: nowrap;
+}
+
+@media print {
+    .prism-edit-link { display: none !important; }
+}
+
+
+/* ==========================================================
+   PRISM MODAL (for alert/confirm overrides)
+   ========================================================== */
+
+#prism-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(3px);
+    animation: prism-fade-in 0.15s ease;
+}
+
+#prism-modal-overlay[hidden] {
+    display: none !important;
+}
+
+@keyframes prism-fade-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+.prism-modal {
+    background: var(--prism-surface);
+    border: 1px solid var(--prism-border);
+    border-radius: var(--prism-radius-lg);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    padding: 28px 32px 24px;
+    min-width: 280px;
+    max-width: 480px;
+    width: 90vw;
+    animation: prism-slide-up 0.2s ease;
+}
+
+@keyframes prism-slide-up {
+    from { transform: translateY(12px); opacity: 0; }
+    to   { transform: translateY(0);    opacity: 1; }
+}
+
+.prism-modal-msg {
+    margin: 0 0 20px;
+    color: var(--prism-text);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+}
+
+.prism-modal-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+}
+
+.prism-modal-ok {
+    background: var(--prism-accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--prism-radius);
+    padding: 8px 20px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s;
+}
+
+.prism-modal-ok:hover { opacity: 0.88; }
+
+.prism-modal-cancel {
+    background: transparent;
+    color: var(--prism-text-muted);
+    border: 1px solid var(--prism-border);
+    border-radius: var(--prism-radius);
+    padding: 8px 20px;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+}
+
+.prism-modal-cancel:hover {
+    background: var(--prism-bg);
+    color: var(--prism-text);
+}
