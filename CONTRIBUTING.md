@@ -153,6 +153,63 @@ make stop-test   # Stop and discard ephemeral test environment
 
 ---
 
+## Releasing Plugins & Themes to GitHub
+
+Each plugin and theme in this monorepo has its own dedicated public GitHub
+repository. They are published independently — each has its own version
+(defined in its `init.rb`) and its own release history.
+
+### Versioning
+
+Version numbers live in each plugin's `init.rb`:
+
+```ruby
+# plugins/redmine_kanban/init.rb
+Redmine::Plugin.register :redmine_kanban do
+  version '1.1.0'   # ← source of truth for this plugin's version
+  ...
+end
+```
+
+Bump the version in `init.rb`, update the plugin's `CHANGELOG.md`, then
+commit before publishing. **Do not use a monorepo-wide version** — each
+subtree versions independently.
+
+Tag format is `vMAJOR.MINOR.PATCH` (e.g. `v1.1.0`) on the **target GitHub
+repo**, not on this monorepo.
+
+### Publish script
+
+```bash
+# Publish a single plugin (version auto-read from its init.rb):
+./scripts/publish-to-github.sh --plugin kanban
+./scripts/publish-to-github.sh --plugin git-mirror
+./scripts/publish-to-github.sh --plugin prism
+
+# Override the tag (e.g. if you want a pre-release label):
+./scripts/publish-to-github.sh --plugin kanban --tag v1.2.0-beta
+
+# Dry run — shows what would happen without pushing:
+./scripts/publish-to-github.sh --plugin kanban --dry-run
+
+# Publish all (only when ALL plugins are ready for release):
+./scripts/publish-to-github.sh --all
+```
+
+> **Warning:** `--all` publishes every plugin and theme in one shot.
+> Only use it when every subtree has an updated CHANGELOG and a bumped
+> version. For routine releases, target a single plugin with `--plugin`.
+
+### Checklist before publishing
+
+1. [ ] Version bumped in `plugins/<name>/init.rb`
+2. [ ] `CHANGELOG.md` updated with all changes since last release
+3. [ ] Changes committed and merged to `main`
+4. [ ] `./scripts/publish-to-github.sh --plugin <name> --dry-run` passes
+5. [ ] Run without `--dry-run` to publish
+
+---
+
 ## Local Setup Reminder
 
 ```bash

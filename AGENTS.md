@@ -34,6 +34,10 @@ For specialized development tasks, use these local skills (in `.agents/skills/`)
 
 - **`redmine-cli`** — Manage Redmine issues via REST API. Python CLI at `scripts/redmine_cli.py`. Configuration in `.red/config.json`.
 
+### Publishing
+
+- **`scripts/publish-to-github.sh`** — Publish a plugin or theme to its dedicated GitHub repo via `git subtree split`. Always target a single plugin (`--plugin kanban`); use `--all` only when every subtree is ready. Version is auto-read from the plugin's `init.rb` unless overridden with `--tag`. See CONTRIBUTING.md → *Releasing Plugins & Themes* for the full checklist.
+
 ### Infrastructure Skills
 
 - **`docker-expert`** — Docker and Docker Compose expertise. Use when modifying `Dockerfile`, `docker-compose*.yml`, or troubleshooting container issues.
