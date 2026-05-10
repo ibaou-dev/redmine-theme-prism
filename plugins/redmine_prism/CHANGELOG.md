@@ -17,6 +17,14 @@ versioning: [SemVer](https://semver.org/).
 - Sidebar toggle button: restyled to match the Prism design system, with a
   fixed-position pill on the viewport edge and a peek-out hover. Mirrors
   correctly under `html.prism-sidebar-left`.
+- Dark mode — Gantt chart: header columns, non-working days, subject list,
+  task bars (todo/late/done/parent), and selected-column highlight now use
+  Prism tokens instead of browser defaults.
+- Dark mode — Activity feed: section headings (`h3`) now inherit the page
+  background instead of rendering with a hardcoded light colour.
+- Dark mode — Table list / hover states: `--prism-accent-light` was missing
+  from the dark token block, causing hover and selected-row highlights to
+  fall back to the light-mode value (near-invisible on dark surfaces).
 
 ---
 
