@@ -12,8 +12,15 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.1] — 2026-06-21
+
 ### Fixed
 
+- **Critical:** Plugin boot crash — `undefined method 'l'` when loading the helper.
+  The helper was calling the i18n translation helper `l()` at module-load time
+  instead of request time, causing a `NoMethodError` on startup. Moved locale-dependent
+  values into helper methods and constants to locale-independent arrays. Fixes Redmine
+  failing to serve with HTTP 502 when the plugin is installed.
 - Sidebar toggle button: restyled to match the Prism design system, with a
   fixed-position pill on the viewport edge and a peek-out hover. Mirrors
   correctly under `html.prism-sidebar-left`.

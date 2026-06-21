@@ -4,7 +4,7 @@ Redmine::Plugin.register :redmine_prism do
   name        'Redmine Prism'
   author      'ibaou'
   description 'Configuration companion for the Prism theme — colors, branding, per-user preferences'
-  version     '1.0.0'
+  version     '1.0.1'
   url         'https://github.com/ibaou-dev/redmine-theme-prism'
   author_url  'https://github.com/ibaou-dev'
 
